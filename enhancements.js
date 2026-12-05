@@ -240,6 +240,8 @@
 
 
 /* FIRMA! — piloto visible de personajes automatizados (sin tocar Supabase). */
+(()=>{ 'use strict'; return; })(); // Piloto de bots desactivado: FIRMA queda solo para personas reales.
+/* Bloque histórico desactivado; no se ejecuta. */
 (()=> {
   'use strict';
   const people = [

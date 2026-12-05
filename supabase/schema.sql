@@ -348,11 +348,11 @@ create table if not exists public.contacts (
 );
 alter table public.contacts add column if not exists created_at timestamptz not null default now();
 alter table public.contacts add column if not exists updated_at timestamptz not null default now();
-do $firma$ begin if not exists (select 1 from public.contacts group by least(requester_id,recipient_id),greatest(requester_id,recipient_id) having count(*)>1) and not exists (select 1 from pg_indexes where schemaname='public' and indexname='contacts_one_relation_per_pair') then create unique index contacts_one_relation_per_pair on public.contacts (least(requester_id,recipient_id),greatest(requester_id,recipient_id)); end if; end; $;
+do $firma$ begin if not exists (select 1 from public.contacts group by least(requester_id,recipient_id),greatest(requester_id,recipient_id) having count(*)>1) and not exists (select 1 from pg_indexes where schemaname='public' and indexname='contacts_one_relation_per_pair') then create unique index contacts_one_relation_per_pair on public.contacts (least(requester_id,recipient_id),greatest(requester_id,recipient_id)); end if; end; $firma$;
 create index if not exists contacts_recipient_status_idx on public.contacts(recipient_id,status,created_at desc);
 create index if not exists contacts_requester_status_idx on public.contacts(requester_id,status,created_at desc);
 alter table public.contacts enable row level security;
-do $firma$ declare pol record; begin for pol in select policyname from pg_policies where schemaname='public' and tablename='contacts' loop execute format('drop policy %I on public.contacts',pol.policyname); end loop; end; $;
+do $firma$ declare pol record; begin for pol in select policyname from pg_policies where schemaname='public' and tablename='contacts' loop execute format('drop policy %I on public.contacts',pol.policyname); end loop; end; $firma$;
 drop policy if exists "contacts participants read" on public.contacts;
 create policy "contacts participants read" on public.contacts for select to authenticated using (auth.uid()=requester_id or auth.uid()=recipient_id);
 drop policy if exists "users request contacts" on public.contacts;
@@ -406,7 +406,7 @@ begin
  if new.id<>old.id or new.requester_id<>old.requester_id or new.recipient_id<>old.recipient_id or new.created_at<>old.created_at then raise exception 'Contact participants and identity cannot be changed'; end if;
  if old.status<>'pending' or new.status not in ('accepted','declined') then raise exception 'Only a pending contact request can be answered'; end if;
  new.updated_at:=now();return new;
-end; $;
+end; $firma$;
 drop trigger if exists firma_guard_contact_update on public.contacts;
 create trigger firma_guard_contact_update before update on public.contacts for each row execute function public.firma_guard_contact_update();
 notify pgrst, 'reload schema';

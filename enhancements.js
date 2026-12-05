@@ -148,7 +148,7 @@
         avatar.dataset.fallbackApplied = '1';
         const name = $('profileName')?.textContent || 'FIRMA';
         const initials = name.trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || 'F';
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">' + initials.replace(/[<>&"]/g, '') + '</text></svg>';
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#eef0fb"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#5865e8">' + initials.replace(/[<>&"]/g, '') + '</text></svg>';
         avatar.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
       });
     }
@@ -157,7 +157,7 @@
       const image = event.target;
       if (image instanceof HTMLImageElement && image.classList.contains('avatar') && !image.dataset.fallbackApplied) {
         image.dataset.fallbackApplied = '1';
-        image.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="55%" text-anchor="middle" font-family="Arial" font-size="38" fill="#f07836">F</text></svg>');
+        image.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#eef0fb"/><text x="50%" y="55%" text-anchor="middle" font-family="Arial" font-size="38" fill="#5865e8">F</text></svg>');
       }
     }, true);
   }

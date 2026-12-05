@@ -226,3 +226,61 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   document.addEventListener('click',event=>{if(event.target.closest('[data-view="groups"]'))setTimeout(mount,0)});
 })();
+
+
+/* FIRMA 5.0 — recuperar la identidad editorial cálida aprobada */
+(()=> {
+  'use strict';
+  if (document.getElementById('firma-v5-indie')) return;
+  const style = document.createElement('style');
+  style.id = 'firma-v5-indie';
+  style.textContent = `
+    :root{
+      --bg:#f3f0e8;--panel:#fffdf8;--line:#e3ded2;--paper:#252b25;
+      --muted:#77796d;--orange:#d56b48;--blue:#d56b48;
+      --firma-ink:#263a31;--firma-moss:#65745b;--firma-cream:#f3f0e8;
+    }
+    html{background:var(--firma-cream);scroll-behavior:smooth}
+    body{background:radial-gradient(ellipse at 8% 0%,#e7e9d9 0,transparent 36%),linear-gradient(180deg,#f8f6ef 0,#f0eee5 100%)!important;color:var(--firma-ink)!important}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E")}
+    .top{background:rgba(248,246,239,.94)!important;border-bottom:1px solid #ded9cc!important;backdrop-filter:blur(18px)}
+    .logo{font-weight:700;letter-spacing:-2.2px;color:#263a31!important}.logo b{color:#d56b48!important}
+    .tag,.eyebrow,.meta,.foot{color:#858474!important}
+    .layout{position:relative;z-index:1;max-width:850px}
+    .card{background:rgba(255,253,248,.96)!important;border:1px solid #e4dfd3!important;border-radius:19px!important;box-shadow:0 8px 26px rgba(49,52,39,.055)!important;color:#263a31!important}
+    .card h1,.card h2,.card strong{color:#263a31}
+    .field{background:#f8f6ef!important;border:1px solid #e1dccf!important;border-radius:13px!important;color:#263a31!important}
+    .field::placeholder{color:#a19d90!important}.field:focus{outline:2px solid #d56b4830!important;border-color:#d56b48!important}
+    .nav button,.btn{background:#fffdf8!important;border:1px solid #dfd9cc!important;color:#344238!important;border-radius:999px!important}
+    .nav button.active,.primary{background:#d56b48!important;border-color:#d56b48!important;color:white!important;box-shadow:0 5px 15px #d56b4825!important}
+    .composer-card{background:#fffdf8!important;border:1px solid #e4dfd3!important}
+    .composer-kicker{color:#78806c!important}
+    #postText.composer-input{background:#f8f6ef!important;border-color:#e7e0d4!important;color:#263a31!important}
+    .attach-media{background:#f1f0e6!important;border-color:#dfe1d1!important;color:#59694e!important}
+    .feed-heading h1,.social-page-heading h1{font-family:Georgia,'Times New Roman',serif!important;font-weight:600!important;letter-spacing:-.8px!important;color:#263a31!important}
+    .post-card{border-radius:20px!important}.post-card .post{color:#30372f;line-height:1.72}
+    .post-actions,.comment{border-color:#e9e4d9!important}
+    .post-actions .btn{background:#f5f1e8!important;border-color:#e8dfd2!important;color:#5c674f!important}
+    .avatar{border:2px solid #e7e1d6!important;background:#ebe8dd!important}
+    .notification-bell{background:#fffdf8!important;border-color:#e1dccf!important;color:#344238!important}
+    .notification-badge{border-color:#f8f6ef!important}
+    .mobile-dock{background:rgba(255,253,248,.96)!important;border-color:#e2dccf!important;box-shadow:0 9px 30px #34372b1c!important;backdrop-filter:blur(20px)}
+    .mobile-dock button{color:#858474!important}.mobile-dock button.active{background:#eceee3!important;color:#3d513d!important}
+    .mobile-dock button.active .dock-icon{color:#d56b48!important}
+    .public-profile-hero{background:#fffdf8!important;border-color:#e4dfd3!important}
+    .public-profile-cover{background:linear-gradient(120deg,#65745b,#c4bda4)!important}
+    .public-profile-heading h1,.public-posts-heading h2{font-family:Georgia,'Times New Roman',serif!important;color:#263a31!important}
+    .public-profile-avatar{border-color:#fffdf8!important}
+    .public-profile-meta,.public-post-date{color:#858474!important}
+    .profile-owner-tag{background:#edf0e6!important;color:#59694e!important}
+    .profile-empty,.profile-loading{background:#fffdf8!important;border-color:#dcd8cb!important}
+    .signature-dialog{background:#fffdf8!important;border-color:#e2dccf!important;color:#263a31!important}
+    .signature-dialog h2{color:#263a31!important}.signature-dialog .muted{color:#77796d!important}
+    .signature-close{color:#59694e!important}
+    .bubble{background:#eeece3!important;color:#30372f!important}.bubble.mine{background:#e8eee3!important;color:#344b35!important}
+    .foot{border-color:#e4dfd3!important}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #d56b48!important;outline-offset:3px}
+    @media(max-width:800px){body{background:#f3f0e8!important}.top{background:rgba(248,246,239,.94)!important}.mobile-dock{left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;border-radius:22px!important}.post-card{border-radius:18px!important}}
+  `;
+  document.head.appendChild(style);
+})();

@@ -598,7 +598,7 @@ h1{letter-spacing:-1.35px!important}
 <nav class="mobile-dock" aria-label="Navegación principal"><button data-view="home" class="active"><span class="dock-icon">⌂</span><span>Inicio</span></button><button data-view="people"><span class="dock-icon">⌕</span><span>Explorar</span></button><button data-view="groups"><span class="dock-icon">◇</span><span>Grupos</span></button><button data-view="notifications"><span class="dock-icon">🔔</span><span>Novedades</span><span class="dock-dot hidden" id="dockNotificationDot"></span></button><button data-view="space"><span class="dock-icon">◉</span><span>Perfil</span></button></nav>
 <footer class="wrap foot">FIRMA! · FOTOS · AMIGOS · FIRMAS · VERSIÓN 47</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js" async></script><script src="./config.js"></script><script>document.addEventListener("DOMContentLoaded",()=>{
-(()=>{const $=id=>document.getElementById(id);let db=null,user=null,currentProfileName='';const cfg=window.FIRMA_CONFIG;if(cfg?.url&&cfg?.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const msg=e=>e?.message||'Error inesperado';
+(()=>{const $=id=>document.getElementById(id);let db=null,user=null,currentProfileName='';const cfg=window.FIRMA_CONFIG;if(cfg?.url&&cfg?.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const msg=e=>e?.message||'Error inesperado';
 function go(v){['home','groups','people','space','publicProfile','notifications'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='home')feed();if(v==='groups')groups();if(v==='people'){searchPeople();loadContacts();privateInbox()}if(v==='notifications'){loadNotifications()}if(v==='space'){showPublicProfile(user.id,'home');return}}
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-view]');
@@ -612,6 +612,35 @@ document.addEventListener('click',e=>{
 let authMode='in';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
 $('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('in');
 let firmaBooting=false;
+let firmaReadyUserId=null;
+function renderAuthSession(session){
+ const nextUser=session?.user||null;
+ if(!nextUser){
+  user=null;
+  firmaReadyUserId=null;
+  $('app').classList.add('hidden');
+  $('auth').classList.remove('hidden');
+  $('logout').classList.add('hidden');
+  $('notificationBell').classList.add('hidden');
+  return;
+ }
+ const changed=user?.id!==nextUser.id;
+ user=nextUser;
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('logout').classList.remove('hidden');
+ $('notificationBell').classList.remove('hidden');
+ if(changed||firmaReadyUserId!==nextUser.id){
+  firmaReadyUserId=nextUser.id;
+  const activeUserId=nextUser.id;
+  setTimeout(()=>{
+   if(user?.id!==activeUserId)return;
+   go('home');
+   profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
+   refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
+  },0);
+ }
+}
 async function boot(){
  if(firmaBooting)return;
  if(!db){$('authError').textContent='No pudimos conectar con el servicio de acceso. Recargá la página en unos segundos.';return}
@@ -619,21 +648,7 @@ async function boot(){
  try{
   const result=await db.auth.getSession();
   if(result.error)throw result.error;
-  user=result.data.session?.user||null;
-  if(!user){
-   $('app').classList.add('hidden');
-   $('auth').classList.remove('hidden');
-   $('logout').classList.add('hidden');
-   $('notificationBell').classList.add('hidden');
-   return;
-  }
-  $('auth').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('logout').classList.remove('hidden');
-  $('notificationBell').classList.remove('hidden');
-  go('home');
-  profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
-  refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
+  renderAuthSession(result.data.session);
  }catch(error){
   console.error('FIRMA auth restore:',error);
   $('authError').textContent='No pudimos verificar la sesión. Revisá la conexión y volvé a intentar; no cerramos tu sesión.';
@@ -1198,13 +1213,10 @@ async function togglePostSignature(postId){const found=await db.from('post_signa
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
 if(db){
  db.auth.onAuthStateChange((event,session)=>{
-  user=session?.user||null;
-  if(user){boot();return}
-  if(event==='SIGNED_OUT'){
-   $('app').classList.add('hidden');
-   $('auth').classList.remove('hidden');
-   $('logout').classList.add('hidden');
-   $('notificationBell').classList.add('hidden');
+  // Supabase callbacks run while its auth lock is held. Defer UI work so it
+  // cannot recursively call getSession() or block token refresh.
+  if(event==='SIGNED_OUT'||session?.user){
+   setTimeout(()=>renderAuthSession(session),0);
   }
  });
  boot();

@@ -183,7 +183,7 @@ create table if not exists public.post_signatures (
 
 -- Reparación idempotente: CREATE TABLE IF NOT EXISTS no agrega FKs
 -- si la tabla ya existía de una versión anterior.
-do $
+do $$
 begin
   if not exists (
     select 1
@@ -196,7 +196,7 @@ begin
       foreign key (post_id) references public.posts(id) on delete cascade;
   end if;
 end;
-$;
+$$;
 
 alter table public.post_signatures enable row level security;
 drop policy if exists "post signatures readable" on public.post_signatures;

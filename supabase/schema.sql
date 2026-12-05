@@ -324,3 +324,8 @@ create trigger firma_post_signature_notification
   for each row execute function public.firma_notify_post_signature();
 
 notify pgrst, 'reload schema';
+
+
+-- Limpieza: eliminar el campo WhatsApp del perfil.
+alter table public.profiles drop column if exists whatsapp_url;
+notify pgrst, 'reload schema';

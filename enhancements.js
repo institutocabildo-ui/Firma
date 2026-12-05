@@ -122,7 +122,7 @@
       maxBytes: 100 * 1024 * 1024,
       status: 'postMediaStatus',
       invalid: 'Formato no compatible. Elegí una foto o un video MP4, WEBM o MOV.',
-      tooLarge: 'El archivo supera los 40 MB.'
+      tooLarge: 'El archivo supera los 100 MB.'
     });
 
     const bio = $('editBio');

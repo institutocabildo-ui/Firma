@@ -148,6 +148,10 @@ body{background:radial-gradient(ellipse at 50% -18%,#12345a 0,transparent 44%),#
 <footer class="wrap foot">FIRMA! · BLOGS · FOTOS · VIDEOS · FIRMAS · VERSIÓN 47</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script><script src="./config.js"></script><script>
 (()=>{const $=id=>document.getElementById(id);let db=null,user=null,activeGroupId=null;const cfg=window.FIRMA_CONFIG;if(cfg?.url&&cfg?.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const msg=e=>e?.message||'Error inesperado';
+const firmaPerfSamples=[];
+function firmaMetric(name,started,details={}){const sample={name,ms:Math.round((performance.now()-started)*10)/10,at:new Date().toISOString(),...details};firmaPerfSamples.push(sample);if(firmaPerfSamples.length>60)firmaPerfSamples.shift();console.info('[FIRMA performance]',sample);return sample}
+window.FIRMA_PERFORMANCE={report:()=>firmaPerfSamples.slice()};
+try{if('PerformanceObserver'in window){new PerformanceObserver(list=>list.getEntries().forEach(entry=>console.warn('[FIRMA long task]',{duration:Math.round(entry.duration),startTime:Math.round(entry.startTime)}))).observe({type:'longtask',buffered:true})}}catch(_){}
 function go(v){['home','groups','people','space','publicProfile','notifications'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='home')feed();if(v==='groups')groups();if(v==='people'){searchPeople();loadContacts();privateInbox()}if(v==='notifications'){loadNotifications()}if(v==='space'){showPublicProfile(user.id,'home');return}}
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-view]');
@@ -160,7 +164,7 @@ document.addEventListener('click',e=>{
 });
 let authMode='up';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
 $('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('up');
-async function boot(){if(!db)return;const s=await db.auth.getSession();user=s.data.session?.user;if(!user)return;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('notificationBell').classList.remove('hidden');go('home');await Promise.allSettled([profileLoad(),refreshNotificationCount()])}
+async function boot(){if(!db)return;const bootStarted=performance.now();const s=await db.auth.getSession();user=s.data.session?.user;if(!user){firmaMetric('auth-session-check',bootStarted,{authenticated:false});return}$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('notificationBell').classList.remove('hidden');go('home');await Promise.allSettled([profileLoad(),refreshNotificationCount()]);firmaMetric('app-ready',bootStarted,{authenticated:true})}
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 const avatarInputs=[$('avatarFile'),$('avatarCamera')];
@@ -270,8 +274,9 @@ async function feed(force=false){
   document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
   feedLoadedAt=Date.now();
  })();
+ const metricStarted=performance.now();
  feedPromise=task;
- try{return await task}finally{feedPromise=null}
+ try{return await task}finally{firmaMetric('feed-load',metricStarted,{posts:document.querySelectorAll('#feed [data-post-card]').length});feedPromise=null}
 }
 $('postMedia').addEventListener('change',()=>{const host=$('postMediaPreview');host.replaceChildren();const file=$('postMedia').files?.[0];if(!file){host.classList.add('hidden');return}if($('postType').value!=='blog'&&$('postType').value!=='link')$('postType').value=file.type.startsWith('video/')?'video':'photo';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';host.append(media);host.classList.remove('hidden')});
 $('refreshFeed').onclick=()=>feed(true);
@@ -500,6 +505,7 @@ async function refreshProfileContactButton(id,button){
 }
 async function addContact(id,button){
  if(!user||!id||id===user.id)return;
+ const metricStarted=performance.now();
  if(button){button.disabled=true;button.textContent='Un momento…'}
  try{
   const existing=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id);
@@ -519,6 +525,7 @@ async function addContact(id,button){
   if(button){button.classList.remove('primary');button.textContent='Solicitud enviada';button.disabled=true}
   if(!$('peopleView').classList.contains('hidden'))loadContacts();
  }catch(error){if(button){button.disabled=false;button.classList.add('primary');button.textContent='＋ Agregar contacto'}alert('No se pudo agregar el contacto: '+msg(error))}
+ finally{firmaMetric('add-contact',metricStarted)}
 }
 async function removeContact(id){if(!confirm('¿Quitar a esta persona de tus contactos?'))return;const r=await db.from('contacts').delete().eq('id',id).select('id').maybeSingle();if(r.error||!r.data){alert('No se pudo quitar el contacto: '+msg(r.error||'El vínculo ya no existe o no tenés permiso.'));return}await loadContacts()}
 
@@ -600,6 +607,7 @@ async function privateInbox(){
 }
 async function togglePostSignature(postId){
  const button=[...document.querySelectorAll('[data-sign]')].find(x=>x.dataset.sign===postId);if(!button||button.disabled)return;
+ const metricStarted=performance.now();
  const wasSigned=button.dataset.signed==='1',oldCount=Number(button.dataset.count||0),nextSigned=!wasSigned,nextCount=Math.max(0,oldCount+(nextSigned?1:-1));
  button.disabled=true;button.dataset.signed=nextSigned?'1':'0';button.dataset.count=String(nextCount);
  button.textContent=(nextSigned?'✍ Ya firmaste · ':'✍ Firmar · ')+nextCount;
@@ -611,7 +619,7 @@ async function togglePostSignature(postId){
   button.dataset.signed=wasSigned?'1':'0';button.dataset.count=String(oldCount);button.textContent=(wasSigned?'✍ Ya firmaste · ':'✍ Firmar · ')+oldCount;
   if(note)note.textContent=wasSigned?'Tu firma está acá':'Sumate a la conversación';
   alert('No se pudo guardar tu firma: '+msg(error));
- }finally{button.disabled=false}
+ }finally{button.disabled=false;firmaMetric('post-signature',metricStarted,{signed:nextSigned})}
 }
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
 if(db){db.auth.onAuthStateChange((e,s)=>{if(s?.user&&!user){user=s.user;boot()}});boot()}

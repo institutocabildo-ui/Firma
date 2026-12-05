@@ -234,13 +234,12 @@ async function profileLoad(){if(!user)return;let r=await db.from('profiles').sel
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 function demoAvatar(name,index){
  const photos=[
- 'photo-1470252649378-9c29740c9fa8','photo-1518837695005-2083093ee35b','photo-1500530855697-b586d89ba3ee',
- 'photo-1493246507139-91e8fad9978e','photo-1519681393784-d120267933ba','photo-1490730141103-6cac27aaab94',
- 'photo-1519608487953-e999c86e7455','photo-1470770841072-f978cf4d019e','photo-1501785888041-af3ef285b470',
- 'photo-1472214103451-9374bd1c798e','photo-1511497584788-876760111969','photo-1507525428034-b723cf961d3e',
- 'photo-1490750967868-88aa4486c946','photo-1519681393784-d120267933ba','photo-1493246507139-91e8fad9978e'
+ 'photo-1500648767791-00dcc994a43e','photo-1534528741775-53994a69daeb','photo-1506794778202-cad84cf45f1d',
+ 'photo-1524504388940-b1c1722653e1','photo-1531123897727-8f129e1688ce','photo-1507003211169-0a1dd7228f2d',
+ 'photo-1517841905240-472988babdf9','photo-1501196354995-cbb51c65aaea','photo-1529139574466-a303027c1d8b',
+ 'photo-1535713875002-d1d0cf377d9a','photo-1527980965255-d3b416303d12','photo-1544005313-94ddf0286df2'
  ];
- return 'https://images.unsplash.com/'+photos[index%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=80';
+ return 'https://images.unsplash.com/'+photos[index%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=75';
 }
 const avatarInputs=[$('avatarFile'),$('avatarCamera')];
 function selectedAvatarFile(){return avatarInputs.map(input=>input?.files?.[0]).find(Boolean)||null}
@@ -326,7 +325,42 @@ const demoProfiles=[
 ['Alma Torres','Estudiante de arquitectura','Me interesan los edificios vividos, las veredas y los espacios que hacen barrio. Dibujo mientras camino.','Arquitectura','Urbanismo / dibujo','photo-1487958449943-2429e8be8625'],
 ['Dante Ruiz','Selector musical y coleccionista','Vinilos usados, radios pequeñas y sesiones para escuchar discos enteros. Abierto a intercambiar música.','Música','Vinilo / ambient','photo-1461360228754-6e81c478b882'],
 ['Renata Solís','Pintora y viajera lenta','Acuarelas, cuadernos de viaje y paisajes que invento de memoria. Me gusta pintar en plazas y compartir procesos.','Pintura','Acuarela / paisaje','photo-1513364776144-60967b0f800f']
-];
+];,
+["Mili Cabrera","Estudiante · Villa Urquiza","Fotos de meriendas, apuntes y recitales chicos. Siempre llego tarde pero llevo mate.","Estudio","Universidad / música","photo-1493225457124-a3eb161ffa5f"],
+["Santi Leiva","Bajista · Florida","Ensayo en el garage, cables por todos lados y canciones que todavía no tienen nombre.","Música","Garage rock","photo-1506157786151-b8491531f063"],
+["Paz Molina","Ilustradora · Colegiales","Dibujo en servilletas, cuadernos usados y cualquier papel que encuentre en la mochila.","Ilustración","Dibujo cotidiano","photo-1513364776144-60967b0f800f"],
+["Ramiro Acuña","Cocinero aficionado · Olivos","Pruebo recetas simples y saco fotos cuando algo no se quema. Fan de los mercados de barrio.","Cocina","Comida casera","photo-1490645935967-10de6ba17061"],
+["Clara Benítez","Diseñadora · San Martín","Trabajo con compu, plantas medio torcidas y playlists largas. Me gusta hacer cosas con las manos.","Diseño","Gráfico / DIY","photo-1498050108023-c5249f4df085"],
+["Fede Navarro","Fotógrafo · Munro","Cámara compacta, flash directo y fotos de amigos sin posar demasiado.","Fotografía","Compacta / flash","photo-1516035069371-29a1b244cc32"],
+["Malena Roca","Ceramista · Villa Martelli","Tengo el departamento lleno de tazas que no combinan. Algunas salen bien, otras también sirven.","Cerámica","Tazas / torno","photo-1565193298595-6b9a2b0a9a5b"],
+["Lautaro Méndez","Skater · Florida Oeste","Salgo con la tabla aunque no tenga un plan. Siempre aparece alguien para dar unas vueltas.","Skate","Street","photo-1520045892732-304bc3ac5d8e"],
+["Abril Suárez","Estudiante de música · CABA","Practico teclado, grabo notas de voz y guardo ideas que después nunca encuentro.","Música","Teclado / indie","photo-1511379938547-c1f69419868d"],
+["Bauti Herrera","Mecánico de bicis · Vicente López","Arreglo bicis de amigos y aprendo a fuerza de equivocarme. Si pincha, lo vemos.","Ciclismo","Mecánica urbana","photo-1485965120184-e220f721d03e"],
+["Nina Funes","Lectora · La Lucila","Libros usados, cafés largos y anotaciones en los márgenes. Recomiendo cosas sin spoiler.","Lectura","Narrativa","photo-1455390582262-044cdead277a"],
+["Gonzalo Paredes","Sonidista · Núñez","Laburo en fechas chicas y me gusta registrar el detrás de escena, sin mucha producción.","Música","Sonido en vivo","photo-1516280440614-37939bbacd81"],
+["Luz Ferreyra","Artista textil · Saavedra","Remiendo ropa, bordo parches y trato de no tirar nada que todavía pueda servir.","Textil","Bordado / reciclaje","photo-1490481651871-ab68de25d43d"],
+["Marcos Ibarra","Arquitecto junior · Olivos","Fotos de edificios comunes, esquinas y balcones. Me interesan las cosas que usamos todos los días.","Arquitectura","Ciudad","photo-1487958449943-2429e8be8625"],
+["Josefina Vidal","Pianista · Florida","Estudio piano y cada tanto toco con amigos. Me gustan los ensayos donde se charla más que se toca.","Música","Piano","photo-1506157786151-b8491531f063"],
+["Toto Giménez","Coleccionista de vinilos · Munro","Compro discos usados, limpio agujas y comparto hallazgos. No hace falta que sea una edición rara.","Música","Vinilo","photo-1461360228754-6e81c478b882"],
+["Cami Duarte","Estudiante de veterinaria · San Isidro","Mi cámara está llena de fotos de perros ajenos. También comparto datos de adopciones responsables.","Animales","Mascotas","photo-1490750967868-88aa4486c946"],
+["Iván Peralta","Programador · Florida","Código durante el día, guitarra a la noche. Hago proyectos chicos para aprender y divertirme.","Tecnología","Código / música","photo-1510915361894-db8b60106cb1"],
+["Rocío Soria","Pintora · La Plata","Pinto en la mesa de la cocina y después tardo días en limpiar los pinceles.","Pintura","Acrílico","photo-1541961017774-22349e4a1262"],
+["Ema Quiroga","Estudiante · CABA","Voy a ferias, saco fotos con el teléfono y me gusta descubrir lugares caminando.","Vida urbana","Ferias / calle","photo-1500530855697-b586d89ba3ee"],
+["Bruno Costa","Baterista · San Martín","Ensayos, baquetas rotas y grabaciones de celular. Busco gente para tocar sin tanta vuelta.","Música","Batería / rock","photo-1493225457124-a3eb161ffa5f"],
+["Agus Luján","Ciclista · Vicente López","Salidas cortas por la costa y arreglos caseros. Mi bici tiene más marcas que pintura.","Ciclismo","Paseos","photo-1501785888041-af3ef285b470"],
+["Flor Rinaldi","Diseñadora de ropa · Palermo","Pruebo combinaciones con ropa que ya tengo. A veces el mejor outfit aparece por accidente.","Moda","Ropa cotidiana","photo-1490481651871-ab68de25d43d"],
+["Nacho Vera","Cineasta amateur · Villa Crespo","Filmo escenas con amigos y edito de madrugada. Todo empieza con una idea medio absurda.","Cine","Cortos","photo-1489599849927-2ee91cede3ba"],
+["Lara Acosta","Jardinera · Olivos","Tengo plantas en todas las ventanas y todavía no aprendí cuál necesita menos agua.","Plantas","Huerta urbana","photo-1511497584788-876760111969"],
+["Pedro Salvatierra","Barista · Martínez","Café, charlas cortas y música tranquila. Estoy aprendiendo latte art sin mucha paciencia.","Café","Barismo","photo-1495474472287-4d71bcdd2085"],
+["Mica Ríos","Escritora · Florida","Escribo en el colectivo y después intento descifrar mi letra. Me gustan los relatos breves.","Escritura","Relatos","photo-1455390582262-044cdead277a"],
+["Alejo Luna","Técnico de luces · CABA","Armo luces para bandas y teatro independiente. Siempre termino llevando cinta de más.","Escena","Iluminación","photo-1506157786151-b8491531f063"],
+["Vera Campos","Ceramista · San Isidro","Hago platos, macetas y objetos que nunca quedan exactamente iguales.","Cerámica","Objetos","photo-1565193298595-6b9a2b0a9a5b"],
+["Damián Suárez","Futbolero · Munro","Fútbol 5, asado y camisetas viejas. Busco equipo para jugar los jueves.","Deporte","Fútbol","photo-1521412644187-c49fa049e84d"],
+["Lola Benítez","Fotógrafa · Saavedra","Me gustan las fotos movidas, los cumpleaños en casas y las sobremesas largas.","Fotografía","Documental","photo-1516035069371-29a1b244cc32"],
+["Nico Sarmiento","Carpintero · Villa Adelina","Hago estantes para amigos y proyectos que empiezan con madera recuperada.","Oficios","Madera","photo-1504148455328-c376907d081c"],
+["Sofi Acuña","Estudiante de arte · CABA","Museos cuando llueve, dibujos en el subte y meriendas con amigas.","Arte","Dibujo","photo-1513364776144-60967b0f800f"],
+["Facu Molina","Músico · Olivos","Guitarra criolla, canciones propias y grabaciones caseras con el ventilador de fondo.","Música","Canción","photo-1510915361894-db8b60106cb1"],
+["Eva Domínguez","Amante de los animales · Florida","Paseos con mi perro, plazas y fotos espontáneas. Siempre llevo una bolsita extra.","Animales","Perros","photo-1490750967868-88aa4486c946"]
 const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:['Lola Méndez','Tomás Ríos','Mora Acosta','Benja Costa','Cata Vidal','Nico Ferrer','Juli Sosa','Fran Ledesma','Uma Pereyra','Mateo Gil','Vicky Luna','Simón Paz','Alma Torres','Dante Ruiz','Renata Solís'][i],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
 const demoTexts=[
 'Salí a caminar sin auriculares y terminé encontrando una librería escondida. A veces hay que perder un rato para encontrar algo.',
@@ -365,6 +399,54 @@ const demoExtraTexts=[
 ];
 const demoExtraPosts=demoExtraTexts.map((body,i)=>({id:'e1000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),user_id:demoPeople[i].id,body,image_url:'https://images.unsplash.com/'+demoProfiles[i][5]+'?auto=format&fit=crop&w=1000&h=700&q=80',created_at:new Date(Date.now()-(i*29+12)*60000).toISOString(),isDemo:true}));
 demoPosts.push(...demoExtraPosts);
+const everydayPostTexts=[
+ 'Hoy quedó la guitarra apoyada al lado del sillón. Ensayo corto, pero salió una idea.',
+ 'Café de paso y cinco minutos de sol antes de volver.',
+ 'La mesa del taller después de una tarde de trabajo. Un pequeño caos.',
+ 'Mi bici después de la vuelta por la costa. Necesita una limpieza urgente.',
+ 'Prueba de sonido grabada con el teléfono. Se escucha el ventilador, perdón.',
+ 'Almuerzo improvisado con lo que había en la heladera.',
+ 'Encontré este libro en una feria y ya empecé a leerlo.',
+ 'Un rincón del barrio que siempre paso de largo y hoy miré distinto.',
+ 'La perra se adueñó de la manta otra vez.',
+ 'Un par de acordes nuevos y muchas tomas descartadas.',
+ 'Tarde de arreglar cosas en casa. Nada quedó perfecto, pero funciona.',
+ 'Un mate en la vereda mientras esperaba a un amigo.',
+ 'Así quedó la última taza que salió del horno.',
+ 'Practicando un rato antes de que lleguen los demás.',
+ 'La luz de la cocina a la mañana. Foto sin pensar demasiado.',
+ 'Discos que sonaron durante toda la tarde.',
+ 'Paseo corto, cámara compacta y fotos sin editar.',
+ 'Una planta nueva para la ventana. Ojalá sobreviva.',
+ 'La mochila lista para salir a pedalear.',
+ 'Hoy cociné de más y repartí un poco entre vecinos.',
+ 'Un ensayo medio desprolijo que estuvo buenísimo.',
+ 'Mi escritorio real: cables, una taza y pendientes.',
+ 'Probando una receta que encontré anotada en un papel.',
+ 'La plaza estaba llena de gente y perros después de la lluvia.',
+ 'Una pared descascarada que me gustó como fondo.',
+ 'Herramientas guardadas por fin. Mañana seguimos.',
+ 'Un rato de lectura en el tren.',
+ 'La guitarra necesita cuerdas nuevas, pero todavía aguanta.',
+ 'Unas fotos del paseo de ayer, directo del teléfono.',
+ 'Pan casero sin forma, pero rico.',
+ 'Una esquina cualquiera volviendo a casa.',
+ 'Pequeño avance del proyecto de esta semana.',
+ 'Domingo de lavar ropa, ordenar y escuchar un disco entero.',
+ 'La bici quedó lista para mañana.',
+ 'Cerrando el día con una canción nueva.'
+];
+demoPeople.slice(15).forEach((person,i)=>{
+ const profileIndex=i+15;
+ demoPosts.push({
+  id:'e2000000-0000-4000-8000-'+String(profileIndex+1).padStart(12,'0'),
+  user_id:person.id,
+  body:everydayPostTexts[i%everydayPostTexts.length],
+  image_url:'https://images.unsplash.com/'+demoProfiles[profileIndex][5]+'?auto=format&fit=crop&w=1000&h=760&q=72',
+  created_at:new Date(Date.now()-(i*23+17)*60000).toISOString(),
+  isDemo:true
+ });
+});
 const demoGroups=[
 ['Skate & Spots','Sesiones, videos, spots y cultura skate.',[3,5,7,0],['El sábado queremos filmar unas líneas nuevas. ¿Quién cae?','Alguien tiene una cámara handycam para prestar?']],
 ['Habitación de Ensayo','Músicos independientes, fechas y colaboraciones.',[1,7,13,8],['Buscamos baterista para proyecto indie/post-punk.','Subí una demo aunque esté sin mezclar.']],
@@ -552,7 +634,10 @@ async function loadContacts(){
  let people={};if(ids.length){const p=await db.from('profiles').select('id,display_name,avatar_url,bio').in('id',ids);(p.data||[]).forEach(x=>people[x.id]=x)}
  const accepted=rows.filter(x=>x.status==='accepted'),incoming=rows.filter(x=>x.status==='pending'&&x.recipient_id===user.id),outgoing=rows.filter(x=>x.status==='pending'&&x.requester_id===user.id);
  const personRow=(x,kind)=>{const id=x.requester_id===user.id?x.recipient_id:x.requester_id,p=people[id]||{},name=esc(p.display_name||'Usuario');return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong>'+name+'</strong><div class="personBio">'+esc(p.bio||'En tu círculo de FIRMA')+'</div></div>'+(kind==='incoming'?'<button class="btn primary" data-accept-contact="'+x.id+'">Aceptar</button><button class="btn" data-decline-contact="'+x.id+'">Ahora no</button>':kind==='outgoing'?'<span class="small muted">Solicitud enviada</span>':'<span class="small muted">✓ Contacto</span>')+'</div>'};
- box.innerHTML=(incoming.length?'<h3>Solicitudes recibidas</h3>'+incoming.map(x=>personRow(x,'incoming')).join(''):'')+(accepted.length?'<h3>Mis contactos · '+accepted.length+'</h3>'+accepted.map(x=>personRow(x,'accepted')).join(''):'')+(outgoing.length?'<h3>Solicitudes enviadas</h3>'+outgoing.map(x=>personRow(x,'outgoing')).join(''):'')+(!rows.length?'<div class="profile-empty"><h2>Tu círculo empieza acá</h2><p class="small muted">Buscá a alguien arriba y mandale una solicitud de contacto.</p></div>':'');
+ const sampleState=JSON.parse(localStorage.getItem('firma_sample_contact_requests')||'{}');
+ const sampleHtml='<section class="culture-section"><div class="eyebrow">COMUNIDAD DE MUESTRA · PERFILES AUTOMATIZADOS</div><h3>Solicitudes de muestra · 50</h3><p class="small muted">Estas solicitudes son simuladas para probar la experiencia. No son cuentas reales ni se enviaron a Supabase.</p>'+demoPeople.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.role)+' · '+esc(p.discipline)+'</div></div><span class="small muted">'+(sampleState[p.id]?'✓ Aceptada en demo':'Quiere agregarte')+'</span><button class="btn" data-sample-accept="'+p.id+'" '+(sampleState[p.id]?'disabled':'')+'>'+(sampleState[p.id]?'Aceptada':'Aceptar')+'</button></div>').join('')+'</section>';
+ box.innerHTML=sampleHtml+(incoming.length?'<h3>Solicitudes reales recibidas</h3>'+incoming.map(x=>personRow(x,'incoming')).join(''):'')+(accepted.length?'<h3>Mis contactos reales · '+accepted.length+'</h3>'+accepted.map(x=>personRow(x,'accepted')).join(''):'')+(outgoing.length?'<h3>Solicitudes reales enviadas</h3>'+outgoing.map(x=>personRow(x,'outgoing')).join(''):'')+(!rows.length?'<p class="small muted">Todavía no tenés solicitudes reales en Supabase.</p>':'');
+ box.querySelectorAll('[data-sample-accept]').forEach(b=>b.onclick=()=>{const state=JSON.parse(localStorage.getItem('firma_sample_contact_requests')||'{}');state[b.dataset.sampleAccept]=true;localStorage.setItem('firma_sample_contact_requests',JSON.stringify(state));loadContacts()});
  box.querySelectorAll('[data-accept-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.acceptContact,'accepted'));
  box.querySelectorAll('[data-decline-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.declineContact,'declined'));
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'firma-shell-v12';
+const CACHE_NAME = 'firma-shell-v13';
 const BASE = new URL('./', self.registration.scope);
 const shellUrl = (path) => new URL(path, BASE).toString();
 const APP_SHELL = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'pwa-install.js'].map(shellUrl);

@@ -118,7 +118,7 @@
       tooLarge: 'La foto supera los 5 MB. Elegí una más liviana.'
     });
     previewFor('postMedia', {
-      types: ['image/*', 'video/*'],
+      types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/3gpp2', 'video/x-m4v', 'video/ogg'],
       maxBytes: 100 * 1024 * 1024,
       status: 'postMediaStatus',
       invalid: 'Formato no compatible. Elegí una foto o un video MP4, WEBM o MOV.',

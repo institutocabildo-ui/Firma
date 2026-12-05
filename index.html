@@ -379,8 +379,50 @@ async function showPublicProfile(profileId,back='people'){
 $('backToPublicProfile').onclick=()=>showPublicProfile(user.id,'home');
 $('backFromProfile').onclick=()=>go('space');
 async function myPosts(){const r=await db.from('posts').select('id,body,image_url,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);$('myPosts').innerHTML=r.error?msg(r.error):r.data.length?r.data.map(p=>'<article class="comment">'+(p.body?'<div>'+esc(p.body)+'</div>':'')+(p.image_url?(/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'<video src="'+esc(p.image_url)+'" controls playsinline style="width:100%;max-height:360px;margin-top:8px"></video>':'<img src="'+esc(p.image_url)+'" alt="Tu publicación" style="width:100%;max-height:360px;object-fit:contain;margin-top:8px">'):'')+'<div class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</div></article>').join(''):'Todavía no publicaste nada.'}
-async function groups(){const r=await db.from('groups').select('id,name,description').order('created_at',{ascending:false});$('groupsList').innerHTML=r.error?msg(r.error):r.data.length?r.data.map(g=>'<div class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div></div><button class="btn" data-j="'+g.id+'">Entrar</button></div></div>').join(''):'Todavía no hay grupos. Creá el primero.';document.querySelectorAll('[data-j]').forEach(b=>b.onclick=async()=>{const x=await db.from('group_members').upsert({group_id:b.dataset.j,user_id:user.id});if(x.error)alert(msg(x.error));else b.textContent='Ya estás dentro'})}
-$('createGroup').onclick=async()=>{const name=$('groupName').value.trim();if(!name)return;const r=await db.from('groups').insert({name,created_by:user.id}).select().single();if(r.error)alert(msg(r.error));else{await db.from('group_members').insert({group_id:r.data.id,user_id:user.id});$('groupName').value='';groups()}}
+let activeGroupId=null;
+async function groups(){
+ const box=$('groupsList');box.innerHTML='<p class="muted">Cargando comunidades…</p>';
+ const r=await db.from('groups').select('id,name,description').order('created_at',{ascending:false});
+ if(r.error){box.textContent='No se pudieron cargar los grupos: '+msg(r.error);return}
+ const rows=r.data||[];
+ if(!rows.length){box.innerHTML='Todavía no hay grupos. Creá el primero.';return}
+ const memberships=await db.from('group_members').select('group_id').eq('user_id',user.id);
+ if(memberships.error){box.textContent='No se pudo consultar tu membresía: '+msg(memberships.error);return}
+ const joined=new Set((memberships.data||[]).map(x=>x.group_id));
+ box.innerHTML=rows.map(g=>'<div class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div></div>'+(joined.has(g.id)?'<button class="btn primary" data-open-group="'+g.id+'" data-group-name="'+esc(g.name)+'">Abrir grupo</button><button class="btn" data-leave-group="'+g.id+'">Salir</button>':'<button class="btn" data-j="'+g.id+'">Unirme</button>')+'</div></div>').join('');
+ box.querySelectorAll('[data-j]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await db.from('group_members').upsert({group_id:b.dataset.j,user_id:user.id});if(x.error){alert(msg(x.error));b.disabled=false}else await groups()});
+ box.querySelectorAll('[data-leave-group]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Querés salir de este grupo?'))return;const x=await db.from('group_members').delete().eq('group_id',b.dataset.leaveGroup).eq('user_id',user.id);if(x.error)alert(msg(x.error));else{if(activeGroupId===b.dataset.leaveGroup){activeGroupId=null;$('groupChat').classList.add('hidden')}await groups()}});
+ box.querySelectorAll('[data-open-group]').forEach(b=>b.onclick=()=>openGroupChat(b.dataset.openGroup,b.dataset.groupName));
+}
+async function openGroupChat(groupId,name){
+ activeGroupId=groupId;
+ let panel=$('groupChat');
+ if(!panel){panel=document.createElement('section');panel.id='groupChat';panel.className='card';$('groupsView').append(panel)}
+ panel.classList.remove('hidden');panel.innerHTML='<div class="row"><button class="btn" id="closeGroupChat">← Comunidades</button><h2 class="grow">'+esc(name)+'</h2><button class="btn" id="refreshGroupChat">↻</button></div><div id="groupMessages" aria-live="polite" style="max-height:48vh;overflow:auto;padding:10px 0">Cargando conversación…</div><div class="row"><input id="groupMessageInput" class="field grow" maxlength="2000" placeholder="Escribí en el grupo…"><button id="sendGroupMessage" class="btn primary">Enviar</button></div><p id="groupMessageStatus" class="small muted"></p>';
+ $('closeGroupChat').onclick=()=>{panel.classList.add('hidden');activeGroupId=null};
+ $('refreshGroupChat').onclick=()=>loadGroupMessages(groupId);
+ $('sendGroupMessage').onclick=()=>sendGroupMessage(groupId);
+ $('groupMessageInput').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendGroupMessage(groupId)}};
+ await loadGroupMessages(groupId);
+}
+async function loadGroupMessages(groupId){
+ const host=$('groupMessages');if(!host||activeGroupId!==groupId)return;
+ const r=await db.from('group_messages').select('id,user_id,body,created_at').eq('group_id',groupId).order('created_at',{ascending:true}).limit(150);
+ if(r.error){host.textContent='No se pudo cargar el chat. Si todavía no ejecutaste supabase/group-messages.sql en Supabase, hacelo primero. Detalle: '+msg(r.error);return}
+ const rows=r.data||[],ids=[...new Set(rows.map(x=>x.user_id))];let names={};
+ if(ids.length){const p=await db.from('profiles').select('id,display_name').in('id',ids);(p.data||[]).forEach(x=>names[x.id]=x.display_name)}
+ host.innerHTML=rows.length?rows.map(x=>'<div class="comment"><strong>'+esc(names[x.user_id]||'Usuario')+'</strong><div>'+esc(x.body)+'</div><span class="meta">'+new Date(x.created_at).toLocaleString('es-AR')+'</span></div>').join(''):'<p class="muted small">Todavía no hay mensajes. Empezá la conversación.</p>';
+ host.scrollTop=host.scrollHeight;
+}
+async function sendGroupMessage(groupId){
+ const input=$('groupMessageInput'),status=$('groupMessageStatus'),body=input.value.trim();if(!body)return;
+ const button=$('sendGroupMessage');button.disabled=true;status.textContent='Enviando…';
+ const r=await db.from('group_messages').insert({group_id:groupId,user_id:user.id,body});
+ button.disabled=false;
+ if(r.error){status.textContent='No se pudo enviar: '+msg(r.error);return}
+ input.value='';status.textContent='Mensaje enviado.';await loadGroupMessages(groupId);
+}
+$('createGroup').onclick=async()=>{const name=$('groupName').value.trim();if(name.length<2){alert('El nombre debe tener al menos 2 caracteres.');return}const button=$('createGroup');button.disabled=true;const r=await db.from('groups').insert({name,created_by:user.id}).select().single();if(r.error)alert(msg(r.error));else{const join=await db.from('group_members').upsert({group_id:r.data.id,user_id:user.id});if(join.error)alert('El grupo se creó, pero no pudimos sumarte: '+msg(join.error));$('groupName').value='';await groups();if(!join.error)openGroupChat(r.data.id,name)}button.disabled=false}
 async function loadContacts(){
  const box=$('contactsList');if(!box||!user)return;
  box.innerHTML='<p class="small muted">Cargando contactos…</p>';

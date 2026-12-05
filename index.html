@@ -698,7 +698,29 @@ showPublicProfile=async function(profileId,back='people'){
  try{await cultureProfile(profileId)}catch(error){console.warn('FIRMA culture profile:',error)}
 };
 
+const showcaseGroupState={};
+function openShowcaseGroup(group){
+ const box=$('groupsList');
+ const requests=JSON.parse(localStorage.getItem('firma_showcase_group_requests')||'{}');
+ const requested=!!requests[group.id];
+ const people=group.members.map(i=>demoPeople[i]);
+ const posts=group.posts.map((i,n)=>({author:demoPeople[i],body:demoGroupPostText(group,n),minutes:n*47+16}));
+ box.innerHTML='<button class="btn" id="backGroups">← Todas las comunidades</button><section class="culture-section"><div class="eyebrow">COMUNIDAD DE MUESTRA · '+people.length+' CREADORES</div><div class="group-detail-head"><h1>'+esc(group.name)+'</h1><span class="small muted">'+(people.length*7+13)+' miembros de ejemplo</span></div><p>'+esc(group.description)+'</p><button class="btn '+(requested?'':'primary')+'" id="requestShowcaseJoin">'+(requested?'Solicitud de muestra enviada':'Solicitar unirme')+'</button><p class="small muted" id="showcaseRequestStatus">'+(requested?'Tu solicitud local quedó registrada en esta vista.':'Los perfiles y la actividad de este grupo son contenido editorial ficticio.')+'</p></section><section class="culture-section"><div class="eyebrow">MIEMBROS ACTIVOS</div>'+people.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.discipline)+' · '+esc(p.style)+'</div></div></div>').join('')+'</section><section class="culture-section"><div class="eyebrow">CONVERSACIONES</div><h2>Muro del grupo</h2>'+posts.map(p=>'<article class="group-post"><strong>'+esc(p.author.display_name)+'</strong><span class="small muted"> · hace '+p.minutes+' min</span><p>'+esc(p.body)+'</p></article>').join('')+'</section>';
+ $('backGroups').onclick=()=>groups();
+ $('requestShowcaseJoin').onclick=()=>{const next=JSON.parse(localStorage.getItem('firma_showcase_group_requests')||'{}');next[group.id]=true;localStorage.setItem('firma_showcase_group_requests',JSON.stringify(next));$('requestShowcaseJoin').textContent='Solicitud de muestra enviada';$('requestShowcaseJoin').disabled=true;$('showcaseRequestStatus').textContent='Solicitud guardada en este dispositivo; no se envió a cuentas reales.'};
+}
+function demoGroupPostText(group,n){
+ const texts=[
+ 'Estoy preparando algo para compartir en el próximo encuentro. ¿Quién se suma?',
+ 'Dejo una referencia que me viene inspirando estos días. Me encantaría ver qué están haciendo ustedes.',
+ '¿Armamos una juntada tranquila esta semana? Puede ser una plaza o un café.',
+ 'Qué bueno encontrar gente con ganas de hacer cosas sin tanta vuelta.'
+ ];
+ return texts[(group.members[n%group.members.length]+n)%texts.length];
+}
 async function openGroup(groupId){
+ const showcase=demoGroups.find(g=>g.id===groupId);
+ if(showcase){openShowcaseGroup(showcase);return}
  const box=$('groupsList');box.innerHTML='<p class="muted">Abriendo comunidad…</p>';
  const [g,members,posts]=await Promise.all([
   db.from('groups').select('id,name,description,created_by,created_at').eq('id',groupId).single(),
@@ -718,14 +740,19 @@ groups=async function(){
  const host=$('groupsList');host.innerHTML='<p class="muted">Cargando comunidades…</p>';
  const r=await db.from('groups').select('id,name,description,created_by,created_at').order('created_at',{ascending:false}).limit(100);
  if(r.error){host.textContent='No se pudieron cargar los grupos: '+msg(r.error);return}
- if(!r.data.length){host.innerHTML='<p class="muted">Todavía no hay comunidades. Creá la primera.</p>';return}
- const ids=r.data.map(x=>x.id),[members,mine]=await Promise.all([
-  db.from('group_members').select('group_id,user_id').in('group_id',ids),
-  db.from('group_members').select('group_id').eq('user_id',user.id).in('group_id',ids)
- ]);
- const counts={};(members.data||[]).forEach(x=>counts[x.group_id]=(counts[x.group_id]||0)+1);
- const joined=new Set((mine.data||[]).map(x=>x.group_id));
- host.innerHTML=r.data.map(g=>'<article class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div><div class="small muted">'+(counts[g.id]||0)+' miembros</div></div><button class="btn" data-open-group="'+g.id+'">Ver grupo</button></div></article>').join('');
+ let realHtml='';
+ if(r.data.length){
+  const ids=r.data.map(x=>x.id),[members,mine]=await Promise.all([
+   db.from('group_members').select('group_id,user_id').in('group_id',ids),
+   db.from('group_members').select('group_id').eq('user_id',user.id).in('group_id',ids)
+  ]);
+  const counts={};(members.data||[]).forEach(x=>counts[x.group_id]=(counts[x.group_id]||0)+1);
+  const joined=new Set((mine.data||[]).map(x=>x.group_id));
+  realHtml='<div class="eyebrow">COMUNIDADES DE PERSONAS</div>'+r.data.map(g=>'<article class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div><div class="small muted">'+(counts[g.id]||0)+' miembros reales</div></div><button class="btn" data-open-group="'+g.id+'">Ver grupo</button></div></article>').join('');
+ }
+ const requestState=JSON.parse(localStorage.getItem('firma_showcase_group_requests')||'{}');
+ const showcaseHtml='<div class="culture-section"><div class="eyebrow">DESCUBRÍ TU TRIBU</div><h2>Comunidades creativas</h2><p class="small muted">Espacios curatoriales para explorar intereses, conversaciones y actividades. Los miembros y mensajes de estos grupos son contenido ficticio de muestra.</p>'+demoGroups.map(g=>'<article class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description)+'</div><div class="small muted">'+(g.members.length*7+13)+' miembros de muestra · '+g.posts.length+' conversaciones</div></div><button class="btn" data-open-group="'+g.id+'">Explorar</button></div>'+(requestState[g.id]?'<span class="small muted">✓ Solicitud de muestra enviada</span>':'')+'</article>').join('')+'</div>';
+ host.innerHTML=realHtml+showcaseHtml;
  host.querySelectorAll('[data-open-group]').forEach(b=>b.onclick=()=>openGroup(b.dataset.openGroup));
 };
 $('createGroup').onclick=async()=>{

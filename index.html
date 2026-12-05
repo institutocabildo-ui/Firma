@@ -360,7 +360,7 @@ async function showPublicProfile(profileId,back='people'){
   if(own&&$('profileFirstPost'))$('profileFirstPost').onclick=()=>go('home');
   if(own&&$('editMyProfile'))$('editMyProfile').onclick=()=>{ $('publicProfileView').classList.add('hidden'); $('spaceView').classList.remove('hidden'); profileLoad(); };
   if(!own&&$('profilePrivateSign'))$('profilePrivateSign').onclick=()=>composePrivateSignature(profileId,person.display_name||'esta persona');
-  if(!own&&$('profileAddContact'))$('profileAddContact').onclick=()=>addContact(profileId,$('profileAddContact'));
+  if(!own&&$('profileAddContact')){refreshProfileContactButton(profileId,$('profileAddContact'));$('profileAddContact').onclick=()=>addContact(profileId,$('profileAddContact'));}
   document.querySelectorAll('[data-public-sign]').forEach(button=>button.onclick=async()=>{
    button.disabled=true;
    const postId=button.dataset.publicSign;
@@ -420,19 +420,49 @@ async function loadContacts(){
  const rows=r.data||[],ids=[...new Set(rows.map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id))];
  let people={};if(ids.length){const p=await db.from('profiles').select('id,display_name,avatar_url,bio').in('id',ids);(p.data||[]).forEach(x=>people[x.id]=x)}
  const accepted=rows.filter(x=>x.status==='accepted'),incoming=rows.filter(x=>x.status==='pending'&&x.recipient_id===user.id),outgoing=rows.filter(x=>x.status==='pending'&&x.requester_id===user.id);
- const personRow=(x,kind)=>{const id=x.requester_id===user.id?x.recipient_id:x.requester_id,p=people[id]||{},name=esc(p.display_name||'Usuario');return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong>'+name+'</strong><div class="personBio">'+esc(p.bio||'En tu círculo de FIRMA')+'</div></div>'+(kind==='incoming'?'<button class="btn primary" data-accept-contact="'+x.id+'">Aceptar</button><button class="btn" data-decline-contact="'+x.id+'">Ahora no</button>':kind==='outgoing'?'<span class="small muted">Solicitud enviada</span>':'<span class="small muted">✓ Contacto</span>')+'</div>'};
+ const personRow=(x,kind)=>{const id=x.requester_id===user.id?x.recipient_id:x.requester_id,p=people[id]||{},name=esc(p.display_name||'Usuario');return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="contact-profile-link" data-contact-profile="'+id+'">'+name+'</button></strong><div class="personBio">'+esc(p.bio||'En tu círculo de FIRMA')+'</div></div>'+(kind==='incoming'?'<button class="btn primary" data-accept-contact="'+x.id+'">Aceptar</button><button class="btn" data-decline-contact="'+x.id+'">Ahora no</button>':kind==='outgoing'?'<span class="small muted">Solicitud enviada</span>':'<span class="small muted">✓ Contacto</span><button class="btn" data-remove-contact="'+x.id+'">Quitar</button>')+'</div>'};
  box.innerHTML=(incoming.length?'<h3>Solicitudes recibidas</h3>'+incoming.map(x=>personRow(x,'incoming')).join(''):'')+(accepted.length?'<h3>Mis contactos · '+accepted.length+'</h3>'+accepted.map(x=>personRow(x,'accepted')).join(''):'')+(outgoing.length?'<h3>Solicitudes enviadas</h3>'+outgoing.map(x=>personRow(x,'outgoing')).join(''):'')+(!rows.length?'<div class="profile-empty"><h2>Tu círculo empieza acá</h2><p class="small muted">Buscá a alguien arriba y mandale una solicitud de contacto.</p></div>':'');
+ box.querySelectorAll('[data-contact-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.contactProfile,'people'));
+ box.querySelectorAll('[data-remove-contact]').forEach(b=>b.onclick=()=>removeContact(b.dataset.removeContact));
  box.querySelectorAll('[data-accept-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.acceptContact,'accepted'));
  box.querySelectorAll('[data-decline-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.declineContact,'declined'));
 }
+async function refreshProfileContactButton(id,button){
+ if(!button||!user)return;
+ const r=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
+ if(r.error){button.textContent='＋ Agregar contacto';button.disabled=false;button.title='No pudimos consultar tus contactos';return}
+ const relation=(r.data||[]).find(x=>(x.requester_id===user.id?x.recipient_id:x.requester_id)===id);
+ button.disabled=false;button.dataset.relationId=relation?.id||'';
+ if(!relation){button.textContent='＋ Agregar contacto';button.classList.add('primary');return}
+ button.classList.remove('primary');
+ if(relation.status==='accepted'){button.textContent='✓ En tus contactos';button.disabled=true}
+ else if(relation.requester_id===user.id){button.textContent='Solicitud enviada';button.disabled=true}
+ else button.textContent='Aceptar solicitud';
+}
 async function addContact(id,button){
  if(!user||!id||id===user.id)return;
- if(button){button.disabled=true;button.textContent='Enviando…'}
- const r=await db.from('contacts').insert({requester_id:user.id,recipient_id:id,status:'pending'});
- if(r.error){if(button){button.disabled=false;button.textContent='Agregar contacto'}alert(r.error.code==='23505'?'Ya existe una solicitud o este contacto.':msg(r.error));return}
- if(button){button.textContent='Solicitud enviada';button.disabled=true}
- await loadContacts();
+ if(button){button.disabled=true;button.textContent='Un momento…'}
+ try{
+  const existing=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id);
+  if(existing.error)throw existing.error;
+  const relation=(existing.data||[]).find(x=>(x.requester_id===user.id?x.recipient_id:x.requester_id)===id);
+  if(relation?.status==='accepted'){await refreshProfileContactButton(id,button);return}
+  if(relation?.status==='pending'){
+   if(relation.recipient_id===user.id){await respondContact(relation.id,'accepted');await refreshProfileContactButton(id,button)}
+   else if(button){button.textContent='Solicitud enviada';button.disabled=true}
+   return;
+  }
+  if(relation?.status==='declined'){
+   const removed=await db.from('contacts').delete().eq('id',relation.id);if(removed.error)throw removed.error;
+  }
+  const inserted=await db.from('contacts').insert({requester_id:user.id,recipient_id:id,status:'pending'});
+  if(inserted.error)throw inserted.error;
+  if(button){button.classList.remove('primary');button.textContent='Solicitud enviada';button.disabled=true}
+  await loadContacts();
+ }catch(error){if(button){button.disabled=false;button.textContent='＋ Agregar contacto'}alert('No se pudo agregar el contacto: '+msg(error))}
 }
+async function removeContact(id){if(!confirm('¿Quitar a esta persona de tus contactos?'))return;const r=await db.from('contacts').delete().eq('id',id);if(r.error){alert('No se pudo quitar el contacto: '+msg(r.error));return}await loadContacts()}
+
 async function respondContact(id,status){
  const r=await db.from('contacts').update({status}).eq('id',id).eq('recipient_id',user.id);
  if(r.error){alert('No se pudo actualizar la solicitud: '+msg(r.error));return}
@@ -441,7 +471,7 @@ async function respondContact(id,status){
 async function searchPeople(){
  const q=$('peopleQuery').value.trim();if(q.length<2){$('peopleResults').textContent='Escribí al menos 2 letras para buscar.';return}
  $('peopleResults').textContent='Buscando…';const safe=q.replace(/[,%_]/g,' ').trim();
- const r=await db.from('profiles').select('id,display_name,bio,avatar_url').ilike('display_name','%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
+ const r=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
  if(r.error){$('peopleResults').textContent='No se pudo buscar: '+msg(r.error);return}
  if(!r.data.length){$('peopleResults').textContent='Todavía no encontramos a nadie con ese nombre.';return}
  const rel=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');

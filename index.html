@@ -228,7 +228,7 @@ async function showPublicProfile(profileId,back='people'){
   const p=await db.from('profiles').select('id,display_name,bio,avatar_url,created_at').eq('id',profileId).maybeSingle();
   if(p.error)throw new Error('No pudimos cargar los datos del perfil: '+msg(p.error));
   if(!p.data){host.innerHTML='<div class="profile-empty"><h2>Este perfil no está disponible</h2><p class="muted">Puede que la cuenta ya no exista o que no tengas acceso.</p><button class="btn" id="profileBack">'+backLabel+'</button></div>';$('profileBack').onclick=()=>go(back);return}
-  const posts=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+  const posts=await db.from('posts').select('id,user_id,body,image_url,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
   if(posts.error)throw new Error('El perfil abrió, pero no pudimos cargar sus publicaciones: '+msg(posts.error));
   const items=posts.data||[];
   const signaturesResult=items.length?await db.from('post_signatures').select('post_id,user_id').in('post_id',items.map(x=>x.id)):{data:[],error:null};

@@ -329,3 +329,74 @@ notify pgrst, 'reload schema';
 -- Limpieza: eliminar el campo WhatsApp del perfil.
 alter table public.profiles drop column if exists whatsapp_url;
 notify pgrst, 'reload schema';
+
+
+-- FIRMA! 2026 — perfiles artísticos y música (migración idempotente)
+alter table public.profiles add column if not exists cover_url text;
+alter table public.profiles add column if not exists artist_enabled boolean not null default false;
+alter table public.profiles add column if not exists artist_name text not null default '';
+alter table public.profiles add column if not exists artist_bio text not null default '';
+alter table public.profiles add column if not exists spotify_url text not null default '';
+alter table public.profiles add column if not exists soundcloud_url text not null default '';
+
+create table if not exists public.artist_tracks (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null check (length(trim(title)) between 1 and 120),
+  audio_url text,
+  source_url text,
+  source_type text not null default 'audio' check (source_type in ('audio','link')),
+  description text not null default '',
+  created_at timestamptz not null default now(),
+  constraint artist_track_has_source check (
+    (audio_url is not null and length(trim(audio_url)) > 0)
+    or (source_url is not null and length(trim(source_url)) > 0)
+  )
+);
+create index if not exists artist_tracks_profile_created_idx
+  on public.artist_tracks(profile_id, created_at desc);
+alter table public.artist_tracks enable row level security;
+drop policy if exists "artist tracks readable" on public.artist_tracks;
+create policy "artist tracks readable" on public.artist_tracks
+  for select to authenticated using (true);
+drop policy if exists "artists publish own tracks" on public.artist_tracks;
+create policy "artists publish own tracks" on public.artist_tracks
+  for insert to authenticated with check (auth.uid() = profile_id);
+drop policy if exists "artists update own tracks" on public.artist_tracks;
+create policy "artists update own tracks" on public.artist_tracks
+  for update to authenticated using (auth.uid() = profile_id)
+  with check (auth.uid() = profile_id);
+drop policy if exists "artists delete own tracks" on public.artist_tracks;
+create policy "artists delete own tracks" on public.artist_tracks
+  for delete to authenticated using (auth.uid() = profile_id);
+
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('profile-covers','profile-covers',true,8388608,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public=true,file_size_limit=8388608,
+  allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Profile cover owners upload" on storage.objects;
+create policy "Profile cover owners upload" on storage.objects for insert to authenticated
+with check (bucket_id='profile-covers' and (storage.foldername(name))[1]=(select auth.uid()::text));
+drop policy if exists "Profile cover public read" on storage.objects;
+create policy "Profile cover public read" on storage.objects for select to public using (bucket_id='profile-covers');
+drop policy if exists "Profile cover owners delete" on storage.objects;
+create policy "Profile cover owners delete" on storage.objects for delete to authenticated
+using (bucket_id='profile-covers' and (storage.foldername(name))[1]=(select auth.uid()::text));
+
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('artist-audio','artist-audio',true,52428800,array[
+ 'audio/mpeg','audio/mp3','audio/mp4','audio/aac','audio/wav','audio/x-wav',
+ 'audio/ogg','audio/webm','audio/flac','audio/x-flac','audio/m4a'
+])
+on conflict (id) do update set public=true,file_size_limit=52428800,
+  allowed_mime_types=array['audio/mpeg','audio/mp3','audio/mp4','audio/aac','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/flac','audio/x-flac','audio/m4a'];
+drop policy if exists "Artist audio owners upload" on storage.objects;
+create policy "Artist audio owners upload" on storage.objects for insert to authenticated
+with check (bucket_id='artist-audio' and (storage.foldername(name))[1]=(select auth.uid()::text));
+drop policy if exists "Artist audio public read" on storage.objects;
+create policy "Artist audio public read" on storage.objects for select to public using (bucket_id='artist-audio');
+drop policy if exists "Artist audio owners delete" on storage.objects;
+create policy "Artist audio owners delete" on storage.objects for delete to authenticated
+using (bucket_id='artist-audio' and (storage.foldername(name))[1]=(select auth.uid()::text));
+
+notify pgrst, 'reload schema';

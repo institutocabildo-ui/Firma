@@ -217,5 +217,10 @@ drop policy if exists "Post media owners delete" on storage.objects;
 create policy "Post media owners delete" on storage.objects for delete to authenticated
 using (bucket_id='post-media' and (storage.foldername(name))[1]=(select auth.uid()::text));
 
--- El intercambio de firmas es correspondencia, no chat: cada persona solo ve
--- los mensajes privados en los que participa. No se crea mensajería interna.
+-- El intercambio de firmas es correspondencia, no chat. Desactivar las
+-- políticas heredadas de mensajes para que no quede un Messenger utilizable.
+drop policy if exists "participants read messages" on public.messages;
+drop policy if exists "sender sends message" on public.messages;
+drop policy if exists "sender deletes message" on public.messages;
+
+-- La correspondencia privada se ve solo entre sus dos participantes.

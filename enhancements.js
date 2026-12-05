@@ -170,74 +170,7 @@
 (()=>{'use strict';const style=document.createElement('style');style.id='firma-profile-components';style.textContent=":root{--brand-color:var(--blue,#2789ff)}\n    .public-profile-hero{position:relative;overflow:hidden;margin:14px 0 22px;border:1px solid #e7e9f1;border-radius:20px;background:#fff;box-shadow:0 8px 28px rgba(25,35,70,.06)}\n    .public-profile-cover{height:126px;background:linear-gradient(120deg,var(--brand-color),color-mix(in srgb,var(--brand-color) 42%,#fff));}\n    .public-profile-main{position:relative;display:flex;align-items:center;gap:18px;padding:0 22px 22px;min-width:0}\n    .public-profile-avatar{width:116px!important;height:116px!important;object-fit:cover;border:5px solid #fff!important;margin-top:-48px;box-shadow:0 4px 18px rgba(0,0,0,.12);flex:none}\n    .public-profile-heading{min-width:0;flex:1;padding-top:12px}\n    .public-profile-heading h1{margin:4px 0;font-size:clamp(24px,4vw,34px);overflow-wrap:anywhere}\n    .public-profile-bio{margin:8px 0;color:#555b70;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}\n    .public-profile-meta{font:11px 'DM Mono',monospace;color:#85899a;letter-spacing:.2px}\n    .profile-owner-tag{align-self:flex-start;margin-top:18px;padding:7px 10px;border-radius:999px;background:#f1f2ff;color:var(--brand-color);font:11px 'DM Mono',monospace}\n    .profile-private-sign{align-self:center;white-space:nowrap}\n    .public-posts-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 2px 12px}\n    .public-posts-heading h2{font-size:22px;margin:4px 0}\n    .public-post-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}\n    .public-post{overflow:hidden;padding:18px!important;margin:0!important;border-radius:16px}\n    .public-post-date{font:11px 'DM Mono',monospace;color:#85899a}\n    .public-post .post{margin:12px 0;line-height:1.65;overflow-wrap:anywhere}\n    .public-post-media{display:block;width:100%;max-height:680px;object-fit:contain;margin:12px auto 0;border-radius:12px;background:#f5f5f7}\n    .public-post-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ececf2;padding-top:12px;margin-top:14px}\n    .profile-back{margin:0 0 4px}\n    .profile-empty,.profile-loading{padding:28px 18px;text-align:center;border:1px dashed #dfe2ed;border-radius:16px;background:#fff}\n    .profile-empty h2{margin:8px 0}\n    .profile-empty-icon{font-size:34px;color:var(--brand-color)}\n    .profile-error-actions{justify-content:center;margin-top:16px}\n    @media(max-width:600px){\n      .public-profile-cover{height:104px}\n      .public-profile-main{padding:0 14px 16px;gap:12px;flex-wrap:wrap}\n      .public-profile-avatar{width:88px!important;height:88px!important;margin-top:-38px}\n      .public-profile-heading{padding-top:8px;flex:1 1 calc(100% - 108px)}\n      .public-profile-heading h1{font-size:25px}\n      .profile-owner-tag{position:absolute;right:14px;top:0;margin-top:12px}\n      .profile-private-sign{width:100%;justify-content:center}\n      .public-post{padding:14px!important}\n      .public-post-media{max-height:70vh}\n    }\n  `;\n";document.head.appendChild(style);})();
 
 
-/* FIRMA 5.0 — indie editorial identity */
-(()=> {
-  'use strict';
-  if (document.getElementById('firma-v5-indie')) return;
-  const style = document.createElement('style');
-  style.id = 'firma-v5-indie';
-  style.textContent = `
-    :root{
-      --bg:#f3f0e8;--panel:#fffdf8;--line:#e3ded2;--paper:#252b25;
-      --muted:#77796d;--orange:#d56b48;--blue:#d56b48;
-      --firma-ink:#263a31;--firma-moss:#65745b;--firma-cream:#f3f0e8;
-    }
-    html{background:var(--firma-cream);scroll-behavior:smooth}
-    body{background:radial-gradient(ellipse at 8% 0%,#e7e9d9 0,transparent 36%),linear-gradient(180deg,#f8f6ef 0,#f0eee5 100%)!important;color:var(--firma-ink)!important}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E")}
-    .top{background:rgba(248,246,239,.9)!important;border-bottom:1px solid #ded9cc!important;backdrop-filter:blur(18px)}
-    .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-2.2px;color:#263a31!important}
-    .logo b{color:#d56b48!important}
-    .tag,.eyebrow,.meta,.foot{color:#858474!important}
-    .layout{position:relative;z-index:1;max-width:850px}
-    .card{background:rgba(255,253,248,.94)!important;border:1px solid #e4dfd3!important;border-radius:19px!important;box-shadow:0 8px 26px rgba(49,52,39,.055)!important;color:#263a31!important}
-    .card h1,.card h2,.card strong{color:#263a31}
-    .field{background:#f8f6ef!important;border:1px solid #e1dccf!important;border-radius:13px!important;color:#263a31!important}
-    .field::placeholder{color:#a19d90!important}
-    .field:focus{outline:2px solid #d56b4830!important;border-color:#d56b48!important}
-    .nav button,.btn{background:#fffdf8!important;border:1px solid #dfd9cc!important;color:#344238!important;border-radius:999px!important}
-    .nav button.active,.primary{background:#d56b48!important;border-color:#d56b48!important;color:white!important;box-shadow:0 5px 15px #d56b4825!important}
-    .composer-card{background:#fffdf8!important;border:1px solid #e4dfd3!important}
-    .composer-kicker{color:#78806c!important}
-    #postText.composer-input{background:#f8f6ef!important;border-color:#e7e0d4!important;color:#263a31!important}
-    .attach-media{background:#f1f0e6!important;border-color:#dfe1d1!important;color:#59694e!important}
-    .feed-heading h1,.social-page-heading h1{font-family:Georgia,'Times New Roman',serif!important;font-weight:600!important;letter-spacing:-.8px!important;color:#263a31!important}
-    .post-card{border-radius:20px!important}
-    .post-card .post{color:#30372f;line-height:1.72}
-    .post-actions,.comment{border-color:#e9e4d9!important}
-    .post-actions .btn{background:#f5f1e8!important;border-color:#e8dfd2!important;color:#5c674f!important}
-    .avatar{border:2px solid #e7e1d6!important;background:#ebe8dd!important}
-    .notification-bell{background:#fffdf8!important;border-color:#e1dccf!important;color:#344238!important}
-    .notification-badge{border-color:#f8f6ef!important}
-    .mobile-dock{background:rgba(255,253,248,.96)!important;border-color:#e2dccf!important;box-shadow:0 9px 30px #34372b1c!important;backdrop-filter:blur(20px)}
-    .mobile-dock button{color:#858474!important}
-    .mobile-dock button.active{background:#eceee3!important;color:#3d513d!important}
-    .mobile-dock button.active .dock-icon{color:#d56b48!important}
-    .public-profile-hero{background:#fffdf8!important;border-color:#e4dfd3!important}
-    .public-profile-cover{background:linear-gradient(120deg,#65745b,#c4bda4)!important}
-    .public-profile-heading h1,.public-posts-heading h2{font-family:Georgia,'Times New Roman',serif!important;color:#263a31!important}
-    .public-profile-avatar{border-color:#fffdf8!important}
-    .public-profile-meta,.public-post-date{color:#858474!important}
-    .profile-owner-tag{background:#edf0e6!important;color:#59694e!important}
-    .profile-empty,.profile-loading{background:#fffdf8!important;border-color:#dcd8cb!important}
-    .signature-dialog{background:#fffdf8!important;border-color:#e2dccf!important;color:#263a31!important}
-    .signature-dialog h2{color:#263a31!important}
-    .signature-dialog .muted{color:#77796d!important}
-    .signature-close{color:#59694e!important}
-    .bubble{background:#eeece3!important;color:#30372f!important}
-    .bubble.mine{background:#e8eee3!important;color:#344b35!important}
-    .foot{border-color:#e4dfd3!important}
-    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #d56b48!important;outline-offset:3px}
-    @media(max-width:800px){
-      body{background:#f3f0e8!important}
-      .top{background:rgba(248,246,239,.94)!important}
-      .mobile-dock{left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;border-radius:22px!important}
-      .post-card{border-radius:18px!important}
-    }
-  `;
-  document.head.appendChild(style);
-})();
-
+/* Se retira el tema editorial V5 para conservar la identidad azul y blanca anterior. */
 
 /* FIRMA! — piloto visible de personajes automatizados (sin tocar Supabase). */
 (()=> {

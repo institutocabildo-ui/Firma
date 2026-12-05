@@ -747,7 +747,7 @@ function renderAuthSession(session){
   $('app').classList.remove('hidden');$('auth').classList.add('hidden');$('guestLogin').classList.remove('hidden');
   $('composerCard').classList.add('hidden');$('guestComposer').classList.remove('hidden');
   $('logout').classList.add('hidden');
-  $('notificationBell').classList.add('hidden');
+  $('notificationBell').classList.add('hidden');go('home');
   return;
  }
  const changed=user?.id!==nextUser.id;

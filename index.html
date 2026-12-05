@@ -463,6 +463,7 @@ window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notifications
 if(db){db.auth.onAuthStateChange((e,s)=>{if(s?.user&&!user){user=s.user;boot()}});boot()}
 })();
 </script><script src="./enhancements.js" defer></script>
+<script src="./universo-demo.js" defer></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {

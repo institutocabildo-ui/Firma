@@ -427,14 +427,14 @@ $('markNotificationsRead').onclick=async()=>{if(!user)return;const r=await db.fr
 async function refreshNotificationCount(){
  if(!user)return;const badge=$('notificationBadge'),dot=$('dockNotificationDot');
  const result=await db.from('notifications').select('id',{count:'exact',head:true}).eq('recipient_id',user.id).is('read_at',null);
- if(result.error){if(badge){badge.classList.add('hidden');badge.title='Las notificaciones requieren actualizar la base de datos.'}return}
+ if(result.error){if(badge){badge.classList.add('hidden');badge.title='Error de notificaciones: '+(result.error.message||'revisar Supabase')}console.warn('FIRMA notification count:',result.error);return}
  const count=result.count||0;if(badge){badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0)}
  if(dot)dot.classList.toggle('hidden',count===0);
 }
 async function loadNotifications(){
  const host=$('notificationsList');if(!host||!user)return;host.innerHTML='<p class="muted">Cargando novedades…</p>';
  const result=await db.from('notifications').select('id,actor_id,type,post_id,private_signature_id,comment_id,created_at,read_at').eq('recipient_id',user.id).order('created_at',{ascending:false}).limit(60);
- if(result.error){host.innerHTML='<div class="notification-empty"><strong>Las notificaciones todavía no están activadas.</strong><p class="muted small">Hay que aplicar la actualización de notificaciones en Supabase para que lleguen firmas y comentarios.</p></div>';console.warn('FIRMA notifications:',result.error);return}
+ if(result.error){const detail=esc(result.error.message||result.error.details||result.error.hint||'Error desconocido');host.innerHTML='<div class="notification-empty"><strong>No se pudieron cargar las notificaciones.</strong><p class="muted small">Detalle técnico: '+detail+'</p><p class="muted small">Si la tabla todavía no existe, aplicá la migración SQL de FIRMA en Supabase.</p></div>';console.warn('FIRMA notifications:',result.error);return}
  if(!result.data.length){host.innerHTML='<div class="notification-empty"><div class="notification-empty-icon">🔔</div><h2>Todo tranquilo por acá</h2><p class="muted">Cuando alguien te deje una firma, comente o te escriba en privado, vas a verlo acá.</p></div>';await refreshNotificationCount();return}
  const ids=[...new Set(result.data.map(x=>x.actor_id).filter(Boolean))];let people={};
  if(ids.length){const profiles=await db.from('profiles').select('id,display_name,avatar_url').in('id',ids);(profiles.data||[]).forEach(p=>people[p.id]=p)}

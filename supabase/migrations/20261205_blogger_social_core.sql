@@ -13,9 +13,6 @@ alter table public.posts add constraint post_has_content check (length(trim(body
 create index if not exists posts_group_created_idx on public.posts(group_id, created_at desc);
 create index if not exists posts_type_created_idx on public.posts(post_type, created_at desc);
 
--- Threaded comments are optional: existing comments remain top-level.
-alter table public.comments add column if not exists parent_id uuid references public.comments(id) on delete cascade;
-create index if not exists comments_parent_idx on public.comments(parent_id, created_at);
 
 -- First-class in-app contacts. This is not the phone address book.
 create table if not exists public.contacts (

@@ -234,34 +234,49 @@ $('saveProfile').onclick=async()=>{
 async function feed(){
  if(!user)return;
  $('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
- const postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+ const postsResult=await db.from('posts').select('id,user_id,bot_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
  const posts=postsResult.data||[];
  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
  const postIds=posts.map(p=>p.id);
- const userIds=[...new Set(posts.map(p=>p.user_id))];
- const profilesResult=await db.from('profiles').select('id,display_name,avatar_url').in('id',userIds);
- const profiles={};
- (profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
- const commentsResult=await db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true});
+ const userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))];
+ const botIds=[...new Set(posts.map(p=>p.bot_id).filter(Boolean))];
+ const [profilesResult,botsResult,commentsResult]=await Promise.all([
+  userIds.length?db.from('profiles').select('id,display_name,avatar_url').in('id',userIds):Promise.resolve({data:[],error:null}),
+  botIds.length?db.from('universe_bots').select('id,display_name,badge,room_id').in('id',botIds):Promise.resolve({data:[],error:null}),
+  db.from('comments').select('id,post_id,user_id,bot_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true})
+ ]);
+ if(botsResult.error){$('feed').innerHTML='<div class="card"><h2>Falta activar el muro automatizado</h2><p class="muted">La base de datos de esta Beta todavía no tiene la migración de bots.</p></div>';return}
+ const profiles=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p]));
+ const bots=Object.fromEntries((botsResult.data||[]).map(p=>[p.id,p]));
  const comments=commentsResult.data||[];
- const commentUserIds=[...new Set(comments.map(x=>x.user_id))];
- let commentProfiles={};
- if(commentUserIds.length){
-  const cp=await db.from('profiles').select('id,display_name').in('id',commentUserIds);
-  (cp.data||[]).forEach(p=>commentProfiles[p.id]=p);
- }
+ const commentUserIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))];
+ const commentBotIds=[...new Set(comments.map(x=>x.bot_id).filter(Boolean))];
+ const [cp,cb]=await Promise.all([
+  commentUserIds.length?db.from('profiles').select('id,display_name').in('id',commentUserIds):Promise.resolve({data:[]}),
+  commentBotIds.length?db.from('universe_bots').select('id,display_name,badge').in('id',commentBotIds):Promise.resolve({data:[]})
+ ]);
+ const commentProfiles=Object.fromEntries((cp.data||[]).map(p=>[p.id,p]));
+ const commentBots=Object.fromEntries((cb.data||[]).map(p=>[p.id,p]));
  let signatures=[];
  const sig=await db.from('post_signatures').select('post_id,user_id').in('post_id',postIds);
  if(!sig.error)signatures=sig.data||[];
  $('feed').innerHTML=posts.map(p=>{
-  const profile=profiles[p.user_id]||{};
+  const automated=!!p.bot_id;
+  const profile=automated?(bots[p.bot_id]||{}):(profiles[p.user_id]||{});
+  const author=profile.display_name|| (automated?'Personaje automatizado':'Alguien');
   const postSigs=signatures.filter(x=>x.post_id===p.id);
   const postComments=comments.filter(x=>x.post_id===p.id);
   const isVideo=/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
   const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy">'):'';
-  const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(commentProfiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
-  return '<article class="card post-card"><div class="posthead"><div class="row"><button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt=""><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'">♥ Firmar · '+postSigs.length+'</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':'')+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>'+commentHtml:'')+'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
+  const commentHtml=postComments.map(x=>{
+   const bot=!!x.bot_id,person=bot?(commentBots[x.bot_id]||{}):(commentProfiles[x.user_id]||{});
+   return '<div class="comment"><strong>'+esc(person.display_name||(bot?'Personaje automatizado':'Alguien'))+(bot?' · BOT':'')+':</strong> '+esc(x.body)+'</div>';
+  }).join('');
+  const authorBlock=automated
+   ? '<div class="row" style="align-items:center;gap:10px"><img class="avatar" style="width:44px;height:44px" src="'+avatarFallback(author)+'" alt=""><div><strong>'+esc(author)+'</strong><div class="small" style="color:#70b8ff;font-weight:700">BOT · PERSONAJE AUTOMATIZADO</div></div></div>'
+   : '<button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(author)+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(author))+'" alt=""><strong>'+esc(author)+'</strong></button>';
+  return '<article class="card post-card"><div class="posthead"><div class="row">'+authorBlock+'</div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'">♥ Firmar · '+postSigs.length+'</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(!automated&&p.user_id!==user.id?'<button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(author)+'">✉ Firma privada</button>':'')+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>'+commentHtml:'')+'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
  }).join('');
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
  document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));

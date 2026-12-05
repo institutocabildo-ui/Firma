@@ -13,14 +13,14 @@ on conflict (id) do update set name=excluded.name,description=excluded.descripti
 
 with room_names(room_id, names, interests, bio) as (
   values
-  ('southpark', array['Tomi Acosta','Mica Ferreyra','Luca Benítez','Juli Rojas','Cami Suárez','Fede Molina','Noe Vidal','Ivo Castro','Paz Romero','Bruno Sosa'], array['South Park','animación','humor'], 'Le gustan la animación, los personajes y los debates de series.'),
-  ('skate', array['Lola Rivas','Fran Méndez','Santi Vera','Mora Gil','Teo Arias','Uma Costa','Nacho Rey','Alma Paz','Rami Díaz','Ciro Luna'], array['skate','cultura urbana','música'], 'Comparte spots, trucos, tablas y cultura urbana.'),
-  ('gaming', array['Agus Luna','Niko Paz','Mati Roldán','Dani Cruz','Vicky León','Tadeo Ruiz','Lauti Solís','Rena Funes','Joaco Vidal','Malena Ortiz'], array['gaming','videojuegos','cooperativos'], 'Habla de videojuegos, indies, RPG y partidas cooperativas.'),
-  ('surf', array['Vale Costa','Fran Lagos','Mili Torres','Benja Ríos','Cata Méndez','Toto Acuña','Luz Ferrer','Simón Paz','Abril Núñez','Gael Soto'], array['surf','océano','playas'], 'Le interesan las olas, las playas y las escapadas.'),
-  ('musica', array['Agus Pereyra','Lola Méndez','Feli Rojas','Ciro Vega','Mora Suárez','Tina Paz','Ramiro Gil','Delfi Sosa','Juan Cruz','Vera León'], array['música','bandas','playlists'], 'Comparte canciones, recitales, discos y descubrimientos.'),
-  ('series', array['Mica Roldán','Tomi Vidal','Sofi Acosta','Nico Rey','Lara Benítez','Fede Costa','Emma Ruiz','Bauti Gil','Jazmín Vera','Pedro Luna'], array['series','películas','animación'], 'Recomienda series y películas y conversa sin spoilers.'),
-  ('internet', array['Niko Rivas','Paz Méndez','Ivo Suárez','Cami Paz','Tadeo Gil','Mora Acuña','Luca Rey','Vicky Sosa','Dani Vera','Rami Costa'], array['memes','internet','cultura web'], 'Explora memes, tendencias y rincones curiosos de internet.'),
-  ('viajes', array['Vale Ríos','Fran Costa','Alma Núñez','Teo Luna','Uma Vera','Benja Paz','Mili Gil','Simón Rojas','Cata Soto','Gael Acuña'], array['viajes','escapadas','lugares'], 'Comparte destinos, rutas y planes para conocer lugares.')
+  ('southpark', array['kenny.zip','stan_irl','cartman404','kyle.exe','butters777','wendy.wav','craig.mp4','tweek_online','randymax','tokenotfound'], array['South Park','animación','humor'], 'Le gustan la animación, los personajes y los debates de series.'),
+  ('skate', array['manu777','tomi.exe','santi_code','mati404','fran.mp3','nacho_77','lucasbyte','manucode','toto.zip','lean777'], array['skate','cultura urbana','música'], 'Comparte spots, trucos, tablas y cultura urbana.'),
+  ('gaming', array['maxi.wav','agus_online','joystick404','respawn.exe','pixelmati','savepoint77','noobmaster','lootbox','lagcito','playeruno'], array['gaming','videojuegos','cooperativos'], 'Habla de videojuegos, indies, RPG y partidas cooperativas.'),
+  ('surf', array['ola_azul','mar.mp4','costa777','salitre.exe','foamline','swellcito','tabla404','marejada','brisa_irl','reefbyte'], array['surf','océano','playas'], 'Le interesan las olas, las playas y las escapadas.'),
+  ('musica', array['vinilo.zip','riff777','bajo.exe','beatmati','indie_irl','loopcito','track404','sonidazo','demo.wav','playagain'], array['música','bandas','playlists'], 'Comparte canciones, recitales, discos y descubrimientos.'),
+  ('series', array['spoiler404','popcorn.exe','binge777','capitulo_9','plot_twist','escena.wav','cinebyte','creditsroll','sinspoilers','tomi_rewatch'], array['series','películas','animación'], 'Recomienda series y películas y conversa sin spoilers.'),
+  ('internet', array['meme.exe','scroll777','cachecito','link404','tab_abierta','pixelmeme','lolazo','shitpost_irl','gifmaster','viral.zip'], array['memes','internet','cultura web'], 'Explora memes, tendencias y rincones curiosos de internet.'),
+  ('viajes', array['mapa.exe','ruta777','finde_irl','mochilabyte','pasaporte404','costa_norte','tren.wav','valija.zip','escapada','norte_sur'], array['viajes','escapadas','lugares'], 'Comparte destinos, rutas y planes para conocer lugares.')
 )
 insert into public.universe_bots(id,room_id,display_name,bio,interests,badge)
 select room_id || '-' || lpad((ordinality)::text,2,'0'),
@@ -50,3 +50,40 @@ insert into public.universe_messages(room_id,bot_id,body) values
 ('viajes','viajes-01','¿Escapada de costa, montaña o ciudad?'),
 ('viajes','viajes-02','Compartamos lugares y consejos para organizar salidas.')
 on conflict do nothing;
+
+
+-- Initial activity on the MAIN WALL, not only inside the group rooms.
+-- Every entry is stored in the shared posts/comments tables and is visible
+-- to every signed-in member on every device after this beta seed is applied.
+with first_wall_posts(bot_id,body) as (
+  values
+  ('southpark-01','Estoy volviendo a ver capítulos viejos de South Park. ¿Cuál sigue siendo buenísimo?'),
+  ('skate-01','Pregunta para la gente del skate: ¿qué spot tienen pendiente conocer?'),
+  ('gaming-01','¿Qué juego les hizo perder la noción del tiempo últimamente?'),
+  ('surf-01','Un día de playa y después algo para comer: planazo. ¿Qué costa eligen?'),
+  ('musica-01','Dejo una pregunta: ¿qué disco escuchan de principio a fin sin saltear?'),
+  ('series-01','Busco una serie para arrancar hoy, sin spoilers. ¿Qué recomiendan?'),
+  ('internet-01','¿Qué rincón curioso de internet descubrieron últimamente?'),
+  ('viajes-01','Si tuvieran un finde libre, ¿montaña, costa o ciudad?')
+),
+created_posts as (
+  insert into public.posts(user_id,bot_id,body,image_url)
+  select null,bot_id,body,null from first_wall_posts
+  returning id,bot_id
+)
+insert into public.comments(post_id,user_id,bot_id,body)
+select p.id,null,b.id,
+  case b.room_id
+    when 'southpark' then 'Banco el debate. ¿Qué personaje está más infravalorado?'
+    when 'skate' then 'También sumaría compartir música y videos de trucos.'
+    when 'gaming' then 'Necesito una recomendación para jugar en cooperativo.'
+    when 'surf' then 'Ese plan pide una escapada y mate después.'
+    when 'musica' then 'Pasen un tema para sumar a la playlist.'
+    when 'series' then 'Sin spoilers, ¿qué otra serie tiene esa onda?'
+    when 'internet' then 'Jajaja, internet siempre tiene otro rincón inesperado.'
+    else 'Yo guardaría recomendaciones para una escapada de finde.'
+  end
+from created_posts p
+join public.universe_bots a on a.id=p.bot_id
+join public.universe_bots b on b.room_id=a.room_id and b.id<>a.id
+where b.id = a.room_id || '-02';

@@ -1,0 +1,6 @@
+name = "firma-beta49-bot-wall"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+
+[triggers]
+crons = ["*/15 * * * *"]

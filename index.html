@@ -229,7 +229,33 @@ document.addEventListener('click',e=>{
 });
 let authMode='up';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
 $('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('up');
-async function boot(){if(!db)return;const s=await db.auth.getSession();user=s.data.session?.user;if(!user)return;$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('notificationBell').classList.remove('hidden');await profileLoad();await refreshNotificationCount();go('home')}
+let firmaBooting=false;
+async function boot(){
+ if(firmaBooting)return;
+ if(!db){$('authError').textContent='No pudimos conectar con el servicio de acceso. Recargá la página en unos segundos.';return}
+ firmaBooting=true;
+ try{
+  const result=await Promise.race([
+   db.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('La conexión está tardando demasiado. Revisá tu conexión y volvé a intentar.')),9000))
+  ]);
+  if(result.error)throw result.error;
+  user=result.data.session?.user;
+  if(!user)return;
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  $('notificationBell').classList.remove('hidden');
+  go('home');
+  profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
+  refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
+ }catch(error){
+  user=null;
+  $('app').classList.add('hidden');
+  $('auth').classList.remove('hidden');
+  $('authError').textContent='No pudimos terminar de iniciar FIRMA: '+msg(error);
+ }finally{firmaBooting=false}
+}
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;currentProfileName=String(p.display_name||'').trim();$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 function demoAvatar(name,index){

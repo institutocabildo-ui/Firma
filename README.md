@@ -1,4 +1,4 @@
-# FIRMA! — The Social Underground (v44)
+# FIRMA! — The Social Underground (v47)
 
 Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supabase.
 
@@ -11,6 +11,9 @@ Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supab
 - Mensajería privada básica entre IDs de usuario.
 
 **Importante:** es una primera versión funcional en construcción, no una red social lista para producción. El chat es básico y se actualiza periódicamente. Búsqueda de contactos por email, subida directa de fotos, moderación, reportes, bloqueo, notificaciones y presencia real todavía no están implementados. Para abrir un chat se necesita el UUID del otro usuario.
+
+## Experiencia de demostración
+El muro incluye 15 perfiles y publicaciones ficticias, marcados como DEMO. Son contenido local de muestra: no son cuentas autenticadas ni actividad de personas reales.
 
 ## 1. Crear Supabase
 1. Creá un proyecto en https://supabase.com/.

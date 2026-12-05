@@ -81,6 +81,7 @@
   }
   function addCreatorBadge(){
     const name=$('profileName');if(!name||$('firmaCreatorBadge'))return;
+    if(!/^santi(ago)?(?:\\s|$)/i.test((name.textContent||'').trim()))return;
     const badge=document.createElement('div');badge.id='firmaCreatorBadge';badge.textContent='✦ FUNDADOR DE FIRMA';
     name.insertAdjacentElement('afterend',badge);
   }

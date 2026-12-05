@@ -165,3 +165,78 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
+
+/* FIRMA — edición clara con color de marca personalizable */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const key = 'firma-brand-color';
+  const saved = (() => { try { return localStorage.getItem(key); } catch (_) { return null; } })();
+  const validColor = value => /^#[0-9a-f]{6}$/i.test(value || '');
+  const initial = validColor(saved) ? saved : '#202020';
+
+  const theme = document.createElement('style');
+  theme.id = 'firma-light-theme';
+  theme.textContent = `
+    :root{--bg:#fff;--panel:#fff;--line:#e7e7e7;--paper:#202020;--muted:#777;--orange:${initial};--brand-color:${initial};color-scheme:light}
+    body{background:#fff!important;color:#202020!important}
+    .top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e7e7e7!important;backdrop-filter:blur(12px)}
+    .logo,.logo b{color:var(--brand-color)!important}
+    .tag,.eyebrow,.meta,.foot,.muted,.small{color:var(--muted)}
+    .card{background:#fff!important;border:1px solid #e7e7e7!important;box-shadow:0 2px 12px rgba(0,0,0,.035)}
+    .nav button,.btn{background:#fff!important;color:#202020!important;border:1px solid #dedede!important}
+    .nav button.active,.primary{background:var(--brand-color)!important;color:#fff!important;border-color:var(--brand-color)!important}
+    .field{background:#fff!important;color:#202020!important;border:1px solid #d8d8d8!important}
+    .field::placeholder{color:#999}
+    .side a{color:#333!important;border-color:#eee}
+    .comment,.groupitem{border-color:#eee}
+    .comment strong,.authBrand{color:var(--brand-color)!important}
+    .auth .card{box-shadow:0 18px 55px rgba(0,0,0,.08)}
+    .authStatus{background:#f7f7f7!important;border-color:#ddd!important;color:#333!important}
+    .bubble{background:#f0f0f0!important;color:#222}
+    .bubble.mine{background:#ececec!important}
+    .file-preview{background:#fafafa!important;border-color:#e5e5e5!important}
+    input[type=file].field{background:#fff!important}
+    input[type=file]::file-selector-button{background:#f4f4f4!important;color:#222!important;border-color:#ddd!important}
+    .avatar{border-color:#e5e5e5!important;background:#f4f4f4!important}
+    .firma-color-control{display:inline-flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #e3e3e3;border-radius:6px;background:#fff;color:#555;font:12px 'DM Mono',monospace}
+    .firma-color-control input{width:25px;height:25px;padding:0;border:0;background:transparent;cursor:pointer}
+    .firma-color-control input::-webkit-color-swatch-wrapper{padding:0}
+    .firma-color-control input::-webkit-color-swatch{border:1px solid #ddd;border-radius:50%}
+    @media(max-width:600px){.firma-color-control{font-size:11px;padding:5px 7px}.firma-color-control input{width:22px;height:22px}}
+  `;
+  document.head.appendChild(theme);
+
+  function apply(color) {
+    if (!validColor(color)) return;
+    root.style.setProperty('--brand-color', color);
+    root.style.setProperty('--orange', color);
+    const logo = document.querySelector('.logo');
+    if (logo) logo.style.color = color;
+    try { localStorage.setItem(key, color); } catch (_) {}
+  }
+
+  function mountPicker() {
+    const nav = document.querySelector('.top .nav');
+    if (!nav || document.getElementById('firmaBrandPicker')) return;
+    const label = document.createElement('label');
+    label.className = 'firma-color-control';
+    label.id = 'firmaBrandPicker';
+    label.title = 'Cambiar color de FIRMA';
+    label.append(document.createTextNode('COLOR'));
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = initial;
+    input.setAttribute('aria-label', 'Elegir color de FIRMA');
+    input.addEventListener('input', () => apply(input.value));
+    label.append(input);
+    nav.append(label);
+  }
+
+  apply(initial);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountPicker, { once: true });
+  } else {
+    mountPicker();
+  }
+})();

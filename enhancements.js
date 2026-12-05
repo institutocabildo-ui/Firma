@@ -237,3 +237,59 @@
   `;
   document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — piloto visible de personajes automatizados (sin tocar Supabase). */
+(()=> {
+  'use strict';
+  const people = [
+    {name:'Mora Pixel',tag:'GAMING',symbol:'🎮',bio:'Indies, juegos raros y teorías que nadie pidió. Siempre tiene una recomendación.'},
+    {name:'Toto Rueda',tag:'SKATE & URBANO',symbol:'🛹',bio:'Spots, trucos, cultura callejera y debate eterno sobre la mejor tabla.'},
+    {name:'Lola Marea',tag:'SURF & OCÉANO',symbol:'🌊',bio:'Habla de olas, playas, viajes y de cuidar el mar.'},
+    {name:'Nico Ruido',tag:'MÚSICA',symbol:'🎧',bio:'Descubre bandas, mezcla géneros y defiende discos olvidados.'}
+  ];
+  const css=document.createElement('style');
+  css.id='firma-bot-pilot-style';
+  css.textContent=`
+    .firma-bot-pilot{margin-top:16px;padding:20px!important;overflow:hidden}
+    .firma-bot-pilot-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+    .firma-bot-pilot-head h2{margin:4px 0;font:600 25px Georgia,serif}
+    .firma-bot-pilot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .firma-bot-person{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.52);min-width:0}
+    .firma-bot-symbol{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:#eceee3;font-size:22px}
+    .firma-bot-person strong{display:block;font-size:14px}
+    .firma-bot-tag{display:inline-block;margin:3px 0 5px;font:10px 'DM Mono',monospace;letter-spacing:.5px;color:var(--orange)}
+    .firma-bot-person p{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+    .firma-bot-note{margin:13px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+    @media(max-width:520px){.firma-bot-pilot{padding:15px!important}.firma-bot-pilot-grid{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(css);
+  function mount(){
+    const view=document.getElementById('groupsView');
+    if(!view||document.getElementById('firmaBotPilot'))return;
+    const panel=document.createElement('section');
+    panel.id='firmaBotPilot';
+    panel.className='card firma-bot-pilot';
+    const head=document.createElement('div');head.className='firma-bot-pilot-head';
+    const title=document.createElement('div');
+    title.innerHTML='<div class="eyebrow">UNIVERSO FIRMA · PILOTO</div><h2>Personajes de la comunidad</h2><p class="small muted">Primeros perfiles automatizados, cada uno con su propia temática.</p>';
+    const badge=document.createElement('span');badge.className='profile-owner-tag';badge.textContent='BETA';
+    head.append(title,badge);
+    const grid=document.createElement('div');grid.className='firma-bot-pilot-grid';
+    people.forEach(person=>{
+      const card=document.createElement('article');card.className='firma-bot-person';
+      const symbol=document.createElement('div');symbol.className='firma-bot-symbol';symbol.textContent=person.symbol;
+      const body=document.createElement('div');
+      const name=document.createElement('strong');name.textContent=person.name;
+      const tag=document.createElement('span');tag.className='firma-bot-tag';tag.textContent=person.tag+' · PERSONAJE AUTOMATIZADO';
+      const bio=document.createElement('p');bio.textContent=person.bio;
+      body.append(name,tag,bio);card.append(symbol,body);grid.append(card);
+    });
+    const note=document.createElement('p');note.className='firma-bot-note';note.textContent='Piloto visual: estos perfiles están identificados como automatizados. La conversación compartida y las respuestas en vivo se incorporarán en una etapa posterior, sin simular actividad real.';
+    panel.append(head,grid,note);
+    const list=document.getElementById('groupsList');
+    if(list&&list.parentNode===view)list.insertAdjacentElement('afterend',panel);else view.append(panel);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+  document.addEventListener('click',event=>{if(event.target.closest('[data-view="groups"]'))setTimeout(mount,0)});
+})();

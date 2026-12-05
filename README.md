@@ -70,3 +70,8 @@ Si ya ejecutaste `schema.sql`, no hace falta volver a ejecutarlo: ejecutá solam
 ## Comunidad creativa inicial
 
 La interfaz incluye 15 perfiles editoriales ficticios, 30 publicaciones de muestra y 12 grupos temáticos con conversaciones y participantes de ejemplo. El buscador permite descubrirlos por nombre, disciplina o intereses. Las solicitudes de ingreso a estos grupos editoriales se guardan localmente en el dispositivo y no crean membresías reales. Para que una persona pueda iniciar sesión, publicar y seguir a otras como cuenta real, debe registrarse mediante Supabase Auth.
+
+
+## FIRMA 21.0 — acceso por usuario y contraseña
+
+En Supabase Auth, abrí **Authentication → Providers → Email** y desactivá **Confirm email**. FIRMA usa nombres de usuario y direcciones internas `@users.firma.invalid`, por lo que no puede entregar un correo de confirmación. Con esa opción desactivada, Supabase devuelve una sesión al registrarse y la persona puede entrar directamente con su usuario y contraseña. No compartas ni publiques la clave `service_role`.

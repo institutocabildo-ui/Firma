@@ -1,4 +1,4 @@
-const CACHE_NAME = 'firma-shell-v16';
+const CACHE_NAME = 'firma-shell-v17';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
@@ -18,13 +18,28 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match('/index.html').then(cached => cached || caches.match('/'))));
     return;
   }
-  if (['style','script','image','font'].includes(request.destination) || url.pathname === '/manifest.webmanifest' || url.pathname === '/icon.svg') {
-    event.respondWith(caches.match(request).then(cached => {
-      const fresh = fetch(request).then(response => {
-        if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-        return response;
-      });
-      return cached || fresh;
+  // Never serve configuration or JavaScript from an old cache: auth keys and
+  // application logic must always match the currently deployed version.
+  if (url.pathname === '/config.js' || request.destination === 'script' || request.destination === 'style') {
+    event.respondWith(fetch(request).then(response => {
+      if (response.ok && url.pathname !== '/config.js') {
+        caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+      }
+      return response;
+    }).catch(() => {
+      if (url.pathname === '/config.js' || request.destination === 'script') {
+        return new Response('/* FIRMA: recurso actualizado no disponible; recargá cuando vuelva la conexión. */', {
+          status: 503, headers: {'Content-Type':'application/javascript; charset=utf-8'}
+        });
+      }
+      return caches.match(request);
     }));
+    return;
+  }
+  if (['image','font'].includes(request.destination) || url.pathname === '/manifest.webmanifest' || url.pathname === '/icon.svg') {
+    event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+      return response;
+    })));
   }
 });

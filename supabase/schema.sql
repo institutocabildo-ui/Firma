@@ -244,6 +244,19 @@ drop policy if exists "sender deletes message" on public.messages;
 -- La correspondencia privada se ve solo entre sus dos participantes.
 
 -- Actualizar la caché de relaciones que usa la API REST de Supabase.
+-- Group posts are visible and writable only to members. Main-wall posts remain shared.
+drop policy if exists "posts readable" on public.posts;
+create policy "posts readable" on public.posts for select to authenticated
+ using (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()));
+drop policy if exists "users create own posts" on public.posts;
+create policy "users create own posts" on public.posts for insert to authenticated
+ with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
+drop policy if exists "comments readable" on public.comments;
+create policy "comments readable" on public.comments for select to authenticated
+ using (exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+drop policy if exists "users create own comments" on public.comments;
+create policy "users create own comments" on public.comments for insert to authenticated
+ with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
 notify pgrst, 'reload schema';
 
 
@@ -331,6 +344,8 @@ alter table public.posts add column if not exists post_type text not null defaul
 alter table public.posts add column if not exists title text;
 alter table public.posts add column if not exists link_url text;
 alter table public.posts add column if not exists group_id uuid references public.groups(id) on delete set null;
+alter table public.posts drop constraint if exists post_has_content;
+alter table public.posts add constraint post_has_content check (length(trim(body)) > 0 or image_url is not null or link_url is not null);
 create index if not exists posts_group_created_idx on public.posts(group_id, created_at desc);
 create index if not exists posts_type_created_idx on public.posts(post_type, created_at desc);
 alter table public.comments add column if not exists parent_id uuid references public.comments(id) on delete cascade;
@@ -344,10 +359,13 @@ create table if not exists public.contacts (
  updated_at timestamptz not null default now(),
  constraint contacts_no_self check (requester_id <> recipient_id)
 );
-create unique index if not exists contacts_one_relation_per_pair on public.contacts (least(requester_id,recipient_id),greatest(requester_id,recipient_id));
+alter table public.contacts add column if not exists created_at timestamptz not null default now();
+alter table public.contacts add column if not exists updated_at timestamptz not null default now();
+do $ begin if not exists (select 1 from public.contacts group by least(requester_id,recipient_id),greatest(requester_id,recipient_id) having count(*)>1) and not exists (select 1 from pg_indexes where schemaname='public' and indexname='contacts_one_relation_per_pair') then create unique index contacts_one_relation_per_pair on public.contacts (least(requester_id,recipient_id),greatest(requester_id,recipient_id)); end if; end; $;
 create index if not exists contacts_recipient_status_idx on public.contacts(recipient_id,status,created_at desc);
 create index if not exists contacts_requester_status_idx on public.contacts(requester_id,status,created_at desc);
 alter table public.contacts enable row level security;
+do $ declare pol record; begin for pol in select policyname from pg_policies where schemaname='public' and tablename='contacts' loop execute format('drop policy %I on public.contacts',pol.policyname); end loop; end; $;
 drop policy if exists "contacts participants read" on public.contacts;
 create policy "contacts participants read" on public.contacts for select to authenticated using (auth.uid()=requester_id or auth.uid()=recipient_id);
 drop policy if exists "users request contacts" on public.contacts;

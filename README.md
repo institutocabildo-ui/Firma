@@ -11,7 +11,7 @@ Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supab
 - Comunidades con publicaciones visibles solo para sus integrantes.
 - Firmas privadas como correspondencia entre personas.
 
-**Importante:** es una primera versión funcional en construcción, no una red social lista para producción. El chat es básico y se actualiza periódicamente. Búsqueda de contactos por email, subida directa de fotos, moderación, reportes, bloqueo, notificaciones y presencia real todavía no están implementados. Para abrir un chat se necesita el UUID del otro usuario.
+**Importante:** esta versión sigue en validación y no debe considerarse lista para producción hasta aplicar la migración en una base aislada y probar los flujos con cuentas de prueba. Las firmas privadas son correspondencia, no un chat instantáneo. Las publicaciones de grupo tienen muro propio; todavía no incluyen chat en tiempo real. Moderación, reportes, bloqueo y presencia en línea quedan para etapas posteriores.
 
 
 ## Actualización social/blogger (2026-12-05)
@@ -54,7 +54,7 @@ El enlace público aparecerá en el panel de Vercel. Los cambios en la rama prin
 ## 4. Prueba inicial
 Abrí el enlace de Vercel en dos teléfonos/navegadores. Registrá dos cuentas distintas, confirmá los emails si corresponde y probá publicar y comentar.
 
-Para probar mensajes, cada cuenta necesita el UUID de la otra. Se consulta en Supabase: **Table Editor → profiles**. No compartas contraseñas ni claves privadas.
+Probá solicitudes de contacto entre dos cuentas: una persona envía la solicitud y la otra la acepta; ambas deben ver el vínculo en **Mis contactos**. Después probá firmas privadas y publicaciones de grupo. No compartas contraseñas ni claves privadas.
 
 ## Archivos
 - `index.html`: aplicación web.

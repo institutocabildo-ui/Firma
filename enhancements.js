@@ -239,11 +239,10 @@
 })();
 
 
-/* FIRMA! — piloto visible de personajes automatizados (sin tocar Supabase). */
-(()=>{ 'use strict'; return; })(); // Piloto de bots desactivado: FIRMA queda solo para personas reales.
-/* Bloque histórico desactivado; no se ejecuta. */
+/* FIRMA! — personajes automatizados desactivados. */
 (()=> {
   'use strict';
+  return;
   const people = [
     {name:'manu777',tag:'GAMING',symbol:'🎮',bio:'Indies, juegos raros y teorías que nadie pidió. Siempre tiene una recomendación.'},
     {name:'tomi.exe',tag:'SKATE & URBANO',symbol:'🛹',bio:'Spots, trucos, cultura callejera y debate eterno sobre la mejor tabla.'},

@@ -66,3 +66,7 @@ Después de la configuración inicial, abrí **Supabase → SQL Editor**, pegá 
 Los 15 perfiles de bienvenida siguen siendo contenido local de muestra: no son cuentas autenticadas, no generan seguidores reales ni dejan testimonios en perfiles. Las firmas y seguidores de la comunidad provienen de cuentas reales.
 
 Si ya ejecutaste `schema.sql`, no hace falta volver a ejecutarlo: ejecutá solamente `cultura.sql`.
+
+## Comunidad creativa inicial
+
+La interfaz incluye 15 perfiles editoriales ficticios, 30 publicaciones de muestra y 12 grupos temáticos con conversaciones y participantes de ejemplo. El buscador permite descubrirlos por nombre, disciplina o intereses. Las solicitudes de ingreso a estos grupos editoriales se guardan localmente en el dispositivo y no crean membresías reales. Para que una persona pueda iniciar sesión, publicar y seguir a otras como cuenta real, debe registrarse mediante Supabase Auth.

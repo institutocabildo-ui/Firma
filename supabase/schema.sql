@@ -134,3 +134,37 @@ drop policy if exists "Avatar owners can delete" on storage.objects;
 create policy "Avatar owners can delete" on storage.objects
 for delete to authenticated
 using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid()::text));
+
+
+-- FIRMA! acceso con nombre de usuario (sin correo real)
+alter table public.profiles add column if not exists username text;
+
+update public.profiles
+set username = 'user_' || substr(replace(id::text, '-', ''), 1, 12)
+where username is null or btrim(username) = '';
+
+create unique index if not exists profiles_username_unique
+on public.profiles (lower(username));
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  chosen_username text;
+begin
+  chosen_username := lower(coalesce(
+    nullif(new.raw_user_meta_data->>'username', ''),
+    'user_' || substr(replace(new.id::text, '-', ''), 1, 12)
+  ));
+
+  insert into public.profiles (id, username, display_name)
+  values (
+    new.id,
+    chosen_username,
+    coalesce(nullif(new.raw_user_meta_data->>'display_name',''), chosen_username)
+  )
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$$;

@@ -1,4 +1,4 @@
-# FIRMA! — The Social Underground (v44)
+# FIRMA! — The Social Underground (v47)
 
 Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supabase.
 

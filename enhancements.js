@@ -239,7 +239,7 @@
 })();
 
 
-/* FIRMA! — piloto visible de personajes automatizados (sin tocar Supabase). */
+/* FIRMA! — perfiles temáticos de la comunidad. */
 (()=> {
   'use strict';
   const people = [
@@ -272,8 +272,8 @@
     panel.className='card firma-bot-pilot';
     const head=document.createElement('div');head.className='firma-bot-pilot-head';
     const title=document.createElement('div');
-    title.innerHTML='<div class="eyebrow">UNIVERSO FIRMA · PILOTO</div><h2>Personajes de la comunidad</h2><p class="small muted">Primeros perfiles automatizados, cada uno con su propia temática.</p>';
-    const badge=document.createElement('span');badge.className='profile-owner-tag';badge.textContent='BETA';
+    title.innerHTML='<div class="eyebrow">UNIVERSO FIRMA</div><h2>La comunidad</h2><p class="small muted">Perfiles con intereses propios para descubrir gente afín.</p>';
+    const badge=document.createElement('span');badge.className='profile-owner-tag';badge.textContent='COMUNIDAD';
     head.append(title,badge);
     const grid=document.createElement('div');grid.className='firma-bot-pilot-grid';
     people.forEach(person=>{
@@ -285,8 +285,7 @@
       const bio=document.createElement('p');bio.textContent=person.bio;
       body.append(name,tag,bio);card.append(symbol,body);grid.append(card);
     });
-    const note=document.createElement('p');note.className='firma-bot-note';note.textContent='Piloto visual: estos perfiles están identificados como automatizados. La conversación compartida y las respuestas en vivo se incorporarán en una etapa posterior, sin simular actividad real.';
-    panel.append(head,grid,note);
+    panel.append(head,grid);
     const list=document.getElementById('groupsList');
     if(list&&list.parentNode===view)list.insertAdjacentElement('afterend',panel);else view.append(panel);
   }

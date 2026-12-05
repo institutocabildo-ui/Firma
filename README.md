@@ -1,16 +1,30 @@
-# FIRMA! — The Social Underground (v44)
+# FIRMA! — The Social Underground (v47)
 
 Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supabase.
 
 ## Qué incluye esta primera versión
 - Registro e inicio de sesión con Supabase Auth.
 - Perfil básico.
-- Muro compartido con publicaciones de texto o URL de imagen.
-- Comentarios ("firmas").
-- Creación y adhesión a grupos.
-- Mensajería privada básica entre IDs de usuario.
+- Muro compartido con notas, entradas de blog, fotos, videos y enlaces.
+- Firmas públicas en publicaciones y comentarios.
+- Contactos internos con solicitud, aceptación y eliminación; no usa la agenda del teléfono.
+- Comunidades con publicaciones visibles solo para sus integrantes.
+- Firmas privadas como correspondencia entre personas.
 
-**Importante:** es una primera versión funcional en construcción, no una red social lista para producción. El chat es básico y se actualiza periódicamente. Búsqueda de contactos por email, subida directa de fotos, moderación, reportes, bloqueo, notificaciones y presencia real todavía no están implementados. Para abrir un chat se necesita el UUID del otro usuario.
+**Importante:** esta versión sigue en validación y no debe considerarse lista para producción hasta aplicar la migración en una base aislada y probar los flujos con cuentas de prueba. Las firmas privadas son correspondencia, no un chat instantáneo. Las publicaciones de grupo tienen muro propio; todavía no incluyen chat en tiempo real. Moderación, reportes, bloqueo y presencia en línea quedan para etapas posteriores.
+
+
+## Actualización social/blogger (2026-12-05)
+
+Si ya tenés una base Supabase creada, ejecutá una sola vez el archivo
+`supabase/migrations/20261205_blogger_social_core.sql` desde **SQL Editor** en el proyecto correcto.
+Esta migración agrega los campos de blog y enlaces, publicaciones de grupo y comentarios,
+contactos internos y notificaciones de solicitudes/aceptaciones. También aplica reglas RLS para que
+las publicaciones de un grupo solo sean visibles y editables por sus integrantes.
+
+No ejecutes esta migración en producción sin revisar primero que el proyecto seleccionado sea el correcto
+y tener un respaldo reciente. La migración está preparada en el repositorio; no se ejecuta automáticamente
+desde el navegador.
 
 ## 1. Crear Supabase
 1. Creá un proyecto en https://supabase.com/.
@@ -40,7 +54,7 @@ El enlace público aparecerá en el panel de Vercel. Los cambios en la rama prin
 ## 4. Prueba inicial
 Abrí el enlace de Vercel en dos teléfonos/navegadores. Registrá dos cuentas distintas, confirmá los emails si corresponde y probá publicar y comentar.
 
-Para probar mensajes, cada cuenta necesita el UUID de la otra. Se consulta en Supabase: **Table Editor → profiles**. No compartas contraseñas ni claves privadas.
+Probá solicitudes de contacto entre dos cuentas: una persona envía la solicitud y la otra la acepta; ambas deben ver el vínculo en **Mis contactos**. Después probá firmas privadas y publicaciones de grupo. No compartas contraseñas ni claves privadas.
 
 ## Archivos
 - `index.html`: aplicación web.

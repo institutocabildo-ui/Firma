@@ -104,7 +104,7 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px);color:#292722}
 .mobile-dock{background:rgba(255,255,255,.97);border-color:#eee3d9}
 .mobile-dock button.active{background:#fff0e7;color:#b95e31}
 .auth .card{background:#fff}
-.authBrand,.comment strong{color:#c96335}
+.authBrand,.comment strong{color:#c96335}.comment-with-avatar{display:flex;align-items:flex-start;gap:9px;margin:10px 0}.comment-avatar{width:30px;height:30px;flex:0 0 30px;object-fit:cover}.comment-with-avatar>div{min-width:0;line-height:1.45}
 #postUploadStatus:empty{display:none}
 #postUploadStatus{margin:7px 2px 0;line-height:1.45;color:#a35c37}
 @media(max-width:800px){body{background:#f8f6f2}.top{background:rgba(255,255,255,.97)}}
@@ -163,10 +163,14 @@ async function boot(){if(!db)return;const s=await db.auth.getSession();user=s.da
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;currentProfileName=String(p.display_name||'').trim();$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 function demoAvatar(name,index){
- const palettes=[['#f2c6a0','#49362f','#d9825b'],['#d8a27f','#202d39','#6d9b9a'],['#f0c6a4','#503b5c','#d7a2b8'],['#b97958','#262a36','#d4a35f'],['#e8b991','#604a37','#7d9b83'],['#c98c6a','#26394a','#b2a1d0'],['#f0c5a1','#463b2f','#d9a45c'],['#a96e51','#202d2c','#7eaaa0'],['#e4b18e','#3c2f43','#cf8f9f'],['#d59b78','#2b3448','#83a4c2'],['#efc4a0','#4b3c32','#91a879'],['#c58a69','#342f38','#d1a0a8'],['#e6b18b','#293b36','#9aab9b'],['#ba805f','#342a29','#d0a45d'],['#f0c3a0','#41344b','#8fa9bf']];
- const c=palettes[index%palettes.length],hair=index%3===0?'M37 61 Q35 20 80 19 Q126 20 123 66 L112 53 Q103 37 81 39 Q56 38 46 58 Z':'M38 62 Q34 25 80 20 Q126 25 122 64 Q108 42 80 43 Q54 42 38 62 Z';
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[2]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><rect width="160" height="160" rx="80" fill="url(#bg)"/><circle cx="80" cy="78" r="61" fill="#ffffff" opacity=".10"/><path d="M27 160 Q32 112 80 110 Q128 112 133 160" fill="'+c[1]+'"/><path d="M66 105 L66 124 Q80 138 94 124 L94 105" fill="'+c[0]+'"/><ellipse cx="80" cy="75" rx="37" ry="45" fill="'+c[0]+'"/><path d="'+hair+'" fill="'+c[1]+'"/><circle cx="66" cy="76" r="3" fill="#302722"/><circle cx="94" cy="76" r="3" fill="#302722"/><path d="M70 94 Q80 101 90 94" fill="none" stroke="#8d5148" stroke-width="3" stroke-linecap="round"/><path d="M48 61 Q60 48 77 51 M84 51 Q104 47 113 61" fill="none" stroke="'+c[1]+'" stroke-width="6" stroke-linecap="round"/></svg>';
- return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+ const photos=[
+ 'photo-1470252649378-9c29740c9fa8','photo-1518837695005-2083093ee35b','photo-1500530855697-b586d89ba3ee',
+ 'photo-1493246507139-91e8fad9978e','photo-1519681393784-d120267933ba','photo-1490730141103-6cac27aaab94',
+ 'photo-1519608487953-e999c86e7455','photo-1470770841072-f978cf4d019e','photo-1501785888041-af3ef285b470',
+ 'photo-1472214103451-9374bd1c798e','photo-1511497584788-876760111969','photo-1507525428034-b723cf961d3e',
+ 'photo-1490750967868-88aa4486c946','photo-1519681393784-d120267933ba','photo-1493246507139-91e8fad9978e'
+ ];
+ return 'https://images.unsplash.com/'+photos[index%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=80';
 }
 const avatarInputs=[$('avatarFile'),$('avatarCamera')];
 function selectedAvatarFile(){return avatarInputs.map(input=>input?.files?.[0]).find(Boolean)||null}
@@ -291,7 +295,7 @@ async function feed(){
   const postComments=comments.filter(x=>x.post_id===p.id);
   const isVideo=/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
   const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy">'):'';
-  const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(commentProfiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
+  const commentHtml=postComments.map(x=>{const cp=commentProfiles[x.user_id]||{};return '<div class="comment comment-with-avatar"><img class="avatar comment-avatar" src="'+esc(cp.avatar_url||avatarFallback(cp.display_name))+'" alt=""><div><strong>'+esc(cp.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div></div>'}).join('');
   return '<article class="card post-card"><div class="posthead"><div class="row"><button '+('data-profile="'+p.user_id+'"')+' aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt=""><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+media+ '<div class="post-actions">'+(p.isDemo?'<span class="small muted">Publicación de demostración</span>':'<button class="btn" data-sign="'+p.id+'">✍ Dejar firma · '+postSigs.length+'</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':''))+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>'+commentHtml:'')+(p.isDemo?'<p class="small muted">Contenido de demostración · solo lectura</p>':'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div>')+'</article>';
  }).join('');
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));

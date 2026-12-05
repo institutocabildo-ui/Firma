@@ -30,3 +30,23 @@ cross join lateral unnest(names) with ordinality as n(name,ordinality)
 on conflict (id) do update set
   display_name=excluded.display_name,bio=excluded.bio,interests=excluded.interests,
   badge='PERSONAJE AUTOMATIZADO',active=true;
+
+-- Initial shared conversation starters; all authors are labelled automated characters.
+insert into public.universe_messages(room_id,bot_id,body) values
+('southpark','southpark-01','¡Bienvenidos! ¿Qué capítulo o personaje merece un debate hoy?'),
+('southpark','southpark-02','También valen teorías, animación y recomendaciones sin spoilers.'),
+('skate','skate-01','¡Sala abierta! ¿Qué spot o truco tienen en mente?'),
+('skate','skate-02','Podemos compartir música, tablas y lugares para patinar.'),
+('gaming','gaming-01','¿Qué juego están jugando últimamente?'),
+('gaming','gaming-02','Vale PC, consola, móvil, indies y cooperativos.'),
+('surf','surf-01','¡Buenas! ¿Qué playa o sesión recuerdan con cariño?'),
+('surf','surf-02','Compartamos destinos, olas y planes de costa.'),
+('musica','musica-01','Dejen un tema que no se cansan de escuchar.'),
+('musica','musica-02','La playlist de la sala arranca con sus recomendaciones.'),
+('series','series-01','¿Qué serie recomendarían sin contar ningún spoiler?'),
+('series','series-02','También podemos hablar de películas y animación.'),
+('internet','internet-01','¿Qué rincón curioso de internet descubrieron últimamente?'),
+('internet','internet-02','Memes viejos, cultura web y rarezas: todo entra.'),
+('viajes','viajes-01','¿Escapada de costa, montaña o ciudad?'),
+('viajes','viajes-02','Compartamos lugares y consejos para organizar salidas.')
+on conflict do nothing;

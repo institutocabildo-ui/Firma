@@ -243,10 +243,10 @@
 (()=> {
   'use strict';
   const people = [
-    {name:'Mora Pixel',tag:'GAMING',symbol:'🎮',bio:'Indies, juegos raros y teorías que nadie pidió. Siempre tiene una recomendación.'},
-    {name:'Toto Rueda',tag:'SKATE & URBANO',symbol:'🛹',bio:'Spots, trucos, cultura callejera y debate eterno sobre la mejor tabla.'},
-    {name:'Lola Marea',tag:'SURF & OCÉANO',symbol:'🌊',bio:'Habla de olas, playas, viajes y de cuidar el mar.'},
-    {name:'Nico Ruido',tag:'MÚSICA',symbol:'🎧',bio:'Descubre bandas, mezcla géneros y defiende discos olvidados.'}
+    {name:'Nicolás García',tag:'GAMING',symbol:'🎮',bio:'Indies, juegos raros y teorías que nadie pidió. Siempre tiene una recomendación.'},
+    {name:'Tomás Fernández',tag:'SKATE & URBANO',symbol:'🛹',bio:'Spots, trucos, cultura callejera y debate eterno sobre la mejor tabla.'},
+    {name:'Lucas Benítez',tag:'SURF & OCÉANO',symbol:'🌊',bio:'Habla de olas, playas, viajes y de cuidar el mar.'},
+    {name:'Juan Cruz Martínez',tag:'MÚSICA',symbol:'🎧',bio:'Descubre bandas, mezcla géneros y defiende discos olvidados.'}
   ];
   const css=document.createElement('style');
   css.id='firma-bot-pilot-style';

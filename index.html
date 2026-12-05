@@ -223,7 +223,7 @@ $('saveProfile').onclick=async()=>{
 async function feed(){
  if(!user)return;
  $('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
- const postsResult=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at').order('created_at',{ascending:false}).limit(50);
+ const postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
  const posts=postsResult.data||[];
  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
@@ -269,7 +269,7 @@ $('publish').onclick=async()=>{
  button.disabled=true;const original=button.textContent;button.textContent='Publicando…';
  const uploadStatus=$('postUploadStatus');if(uploadStatus)uploadStatus.textContent='';
  try{
-  let image_url=null,media_type=null;
+  let image_url=null;
   if(file){
    const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
    const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
@@ -305,11 +305,10 @@ $('publish').onclick=async()=>{
     if(up.error)throw new Error('No se pudo subir el archivo: '+msg(up.error));
    }
    image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;
-   media_type=file.type.startsWith('video/')?'video':'image';
    if(!image_url)throw new Error('El archivo se subió, pero no pudimos obtener su dirección pública.');
    uploadStatus.textContent='Archivo subido. Publicando en el muro…';
   }
-  const result=await db.from('posts').insert({user_id:user.id,body,image_url,media_type});
+  const result=await db.from('posts').insert({user_id:user.id,body,image_url});
   if(result.error)throw new Error('El archivo se subió, pero no se pudo crear la publicación: '+msg(result.error));
   $('postText').value='';$('postMedia').value='';if(uploadStatus)uploadStatus.textContent='¡Publicado!';
   const preview=document.getElementById('postMediaPreview');if(preview){preview.replaceChildren();preview.classList.add('hidden')}
@@ -368,7 +367,7 @@ async function showPublicProfile(profileId,back='people'){
 }
 $('backToPublicProfile').onclick=()=>showPublicProfile(user.id,'home');
 $('backFromProfile').onclick=()=>go('space');
-async function myPosts(){const r=await db.from('posts').select('id,body,image_url,media_type,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);$('myPosts').innerHTML=r.error?msg(r.error):r.data.length?r.data.map(p=>'<article class="comment">'+(p.body?'<div>'+esc(p.body)+'</div>':'')+(p.image_url?(/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'<video src="'+esc(p.image_url)+'" controls playsinline style="width:100%;max-height:360px;margin-top:8px"></video>':'<img src="'+esc(p.image_url)+'" alt="Tu publicación" style="width:100%;max-height:360px;object-fit:contain;margin-top:8px">'):'')+'<div class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</div></article>').join(''):'Todavía no publicaste nada.'}
+async function myPosts(){const r=await db.from('posts').select('id,body,image_url,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);$('myPosts').innerHTML=r.error?msg(r.error):r.data.length?r.data.map(p=>'<article class="comment">'+(p.body?'<div>'+esc(p.body)+'</div>':'')+(p.image_url?(/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'<video src="'+esc(p.image_url)+'" controls playsinline style="width:100%;max-height:360px;margin-top:8px"></video>':'<img src="'+esc(p.image_url)+'" alt="Tu publicación" style="width:100%;max-height:360px;object-fit:contain;margin-top:8px">'):'')+'<div class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</div></article>').join(''):'Todavía no publicaste nada.'}
 async function groups(){const r=await db.from('groups').select('id,name,description').order('created_at',{ascending:false});$('groupsList').innerHTML=r.error?msg(r.error):r.data.length?r.data.map(g=>'<div class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div></div><button class="btn" data-j="'+g.id+'">Entrar</button></div></div>').join(''):'Todavía no hay grupos. Creá el primero.';document.querySelectorAll('[data-j]').forEach(b=>b.onclick=async()=>{const x=await db.from('group_members').upsert({group_id:b.dataset.j,user_id:user.id});if(x.error)alert(msg(x.error));else b.textContent='Ya estás dentro'})}
 $('createGroup').onclick=async()=>{const name=$('groupName').value.trim();if(!name)return;const r=await db.from('groups').insert({name,created_by:user.id}).select().single();if(r.error)alert(msg(r.error));else{await db.from('group_members').insert({group_id:r.data.id,user_id:user.id});$('groupName').value='';groups()}}
 async function loadContacts(){

@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#12345a 0,transparent 42%),v
 <section><div id="homeView"><div class="card"><div class="eyebrow">EL MURO ESTÁ ABIERTO</div><h1>Poné tu firma</h1><textarea id="postText" class="field" placeholder="Dejá algo tuyo en la red..."></textarea><label class="small muted" for="postMedia">Foto o video desde tu teléfono</label><input id="postMedia" class="field" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"><p class="small muted">Fotos y videos de hasta 40 MB. También podés publicar solo texto.</p><div class="row"><span class="small muted grow">Compartí una idea, una foto o un momento.</span><button id="publish" class="btn primary">Publicar firma ↗</button></div></div><div class="eyebrow" style="margin:22px 0 10px">EL MURO</div><h2 style="margin:0 0 12px">Lo que está pasando</h2><div id="feed"></div></div>
 <div id="groupsView" class="hidden"><div class="card"><div class="eyebrow">ENCONTRÁ TU GENTE</div><h1>Comunidades</h1><div class="row"><input id="groupName" class="field grow" placeholder="Nombre del grupo"><button id="createGroup" class="btn primary">Crear</button></div></div><div id="groupsList" class="card"></div></div>
 <div id="peopleView" class="hidden"><div class="card"><div class="eyebrow">DESCUBRÍ GENTE</div><h1>Personas</h1><p class="small muted">Encontrá gente por lo que comparte. Sin chat interno, sin presión.</p><div class="row"><input id="peopleQuery" class="field grow" placeholder="Buscar por nombre…"><button id="searchPeople" class="btn primary">Buscar</button></div><div id="peopleResults" class="small muted">Escribí al menos 2 letras para buscar.</div></div><div class="card"><div class="eyebrow">FIRMAS PRIVADAS</div><h2>Tu correspondencia</h2><p class="small muted">Mensajes personales que se responden con otra firma. No es un chat.</p><div id="privateInbox">Cargando…</div></div></div>
-<div id="spaceView" class="hidden"><div class="card"><div class="eyebrow">TU PERFIL</div><div class="row" style="align-items:center;gap:16px;margin:12px 0"><img id="myAvatar" class="avatar large" alt="Tu foto de perfil"><div><h1 id="profileName">Mi espacio</h1><p class="small muted">Así te ve la comunidad.</p></div></div><label class="small muted" for="avatarFile">Foto de perfil</label><input id="avatarFile" class="field" type="file" accept="image/png,image/jpeg,image/webp,image/gif" capture="user"><p id="avatarPreviewHint" class="small muted">Elegí una foto y guardá tu perfil para aplicarla.</p><input id="editName" class="field" placeholder="Nombre visible"><textarea id="editBio" class="field" placeholder="Una pequeña descripción tuya..."></textarea><label class="small muted" for="editWhatsapp">WhatsApp (opcional, compartilo solo si querés)</label><input id="editWhatsapp" class="field" placeholder="https://wa.me/549... (opcional)"><label class="small muted" for="editInstagram">Instagram (opcional)</label><input id="editInstagram" class="field" placeholder="https://instagram.com/tuusuario"><button id="saveProfile" class="btn primary">Guardar perfil</button><p id="profileStatus" class="small muted"></p></div><div class="card"><div class="row"><button id="viewMyProfile" class="btn">Ver mi perfil público ↗</button></div></div><div class="card"><div class="eyebrow">TUS PUBLICACIONES</div><div id="myPosts"></div></div></div><div id="publicProfileView" class="hidden"><div class="card"><button class="btn" id="backFromProfile">← Volver</button><div id="publicProfileContent"></div></div></div></section>
+<div id="spaceView" class="hidden"><div class="card"><div class="eyebrow">TU PERFIL</div><div class="row" style="align-items:center;gap:16px;margin:12px 0"><img id="myAvatar" class="avatar large" alt="Tu foto de perfil"><div><h1 id="profileName">Mi espacio</h1><p class="small muted">Así te ve la comunidad.</p></div></div><label class="small muted" for="avatarFile">Elegí una foto de tu teléfono</label><input id="avatarFile" class="field" type="file" accept="image/*"><label class="small muted" for="avatarCamera">O sacate una foto ahora</label><input id="avatarCamera" class="field" type="file" accept="image/*" capture="user"><p id="avatarPreviewHint" class="small muted">Primero elegí o sacá la foto. Después tocá Guardar foto de perfil.</p><input id="editName" class="field" placeholder="Nombre visible"><textarea id="editBio" class="field" placeholder="Una pequeña descripción tuya..."></textarea><label class="small muted" for="editWhatsapp">WhatsApp (opcional, compartilo solo si querés)</label><input id="editWhatsapp" class="field" placeholder="https://wa.me/549... (opcional)"><label class="small muted" for="editInstagram">Instagram (opcional)</label><input id="editInstagram" class="field" placeholder="https://instagram.com/tuusuario"><button id="saveProfile" class="btn primary">Guardar foto de perfil y cambios</button><p id="profileStatus" class="small muted"></p></div><div class="card"><div class="row"><button id="viewMyProfile" class="btn">Ver mi perfil público ↗</button></div></div><div class="card"><div class="eyebrow">TUS PUBLICACIONES</div><div id="myPosts"></div></div></div><div id="publicProfileView" class="hidden"><div class="card"><button class="btn" id="backFromProfile">← Volver</button><div id="publicProfileContent"></div></div></div></section>
 <aside class="right"><div class="card"><div class="eyebrow">LA IDEA</div><p class="small muted">Una red para gente con curiosidad. Sin pose. Sin algoritmo de influencer.</p><div class="eyebrow" style="margin-top:18px">CÓMO FUNCIONA</div><p class="small muted">Publicá fotos, videos e ideas. Encontrá personas por sus intereses. Sumate a comunidades. Dejá firmas públicas o privadas. Si cruzan firmas, pueden compartir sus redes.</p></div><div class="card"><div class="eyebrow">DEJÁ TU FIRMA</div><p class="small muted">Encontrá tu gente por lo que comparte, no por cuántos seguidores tiene.</p></div></aside></main>
 <nav class="mobile-dock" aria-label="Navegación principal"><button data-view="home" class="active"><span class="dock-icon">⌂</span><span>Inicio</span></button><button data-view="people"><span class="dock-icon">◎</span><span>Personas</span></button><button data-view="groups"><span class="dock-icon">◇</span><span>Grupos</span></button><button data-view="space"><span class="dock-icon">◉</span><span>Perfil</span></button></nav>
 <footer class="wrap foot">FIRMA! · FOTOS · AMIGOS · FIRMAS · VERSIÓN 44</footer>
@@ -64,8 +64,75 @@ async function boot(){if(!db)return;const s=await db.auth.getSession();user=s.da
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';$('editWhatsapp').value=p.whatsapp_url||'';$('editInstagram').value=p.instagram_url||'';myPosts()}
 function safeSocialUrl(raw,hosts){try{const u=new URL(String(raw||''));return u.protocol==='https:'&&hosts.includes(u.hostname.toLowerCase())?u.href:''}catch{return ''}}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
-$('avatarFile').addEventListener('change',()=>{const file=$('avatarFile').files?.[0];if(!file)return;if(file.size>5*1024*1024){$('profileStatus').textContent='La foto debe pesar menos de 5 MB.';$('avatarFile').value='';return}if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){$('profileStatus').textContent='Usá JPG, PNG, WEBP o GIF.';$('avatarFile').value='';return}const preview=URL.createObjectURL(file);$('myAvatar').src=preview;$('avatarPreviewHint').textContent='Vista previa lista. Tocá Guardar perfil para publicarla.';$('profileStatus').textContent='';});
-$('saveProfile').onclick=async()=>{const status=$('profileStatus');status.textContent='Guardando…';const displayName=$('editName').value.trim();if(!displayName){status.textContent='Elegí un nombre visible para tu perfil.';return}let avatar_url=null;const file=$('avatarFile').files?.[0];if(file){if(file.size>5*1024*1024){status.textContent='La foto debe pesar menos de 5 MB.';return}if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){status.textContent='Usá JPG, PNG, WEBP o GIF.';return}const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=user.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error){status.textContent='No se pudo subir la foto: '+msg(up.error);return}avatar_url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl}const wa=$('editWhatsapp').value.trim(),ig=$('editInstagram').value.trim();if(wa&&!safeSocialUrl(wa,['wa.me','api.whatsapp.com','chat.whatsapp.com'])){status.textContent='Para WhatsApp usá un enlace https://wa.me/...';return}if(ig&&!safeSocialUrl(ig,['instagram.com','www.instagram.com'])){status.textContent='Para Instagram usá un enlace https://instagram.com/...';return}const patch={display_name:displayName,bio:$('editBio').value.trim(),whatsapp_url:wa,instagram_url:ig};if(avatar_url)patch.avatar_url=avatar_url;const r=await db.from('profiles').update(patch).eq('id',user.id);if(r.error){status.textContent='No se pudo guardar: '+msg(r.error);return}$('avatarFile').value='';$('avatarPreviewHint').textContent='Foto guardada en tu perfil.';await profileLoad();status.textContent='Perfil actualizado.'}
+const avatarInputs=[$('avatarFile'),$('avatarCamera')];
+function selectedAvatarFile(){return avatarInputs.map(input=>input?.files?.[0]).find(Boolean)||null}
+function previewAvatar(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){$('profileStatus').textContent='Elegí una imagen válida.';return}
+ if(file.size>15*1024*1024){$('profileStatus').textContent='La foto pesa más de 15 MB. Elegí otra más liviana.';return}
+ const preview=URL.createObjectURL(file);
+ $('myAvatar').src=preview;
+ $('avatarPreviewHint').textContent='Vista previa lista. La foto todavía no está guardada: tocá el botón de abajo.';
+ $('profileStatus').textContent='Foto seleccionada: '+file.name;
+}
+avatarInputs.forEach(input=>input?.addEventListener('change',()=>{
+ const file=input.files?.[0];if(!file)return;
+ avatarInputs.filter(other=>other!==input).forEach(other=>{if(other)other.value=''});
+ previewAvatar(file);
+}));
+async function prepareAvatar(file){
+ if(file.size<=4*1024*1024||file.type==='image/gif')return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.86));
+  if(!blob) return file;
+  return new File([blob],'foto-perfil.jpg',{type:'image/jpeg',lastModified:Date.now()});
+ }catch(error){console.warn('No se pudo optimizar la foto; se subirá original.',error);return file}
+}
+$('saveProfile').onclick=async()=>{
+ const status=$('profileStatus'),button=$('saveProfile');
+ const displayName=$('editName').value.trim();
+ if(!displayName){status.textContent='Elegí un nombre visible para tu perfil.';return}
+ const file=selectedAvatarFile();
+ const wa=$('editWhatsapp').value.trim(),ig=$('editInstagram').value.trim();
+ if(wa&&!safeSocialUrl(wa,['wa.me','api.whatsapp.com','chat.whatsapp.com'])){status.textContent='Para WhatsApp usá un enlace https://wa.me/...';return}
+ if(ig&&!safeSocialUrl(ig,['instagram.com','www.instagram.com'])){status.textContent='Para Instagram usá un enlace https://instagram.com/...';return}
+ button.disabled=true;button.textContent=file?'Subiendo tu foto…':'Guardando cambios…';status.textContent=file?'Preparando tu foto para guardarla…':'Guardando tu perfil…';
+ try{
+  const patch={display_name:displayName,bio:$('editBio').value.trim(),whatsapp_url:wa,instagram_url:ig};
+  if(file){
+   if(!file.type.startsWith('image/'))throw new Error('El archivo elegido no es una imagen.');
+   if(file.size>15*1024*1024)throw new Error('La foto supera los 15 MB. Elegí otra más liviana.');
+   const uploadFile=await prepareAvatar(file);
+   const ext=uploadFile.type==='image/jpeg'?'jpg':(uploadFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+   status.textContent='Subiendo la foto… no cierres esta pantalla.';
+   const up=await db.storage.from('avatars').upload(path,uploadFile,{upsert:false,contentType:uploadFile.type,cacheControl:'3600'});
+   if(up.error){
+    if(/bucket not found/i.test(msg(up.error)))throw new Error('Falta crear el depósito "avatars" en Supabase. Hay que ejecutar el bloque de avatares del schema.sql.');
+    if(/row.level security|permission|not authorized|unauthorized/i.test(msg(up.error)))throw new Error('Supabase bloqueó la subida. Faltan las políticas de permisos del depósito "avatars" (bloque FIRMA! de schema.sql).');
+    throw new Error('Supabase no aceptó la foto: '+msg(up.error));
+   }
+   const publicUrl=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+   patch.avatar_url=publicUrl;
+  }
+  status.textContent='Guardando los datos del perfil…';
+  const r=await db.from('profiles').update(patch).eq('id',user.id).select('id,avatar_url').maybeSingle();
+  if(r.error)throw new Error('La foto se subió, pero no se pudo actualizar tu perfil: '+msg(r.error));
+  if(!r.data)throw new Error('No encontramos tu perfil para guardar los cambios. Cerrá sesión y volvé a entrar.');
+  avatarInputs.forEach(input=>{if(input)input.value=''});
+  $('avatarPreviewHint').textContent=r.data.avatar_url?'¡Foto guardada! Ya queda asociada a tu perfil.':'Podés elegir o sacar una foto cuando quieras.';
+  await profileLoad();
+  status.textContent=file?'¡Listo! Tu foto de perfil quedó guardada.':'Perfil actualizado.';
+ }catch(error){status.textContent=msg(error);console.error('FIRMA profile save:',error)}
+ finally{button.disabled=false;button.textContent='Guardar foto de perfil y cambios'}
+};
+
 async function feed(){
  if(!user)return;
  $('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';

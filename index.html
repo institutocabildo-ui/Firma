@@ -752,8 +752,8 @@ function renderAuthSession(session){
  }
  const changed=user?.id!==nextUser.id;
  user=nextUser;
- $('auth').classList.add('hidden');
- $('app').classList.remove('hidden');
+ $('auth').classList.add('hidden');$('app').classList.remove('hidden');$('guestLogin').classList.add('hidden');
+ $('composerCard').classList.remove('hidden');$('guestComposer').classList.add('hidden');
  $('logout').classList.remove('hidden');
  $('notificationBell').classList.remove('hidden');
  if(changed||firmaReadyUserId!==nextUser.id){
@@ -1424,7 +1424,7 @@ async function cultureProfile(profileId){
   db.from('profile_follows').select('follower_id,following_id').or('follower_id.eq.'+profileId+',following_id.eq.'+profileId)
  ]);
  if(p.error)throw p.error;
- const own=profileId===user.id,person=p.data||{},host=$('publicProfileContent');
+ const own=!!user&&profileId===user.id,person=p.data||{},host=$('publicProfileContent');
  const cover=person.cover_url?'<div class="culture-cover" style="background-image:url(&quot;'+esc(person.cover_url)+'&quot;)"></div>':'';
  const hero=host.querySelector('.public-profile-hero');
  if(hero){const old=hero.querySelector('.public-profile-cover');if(old)old.outerHTML=cover||'<div class="public-profile-cover"></div>';else hero.insertAdjacentHTML('afterbegin',cover)}

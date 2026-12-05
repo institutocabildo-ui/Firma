@@ -173,15 +173,50 @@ async function feed(){
 $('publish').onclick=async()=>{const body=$('postText').value.trim(),file=$('postMedia').files?.[0];if(!body&&!file)return;let image_url=null,media_type=null;if(file){if(file.size>40*1024*1024){alert('El archivo debe pesar menos de 40 MB.');return}if(!file.type.startsWith('image/')&&!['video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Usá una imagen o video MP4, WEBM o MOV.');return}const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path=user.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600'});if(up.error){alert('No se pudo subir el archivo: '+msg(up.error));return}image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;media_type=file.type.startsWith('video/')?'video':'image'}const r=await db.from('posts').insert({user_id:user.id,body,image_url,media_type});if(r.error)alert(msg(r.error));else{$('postText').value='';$('postMedia').value='';feed()}}
 async function comment(id){const i=document.querySelector('[data-c="'+id+'"]'),body=i.value.trim();if(!body)return;const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)alert(msg(r.error));else feed()}
 async function showPublicProfile(profileId,back='people'){
- const host=$('publicProfileContent');host.innerHTML='<p class="muted">Cargando perfil…</p>';
+ const host=$('publicProfileContent');
+ const backLabel=back==='home'?'Volver al muro':'Volver a personas';
+ host.innerHTML='<div class="profile-loading"><div class="eyebrow">FIRMA! / PERFIL</div><p class="muted">Abriendo este espacio…</p></div>';
  ['home','groups','people','space','publicProfile'].forEach(x=>$(x+'View').classList.toggle('hidden',x!=='publicProfile'));
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
- const p=await db.from('profiles').select('id,display_name,bio,avatar_url').eq('id',profileId).maybeSingle();
- if(p.error||!p.data){host.innerHTML='<p>No pudimos abrir este perfil.</p>';return}
- const posts=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(30);
- if(posts.error){host.innerHTML='<h1>'+esc(p.data.display_name)+'</h1><p>'+esc(msg(posts.error))+'</p>';return}
- host.innerHTML='<div class="row" style="gap:16px;margin:20px 0"><img class="avatar large" src="'+esc(p.data.avatar_url||avatarFallback(p.data.display_name))+'" alt=""><div><h1>'+esc(p.data.display_name)+'</h1><p class="muted">'+esc(p.data.bio||'Todavía no agregó una descripción.')+'</p></div></div><div class="eyebrow">PUBLICACIONES</div>'+(posts.data.length?posts.data.map(x=>'<article class="card">'+(x.body?'<div class="post">'+esc(x.body)+'</div>':'')+(x.image_url?(x.media_type==='video'?'<video src="'+esc(x.image_url)+'" controls playsinline style="width:100%;max-height:520px"></video>':'<img src="'+esc(x.image_url)+'" style="width:100%;max-height:520px;object-fit:contain" alt="Foto publicada">'):'')+'<div class="meta">'+new Date(x.created_at).toLocaleString('es-AR')+'</div></article>').join(''):'<p class="muted">Todavía no publicó nada.</p>');
- $('backFromProfile').onclick=()=>go(back);
+ try{
+  const p=await db.from('profiles').select('id,display_name,bio,avatar_url,created_at').eq('id',profileId).maybeSingle();
+  if(p.error)throw new Error('No pudimos cargar los datos del perfil: '+msg(p.error));
+  if(!p.data){host.innerHTML='<div class="profile-empty"><h2>Este perfil no está disponible</h2><p class="muted">Puede que la cuenta ya no exista o que no tengas acceso.</p><button class="btn" id="profileBack">'+backLabel+'</button></div>';$('profileBack').onclick=()=>go(back);return}
+  const posts=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+  if(posts.error)throw new Error('El perfil abrió, pero no pudimos cargar sus publicaciones: '+msg(posts.error));
+  const items=posts.data||[];
+  const signaturesResult=items.length?await db.from('post_signatures').select('post_id,user_id').in('post_id',items.map(x=>x.id)):{data:[],error:null};
+  const signatures=signaturesResult.error?[]:(signaturesResult.data||[]);
+  const own=profileId===user.id;
+  const person=p.data;
+  const created=person.created_at?new Date(person.created_at).toLocaleDateString('es-AR',{month:'long',year:'numeric'}):'';
+  const avatar=person.avatar_url||avatarFallback(person.display_name);
+  const postCards=items.length?items.map(post=>{
+   const video=post.media_type==='video'||/\.(mp4|webm|mov)(?:\?|$)/i.test(post.image_url||'');
+   const media=post.image_url?(video?'<video class="public-post-media" src="'+esc(post.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="public-post-media" src="'+esc(post.image_url)+'" alt="Foto publicada" loading="lazy">'):'';
+   const count=signatures.filter(x=>x.post_id===post.id).length;
+   const signed=signatures.some(x=>x.post_id===post.id&&x.user_id===user.id);
+   return '<article class="public-post card"><div class="public-post-date">'+new Date(post.created_at).toLocaleString('es-AR',{dateStyle:'medium',timeStyle:'short'})+'</div>'+(post.body?'<div class="post">'+esc(post.body)+'</div>':'')+media+'<div class="public-post-actions"><span class="small muted">'+count+' '+(count===1?'firma':'firmas')+'</span><button class="btn" data-public-sign="'+post.id+'">'+(signed?'✓ Ya firmaste':'✍ Dejar mi firma')+'</button></div></article>';
+  }).join(''):'<div class="profile-empty"><div class="profile-empty-icon">▧</div><h2>Este espacio todavía está vacío</h2><p class="muted">'+(own?'Cuando publiques tu primera foto o idea, va a aparecer acá.':'Todavía no compartió publicaciones. Volvé más adelante.')+'</p>'+(own?'<button class="btn primary" id="profileFirstPost">Crear mi primera publicación</button>':'')+'</div>';
+  host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover"></div><div class="public-profile-main"><img class="public-profile-avatar" src="'+esc(avatar)+'" alt="Foto de '+esc(person.display_name)+'"><div class="public-profile-heading"><div class="eyebrow">ESPACIO PERSONAL</div><h1>'+esc(person.display_name||'Usuario FIRMA')+'</h1><p class="public-profile-bio">'+esc(person.bio||'Todavía no agregó una descripción.')+'</p><div class="public-profile-meta">'+items.length+' '+(items.length===1?'publicación':'publicaciones')+(created?' · En FIRMA desde '+esc(created):'')+'</div></div>'+(own?'<span class="profile-owner-tag">TU PERFIL</span>':'<button class="btn primary profile-private-sign" id="profilePrivateSign">✍ Dejar firma privada</button>')+'</div></section><div class="public-posts-heading"><div><div class="eyebrow">EL ARCHIVO</div><h2>Publicaciones</h2></div><span class="small muted">Lo que compartió</span></div><div class="public-post-list">'+postCards+'</div>';
+  $('profileBack').onclick=()=>go(back);
+  if(own&&$('profileFirstPost'))$('profileFirstPost').onclick=()=>go('home');
+  if(!own&&$('profilePrivateSign'))$('profilePrivateSign').onclick=()=>composePrivateSignature(profileId,person.display_name||'esta persona');
+  document.querySelectorAll('[data-public-sign]').forEach(button=>button.onclick=async()=>{
+   button.disabled=true;
+   const postId=button.dataset.publicSign;
+   const found=await db.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();
+   if(found.error){button.disabled=false;button.textContent='No se pudo cargar';return}
+   const result=found.data?await db.from('post_signatures').delete().eq('post_id',postId).eq('user_id',user.id):await db.from('post_signatures').insert({post_id:postId,user_id:user.id});
+   if(result.error){button.disabled=false;button.textContent='Error al firmar';return}
+   showPublicProfile(profileId,back);
+  });
+ }catch(error){
+  host.innerHTML='<div class="profile-empty"><div class="eyebrow">FIRMA! / PERFIL</div><h2>No pudimos abrir este espacio</h2><p class="muted">'+esc(msg(error))+'</p><div class="row profile-error-actions"><button class="btn primary" id="profileRetry">Reintentar</button><button class="btn" id="profileBack">← '+backLabel+'</button></div></div>';
+  $('profileRetry').onclick=()=>showPublicProfile(profileId,back);
+  $('profileBack').onclick=()=>go(back);
+  console.error('FIRMA public profile:',error);
+ }
 }
 $('viewMyProfile').onclick=()=>showPublicProfile(user.id,'space');
 $('backFromProfile').onclick=()=>go('space');

@@ -277,7 +277,10 @@ $('publish').onclick=async()=>{
       onProgress:(sent,total)=>{const percent=Math.round(sent/total*100);uploadStatus.textContent='Subiendo '+(file.type.startsWith('video/')?'video':'foto')+'… '+percent+'%';button.textContent=percent+'%';},
       onSuccess:()=>resolve()
      });
-     upload.start();
+     upload.findPreviousUploads().then(previous=>{
+      if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
+      upload.start();
+     }).catch(()=>upload.start());
     });
     }
    }else{

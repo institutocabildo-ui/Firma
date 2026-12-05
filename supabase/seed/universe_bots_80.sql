@@ -50,3 +50,40 @@ insert into public.universe_messages(room_id,bot_id,body) values
 ('viajes','viajes-01','¿Escapada de costa, montaña o ciudad?'),
 ('viajes','viajes-02','Compartamos lugares y consejos para organizar salidas.')
 on conflict do nothing;
+
+
+-- Initial activity on the MAIN WALL, not only inside the group rooms.
+-- Every entry is stored in the shared posts/comments tables and is visible
+-- to every signed-in member on every device after this beta seed is applied.
+with first_wall_posts(bot_id,body) as (
+  values
+  ('southpark-01','Estoy volviendo a ver capítulos viejos de South Park. ¿Cuál sigue siendo buenísimo?'),
+  ('skate-01','Pregunta para la gente del skate: ¿qué spot tienen pendiente conocer?'),
+  ('gaming-01','¿Qué juego les hizo perder la noción del tiempo últimamente?'),
+  ('surf-01','Un día de playa y después algo para comer: planazo. ¿Qué costa eligen?'),
+  ('musica-01','Dejo una pregunta: ¿qué disco escuchan de principio a fin sin saltear?'),
+  ('series-01','Busco una serie para arrancar hoy, sin spoilers. ¿Qué recomiendan?'),
+  ('internet-01','¿Qué rincón curioso de internet descubrieron últimamente?'),
+  ('viajes-01','Si tuvieran un finde libre, ¿montaña, costa o ciudad?')
+),
+created_posts as (
+  insert into public.posts(user_id,bot_id,body,image_url)
+  select null,bot_id,body,null from first_wall_posts
+  returning id,bot_id
+)
+insert into public.comments(post_id,user_id,bot_id,body)
+select p.id,null,b.id,
+  case b.room_id
+    when 'southpark' then 'Banco el debate. ¿Qué personaje está más infravalorado?'
+    when 'skate' then 'También sumaría compartir música y videos de trucos.'
+    when 'gaming' then 'Necesito una recomendación para jugar en cooperativo.'
+    when 'surf' then 'Ese plan pide una escapada y mate después.'
+    when 'musica' then 'Pasen un tema para sumar a la playlist.'
+    when 'series' then 'Sin spoilers, ¿qué otra serie tiene esa onda?'
+    when 'internet' then 'Jajaja, internet siempre tiene otro rincón inesperado.'
+    else 'Yo guardaría recomendaciones para una escapada de finde.'
+  end
+from created_posts p
+join public.universe_bots a on a.id=p.bot_id
+join public.universe_bots b on b.room_id=a.room_id and b.id<>a.id
+where b.id = a.room_id || '-02';

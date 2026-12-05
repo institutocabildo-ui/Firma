@@ -49,3 +49,20 @@ Para probar mensajes, cada cuenta necesita el UUID de la otra. Se consulta en Su
 - `index.html`: aplicación web.
 - `config.js`: configuración pública de Supabase.
 - `supabase/schema.sql`: tablas, trigger de perfil y políticas RLS.
+
+## 5. Activar Firma Cultura (artistas, música, portadas y grupos)
+
+Después de la configuración inicial, abrí **Supabase → SQL Editor**, pegá el contenido completo de `supabase/cultura.sql` y ejecutalo. Esta migración agrega:
+
+- Portada independiente del avatar y campos de perfil artístico.
+- Seguidores y botón Seguir.
+- Libro de firmas público en cada perfil.
+- Canciones subidas al perfil (audio hasta 50 MB).
+- Enlaces externos a Spotify y SoundCloud.
+- Publicaciones dentro de cada grupo, además de membresía.
+
+**Importante:** Spotify y SoundCloud se conectan inicialmente mediante enlaces externos; no se necesita ni se solicita acceso a las cuentas del artista. La subida de audio usa el almacenamiento del proyecto Supabase y consume su cuota.
+
+Los 15 perfiles de bienvenida siguen siendo contenido local de muestra: no son cuentas autenticadas, no generan seguidores reales ni dejan testimonios en perfiles. Las firmas y seguidores de la comunidad provienen de cuentas reales.
+
+Si ya ejecutaste `schema.sql`, no hace falta volver a ejecutarlo: ejecutá solamente `cultura.sql`.

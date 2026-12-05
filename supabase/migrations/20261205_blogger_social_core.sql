@@ -30,7 +30,7 @@ create table if not exists public.contacts (
 alter table public.contacts add column if not exists created_at timestamptz not null default now();
 alter table public.contacts add column if not exists updated_at timestamptz not null default now();
 -- Preserve any legacy duplicate rows; enforce pair uniqueness only when existing data permits it.
-do $
+do $firma$
 begin
   if not exists (
     select 1 from public.contacts
@@ -43,20 +43,20 @@ begin
       on public.contacts (least(requester_id, recipient_id), greatest(requester_id, recipient_id));
   end if;
 end;
-$;
+$firma$;
 create index if not exists contacts_recipient_status_idx
   on public.contacts(recipient_id, status, created_at desc);
 create index if not exists contacts_requester_status_idx
   on public.contacts(requester_id, status, created_at desc);
 alter table public.contacts enable row level security;
 -- Replace legacy policies on this table with the participant-only rules below.
-do $
+do $firma$
 declare pol record;
 begin
   for pol in select policyname from pg_policies where schemaname='public' and tablename='contacts'
   loop execute format('drop policy %I on public.contacts', pol.policyname); end loop;
 end;
-$;
+$firma$;
 
 drop policy if exists "contacts participants read" on public.contacts;
 create policy "contacts participants read" on public.contacts
@@ -134,7 +134,7 @@ create policy "users leave own post signatures" on public.post_signatures for in
 
 create or replace function public.firma_guard_contact_update()
 returns trigger language plpgsql set search_path=public,pg_temp
-as $
+as $firma$
 begin
   if new.id <> old.id or new.requester_id <> old.requester_id or new.recipient_id <> old.recipient_id or new.created_at <> old.created_at then
     raise exception 'Contact participants and identity cannot be changed';
@@ -145,7 +145,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$;
+$firma$;
 drop trigger if exists firma_guard_contact_update on public.contacts;
 create trigger firma_guard_contact_update before update on public.contacts
 for each row execute function public.firma_guard_contact_update();

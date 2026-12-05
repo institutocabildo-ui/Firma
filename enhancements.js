@@ -44,6 +44,13 @@
     host.className = 'file-preview hidden';
     host.setAttribute('aria-live', 'polite');
     input.insertAdjacentElement('afterend', host);
+    if (options.status && !$(options.status)) {
+      const status = document.createElement('p');
+      status.id = options.status;
+      status.className = 'field-help';
+      status.setAttribute('aria-live', 'polite');
+      host.insertAdjacentElement('afterend', status);
+    }
     let objectUrl = null;
 
     const clear = () => {
@@ -113,7 +120,7 @@
     previewFor('postMedia', {
       types: ['image/*', 'video/mp4', 'video/webm', 'video/quicktime'],
       maxBytes: 40 * 1024 * 1024,
-      status: null,
+      status: 'postMediaStatus',
       invalid: 'Formato no compatible. Elegí una foto o un video MP4, WEBM o MOV.',
       tooLarge: 'El archivo supera los 40 MB.'
     });

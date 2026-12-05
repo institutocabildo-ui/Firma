@@ -183,7 +183,7 @@ create table if not exists public.post_signatures (
 
 -- Reparación idempotente: CREATE TABLE IF NOT EXISTS no agrega FKs
 -- si la tabla ya existía de una versión anterior.
-do $firma$$
+do $
 begin
   if not exists (
     select 1

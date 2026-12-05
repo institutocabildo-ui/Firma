@@ -230,48 +230,51 @@ $('saveProfile').onclick=async()=>{
  finally{button.disabled=false;button.textContent='Guardar foto de perfil y cambios'}
 };
 
-async function feed(){
+let feedLoadedAt=0,feedPromise=null;
+async function feed(force=false){
  if(!user)return;
- $('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
- const postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
- if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
- const posts=postsResult.data||[];
- if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
- const postIds=posts.map(p=>p.id);
- const userIds=[...new Set(posts.map(p=>p.user_id))];
- const groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];let groupNames={};if(groupIds.length){const gr=await db.from('groups').select('id,name').in('id',groupIds);(gr.data||[]).forEach(g=>groupNames[g.id]=g.name)}
- const [profilesResult,contactResult]=await Promise.all([db.from('profiles').select('id,display_name,avatar_url').in('id',userIds),db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined')]);
- const contactRelations={};(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
- const profiles={};
- (profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
- const commentsResult=await db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true});
- const comments=commentsResult.data||[];
- const commentUserIds=[...new Set(comments.map(x=>x.user_id))];
- let commentProfiles={};
- if(commentUserIds.length){
-  const cp=await db.from('profiles').select('id,display_name').in('id',commentUserIds);
-  (cp.data||[]).forEach(p=>commentProfiles[p.id]=p);
- }
- let signatures=[];
- const sig=await db.from('post_signatures').select('post_id,user_id').in('post_id',postIds);
- if(!sig.error)signatures=sig.data||[];
- $('feed').innerHTML=posts.map(p=>{
-  const profile=profiles[p.user_id]||{};
-  const postSigs=signatures.filter(x=>x.post_id===p.id);
-  const postComments=comments.filter(x=>x.post_id===p.id);
-  const isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
-  const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy">'):'';
-  const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(commentProfiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
-  return '<article class="card post-card"><div class="posthead"><div class="row"><button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt=""><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.group_id?'<div class="eyebrow">COMUNIDAD · '+esc(groupNames[p.group_id]||'Grupo')+'</div>':'')+(p.post_type==='blog'?'<div class="eyebrow">ENTRADA DE BLOG</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'">'+(postSigs.some(x=>x.user_id===user.id)?'✓ Quitar mi firma · ':'✍ Dejar firma · ')+postSigs.length+'</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-post-add-contact="'+p.user_id+'">＋ Contacto</button><button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':'')+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>'+commentHtml:'')+'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
- }).join('');
- document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
- document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
- document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));
- document.querySelectorAll('[data-post-add-contact]').forEach(b=>{setContactButtonState(b,contactRelations[b.dataset.postAddContact]);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
- document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
+ if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<12000&&$('feed').children.length)return;
+ if(feedPromise)return feedPromise;
+ const task=(async()=>{
+  if(!$('feed').children.length)$('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
+  const postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
+  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
+  const posts=postsResult.data||[];
+  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';feedLoadedAt=Date.now();return}
+  const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
+  const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
+   groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
+   db.from('profiles').select('id,display_name,avatar_url').in('id',userIds),
+   db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined'),
+   db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
+   db.from('post_signatures').select('post_id,user_id').in('post_id',postIds)
+  ]);
+  const groupNames={};(groupsResult.data||[]).forEach(g=>groupNames[g.id]=g.name);
+  const contactRelations={};(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
+  const profiles={};(profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
+  const comments=commentsResult.data||[],commentUserIds=[...new Set(comments.map(x=>x.user_id))];
+  const commentProfiles={};
+  if(commentUserIds.length){const cp=await db.from('profiles').select('id,display_name').in('id',commentUserIds);(cp.data||[]).forEach(p=>commentProfiles[p.id]=p)}
+  const signatures=sigResult.error?[]:(sigResult.data||[]);
+  $('feed').innerHTML=posts.map(p=>{
+   const profile=profiles[p.user_id]||{},postSigs=signatures.filter(x=>x.post_id===p.id),postComments=comments.filter(x=>x.post_id===p.id),signed=postSigs.some(x=>x.user_id===user.id);
+   const isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
+   const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="none"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';
+   const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(commentProfiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
+   return '<article class="card post-card" data-post-card="'+p.id+'"><div class="posthead"><div class="row"><button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt="" loading="lazy" decoding="async"><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.group_id?'<div class="eyebrow">COMUNIDAD · '+esc(groupNames[p.group_id]||'Grupo')+'</div>':'')+(p.post_type==='blog'?'<div class="eyebrow">ENTRADA DE BLOG</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'" data-signed="'+(signed?'1':'0')+'" data-count="'+postSigs.length+'">'+(signed?'✍ Ya firmaste · ':'✍ Firmar · ')+postSigs.length+'</button><span class="small muted" data-sign-note="'+p.id+'">'+(signed?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-post-add-contact="'+p.user_id+'">＋ Contacto</button><button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':'')+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>':'')+'<div data-comments="'+p.id+'">'+commentHtml+'</div><div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
+  }).join('');
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
+  document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
+  document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));
+  document.querySelectorAll('[data-post-add-contact]').forEach(b=>{setContactButtonState(b,contactRelations[b.dataset.postAddContact]);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
+  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
+  feedLoadedAt=Date.now();
+ })();
+ feedPromise=task;
+ try{return await task}finally{feedPromise=null}
 }
 $('postMedia').addEventListener('change',()=>{const host=$('postMediaPreview');host.replaceChildren();const file=$('postMedia').files?.[0];if(!file){host.classList.add('hidden');return}if($('postType').value!=='blog'&&$('postType').value!=='link')$('postType').value=file.type.startsWith('video/')?'video':'photo';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';host.append(media);host.classList.remove('hidden')});
-$('refreshFeed').onclick=()=>feed();
+$('refreshFeed').onclick=()=>feed(true);
 $('publish').onclick=async()=>{
  const button=$('publish');
  if(button.disabled)return;
@@ -325,11 +328,22 @@ $('publish').onclick=async()=>{
   if(result.error)throw new Error('El archivo se subió, pero no se pudo crear la publicación: '+msg(result.error));
   $('postText').value='';$('postTitle').value='';$('postLink').value='';$('postType').value='note';$('postMedia').value='';if(uploadStatus)uploadStatus.textContent='¡Publicado!';
   const preview=document.getElementById('postMediaPreview');if(preview){preview.replaceChildren();preview.classList.add('hidden')}
-  await feed();
+  await feed(true);
  }catch(error){alert(msg(error));console.error('FIRMA publish:',error)}
  finally{button.disabled=false;button.textContent=original}
 };
-async function comment(id){const i=document.querySelector('[data-c="'+id+'"]'),body=i.value.trim();if(!body)return;const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)alert(msg(r.error));else feed()}
+async function comment(id){
+ const input=document.querySelector('[data-c="'+id+'"]'),body=input?.value.trim();if(!body||!user)return;
+ const button=document.querySelector('[data-s="'+id+'"]'),host=document.querySelector('[data-comments="'+id+'"]');
+ if(button)button.disabled=true;
+ if(input)input.value='';
+ const row=document.createElement('div');row.className='comment';row.dataset.pendingComment='1';
+ const strong=document.createElement('strong');strong.textContent='Vos:';
+ row.append(strong,document.createTextNode(' '+body));host?.append(row);
+ try{const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)throw r.error;delete row.dataset.pendingComment}
+ catch(error){row.remove();if(input)input.value=body;alert('No se pudo comentar: '+msg(error))}
+ finally{if(button)button.disabled=false}
+}
 async function showPublicProfile(profileId,back='people'){
  const host=$('publicProfileContent');
  const backLabel=back==='home'?'Volver al muro':'Volver a personas';
@@ -527,7 +541,10 @@ async function searchPeople(){
  document.querySelectorAll('[data-private]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.private,b.dataset.name));
  document.querySelectorAll('[data-add-contact]').forEach(b=>b.onclick=()=>addContact(b.dataset.addContact,b));
 }
-$('searchPeople').onclick=searchPeople;$('peopleQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople()});
+$('searchPeople').onclick=searchPeople;
+let peopleSearchTimer=null;
+$('peopleQuery').addEventListener('input',()=>{clearTimeout(peopleSearchTimer);peopleSearchTimer=setTimeout(searchPeople,280)});
+$('peopleQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(peopleSearchTimer);searchPeople()}});
 $('notificationBell').onclick=()=>{if(user)go('notifications')};
 $('markNotificationsRead').onclick=async()=>{if(!user)return;const r=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).is('read_at',null);if(r.error){alert('No se pudieron marcar como leídas: '+msg(r.error));return}await loadNotifications()};
 async function refreshNotificationCount(){
@@ -581,7 +598,21 @@ async function privateInbox(){
  box.querySelectorAll('[data-reply]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.reply,b.dataset.name));
  box.querySelectorAll('[data-private-add-contact]').forEach(b=>{setContactButtonState(b,relations[b.dataset.privateAddContact]);b.onclick=()=>addContact(b.dataset.privateAddContact,b)});
 }
-async function togglePostSignature(postId){const found=await db.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();if(found.error){alert(msg(found.error));return}const r=found.data?await db.from('post_signatures').delete().eq('post_id',postId).eq('user_id',user.id):await db.from('post_signatures').insert({post_id:postId,user_id:user.id});if(r.error)alert(msg(r.error));else feed()}
+async function togglePostSignature(postId){
+ const button=[...document.querySelectorAll('[data-sign]')].find(x=>x.dataset.sign===postId);if(!button||button.disabled)return;
+ const wasSigned=button.dataset.signed==='1',oldCount=Number(button.dataset.count||0),nextSigned=!wasSigned,nextCount=Math.max(0,oldCount+(nextSigned?1:-1));
+ button.disabled=true;button.dataset.signed=nextSigned?'1':'0';button.dataset.count=String(nextCount);
+ button.textContent=(nextSigned?'✍ Ya firmaste · ':'✍ Firmar · ')+nextCount;
+ const note=document.querySelector('[data-sign-note="'+postId+'"]');if(note)note.textContent=nextSigned?'Tu firma está acá':'Sumate a la conversación';
+ try{
+  const r=nextSigned?await db.from('post_signatures').insert({post_id:postId,user_id:user.id}):await db.from('post_signatures').delete().eq('post_id',postId).eq('user_id',user.id);
+  if(r.error)throw r.error;
+ }catch(error){
+  button.dataset.signed=wasSigned?'1':'0';button.dataset.count=String(oldCount);button.textContent=(wasSigned?'✍ Ya firmaste · ':'✍ Firmar · ')+oldCount;
+  if(note)note.textContent=wasSigned?'Tu firma está acá':'Sumate a la conversación';
+  alert('No se pudo guardar tu firma: '+msg(error));
+ }finally{button.disabled=false}
+}
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
 if(db){db.auth.onAuthStateChange((e,s)=>{if(s?.user&&!user){user=s.user;boot()}});boot()}
 })();

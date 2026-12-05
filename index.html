@@ -1155,7 +1155,7 @@ async function showPublicProfile(profileId,back='people'){
  host.innerHTML='<div class="profile-loading"><div class="eyebrow">FIRMA! / PERFIL</div><p class="muted">Abriendo este espacio…</p></div>';
  ['home','groups','people','space','publicProfile'].forEach(x=>$(x+'View').classList.toggle('hidden',x!=='publicProfile'));
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.remove('active'));
-  if(profileId===user.id)document.querySelectorAll('[data-view="space"]').forEach(button=>button.classList.add('active'));
+  if(user&&profileId===user.id)document.querySelectorAll('[data-view="space"]').forEach(button=>button.classList.add('active'));
  try{
   const demoPerson=demoPeople.find(person=>person.id===profileId);
   if(demoPerson){

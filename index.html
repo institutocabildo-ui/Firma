@@ -133,6 +133,75 @@ body{background:radial-gradient(ellipse at 50% -18%,#12345a 0,transparent 44%),#
 .post-card{width:100%;margin:0}
 .feed-heading{margin-top:20px}
 @media(max-width:800px){.layout{padding-top:12px;padding-bottom:18px}}
+
+/* FIRMA! — interfaz contemporánea 2026 */
+:root{
+ --bg:#f5f6f8;--panel:#fff;--line:#e8eaf0;--paper:#171923;--muted:#777d8c;
+ --orange:#6558e8;--blue:#6558e8;
+}
+html{background:#f5f6f8}
+body{background:#f5f6f8!important;color:#171923!important;font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.top{background:rgba(255,255,255,.88)!important;border-bottom:1px solid #e9eaf0!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.topin{min-height:72px}
+.logo{font-size:29px;letter-spacing:-1.9px;color:#171923!important}
+.logo b{color:#6558e8!important}
+.tag,.eyebrow,.meta{color:#85899a!important}
+.layout{max-width:790px;padding-top:26px}
+.card,.post-card{background:#fff!important;color:#171923!important;border:1px solid #e9eaf0!important;border-radius:22px!important;box-shadow:0 8px 28px rgba(27,31,48,.045)!important}
+.card h1,.card h2,.post-card h1,.post-card h2{color:#171923!important}
+.nav button,.btn{background:#fff!important;color:#333747!important;border:1px solid #e5e7ee!important;border-radius:999px!important;font-weight:600;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.nav button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(25,30,50,.08)}
+.nav button.active,.primary{background:#6558e8!important;color:#fff!important;border-color:#6558e8!important;box-shadow:0 6px 16px rgba(101,88,232,.2)!important}
+.field,#postText.composer-input{background:#f8f8fb!important;color:#171923!important;border:1px solid #e7e8ef!important;border-radius:14px!important}
+.field::placeholder,#postText.composer-input::placeholder{color:#a0a3b0!important}
+.field:focus,#postText.composer-input:focus{outline:3px solid rgba(101,88,232,.12)!important;border-color:#8a80ef!important}
+.composer-card{padding:18px!important;border-radius:22px!important}
+.composer-kicker{color:#777d8c!important;letter-spacing:1.4px}
+.attach-media{background:#f3f1ff!important;border:1px solid #e5e1ff!important;color:#5d50d4!important;border-radius:999px!important}
+.publish-btn{padding:10px 18px!important}
+.feed-heading{margin:26px 3px 14px!important}
+.feed-heading h1{font-size:23px!important;letter-spacing:-.8px!important}
+.post-card{padding:19px!important}
+.post-card .post{font-size:15.5px;line-height:1.7;color:#292c37}
+.post-card .post-media,.post-card .post-video{border-radius:15px!important}
+.post-actions,.comment{border-color:#eff0f4!important}
+.post-actions .btn{background:#f7f7fa!important;color:#555b6b!important;border-color:#ececf2!important}
+.comment strong{color:#6558e8!important}
+.avatar{border:2px solid #fff!important;box-shadow:0 0 0 1px #e7e8ee;background:#f0eff8}
+.personCard{border-color:#eff0f4}
+.bubble{background:#f0f1f6!important;color:#292c37!important;border-radius:16px!important}
+.bubble.mine{background:#eeeaff!important;color:#393078!important}
+.notification-bell{background:#fff!important;color:#292c37!important;border:1px solid #e7e8ef!important;box-shadow:0 3px 12px rgba(20,25,40,.05)}
+.notification-badge{border-color:#fff!important;background:#6558e8!important}
+.notification-item{color:#242735!important;border-color:#eff0f4!important}
+.notification-item.unread{background:#f5f3ff!important}
+.notification-copy small{color:#85899a!important}
+.notification-arrow{color:#6558e8!important}
+.mobile-dock{background:rgba(255,255,255,.94)!important;border:1px solid #e8e9ef!important;box-shadow:0 10px 35px rgba(25,30,50,.12)!important;border-radius:22px!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.mobile-dock button{color:#85899a!important}
+.mobile-dock button.active{background:#f0edff!important;color:#5145c4!important}
+.mobile-dock button.active .dock-icon{color:#6558e8!important}
+.auth{max-width:460px}
+.auth .card{padding:34px!important;border-radius:26px!important}
+.authBrand{color:#6558e8!important}
+.auth h1{letter-spacing:-1.5px!important}
+.auth .primary{border-radius:14px!important}
+.authStatus{background:#f4f2ff!important;border:1px solid #e4dfff!important;color:#393078!important}
+.signature-dialog{background:#fff!important;color:#171923!important;border:1px solid #e8e9ef!important;border-radius:24px!important;box-shadow:0 28px 90px rgba(20,22,35,.22)!important}
+.signature-dialog h2{color:#171923!important}
+.signature-close{color:#777d8c!important}
+@media(max-width:800px){
+ body{background:#f5f6f8!important}
+ .top{background:rgba(255,255,255,.91)!important}
+ .topin{min-height:62px}
+ .layout{padding-top:15px!important}
+ .card,.post-card{border-radius:19px!important}
+ .post-card{padding:15px!important}
+ .post-card .post-media,.post-card .post-video{border-radius:12px!important}
+ .mobile-dock{left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important}
+ .auth .card{padding:25px!important}
+}
+
 </style></head><body>
 <header class="top"><div class="wrap topin"><div><div class="logo">FIRMA<b>!</b></div><div class="tag">FOTOS · AMIGOS · FIRMAS</div></div><button id="notificationBell" class="notification-bell hidden" type="button" aria-label="Notificaciones" title="Notificaciones"><span aria-hidden="true">🔔</span><span id="notificationBadge" class="notification-badge hidden">0</span></button><nav class="nav"><button data-view="home" class="active">Inicio</button><button data-view="groups">Grupos</button><button data-view="people">Explorar</button><button data-view="notifications">Notificaciones</button><button data-view="space">Perfil</button><button id="logout" class="hidden">Salir</button></nav></div></header>
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>

@@ -237,3 +237,37 @@
   `;
   document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — SOUL · FUNK · GROOVE. Mantener la portada y el layout; solo identidad visual. */
+(()=> {
+  'use strict';
+  if (document.getElementById('firma-soul-funk')) return;
+  const style=document.createElement('style');
+  style.id='firma-soul-funk';
+  style.textContent=`
+    :root{
+      --bg:#fffaf5;--panel:#ffffff;--line:#f0e2d6;--paper:#29221e;
+      --muted:#85766d;--orange:#e96f35;--blue:#e96f35;
+      --firma-ink:#29221e;--firma-orange:#e96f35;--firma-cream:#fffaf5;
+    }
+    html,body{background:#fffaf5!important;color:#29221e!important}
+    .top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #f0e2d6!important}
+    .logo{font-family:'Space Grotesk',sans-serif!important;font-weight:800!important;letter-spacing:-2px;color:#29221e!important}
+    .logo b{color:#e96f35!important}
+    .tag,.eyebrow,.meta,.foot{color:#8b7568!important}
+    .card,.composer-card{background:#fff!important;border:1px solid #f0e2d6!important;box-shadow:0 8px 24px rgba(83,48,26,.055)!important}
+    .nav button,.btn{background:#fff!important;border:1px solid #f0dfd2!important;color:#392c25!important;border-radius:999px!important}
+    .nav button.active,.primary{background:#e96f35!important;border-color:#e96f35!important;color:#fff!important}
+    .field,#postText.composer-input{background:#fffaf5!important;border-color:#f0dfd2!important;color:#29221e!important}
+    .post-actions .btn,.public-post-actions .btn{background:#fff3e9!important;border-color:#f4d8c5!important;color:#bd5729!important}
+    .feed-heading h1,.social-page-heading h1{font-family:'Space Grotesk',sans-serif!important;font-weight:800!important;letter-spacing:-1.1px!important;color:#29221e!important}
+    .mobile-dock{background:rgba(255,255,255,.97)!important;border-color:#f0dfd2!important}
+    .mobile-dock button.active{background:#fff0e5!important;color:#bd5729!important}
+    .mobile-dock button.active .dock-icon{color:#e96f35!important}
+    .notification-bell{background:#fff!important;border-color:#f0dfd2!important;color:#392c25!important}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #e96f35!important;outline-offset:3px}
+    @media(max-width:800px){body{background:#fffaf5!important}.top{background:rgba(255,255,255,.97)!important}}
+  `;
+  document.head.appendChild(style);
+})();

@@ -138,10 +138,10 @@ body{background:radial-gradient(ellipse at 50% -18%,#12345a 0,transparent 44%),#
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>
 <main id="app" class="wrap layout hidden"><aside class="left side"><div class="card"><div class="eyebrow">TU ESQUINA</div><h2 id="sideName">Hola</h2><p class="small muted">Tu perfil, tus fotos y tus publicaciones. Mostrate como sos.</p><a href="#" data-view="home">✳ El muro</a><a href="#" data-view="groups">◎ Comunidades</a><a href="#" data-view="people">✍ Personas</a><a href="#" data-view="space">▣ Mi espacio</a></div></aside>
 <section><div id="homeView"><div class="card composer-card"><div class="composer-kicker">NUEVA PUBLICACIÓN</div><textarea id="postText" class="field composer-input" placeholder="Decí algo…"></textarea><div id="postMediaPreview" class="composer-preview hidden"></div><p id="postUploadStatus" class="small muted" role="status" aria-live="polite"></p><div class="composer-toolbar"><label class="attach-media" for="postMedia" title="Agregar foto o video"><span aria-hidden="true">＋</span> Foto · GIF · video</label><input id="postMedia" class="visually-hidden-file" type="file" accept="image/*,video/*"><span class="composer-hint">Fotos y videos · hasta 100 MB</span><button id="publish" class="btn primary publish-btn">Publicar</button></div></div><div class="feed-heading"><h1>Lo que está pasando</h1><button id="refreshFeed" class="btn" type="button" aria-label="Actualizar muro">↻</button></div><div id="feed"></div></div>
-<div id="groupsView" class="hidden"><div class="card"><div class="eyebrow">ENCONTRÁ TU GENTE</div><h1>Comunidades</h1><div class="row"><input id="groupName" class="field grow" placeholder="Nombre del grupo"><button id="createGroup" class="btn primary">Crear</button></div></div><div id="groupsList" class="card"></div></div>
+<div id="groupsView" class="hidden"><div class="card"><div class="eyebrow">ENCONTRÁ TU GENTE</div><h1>Comunidades</h1><input id="groupName" class="field" placeholder="Nombre del grupo"><textarea id="groupDescription" class="field" placeholder="¿De qué se trata este espacio?"></textarea><button id="createGroup" class="btn primary">Crear comunidad</button></div><div id="groupsList" class="card"></div></div>
 <div id="peopleView" class="hidden"><div class="card"><div class="eyebrow">TU CÍRCULO</div><h1>Personas</h1><p class="small muted">Descubrí perfiles y sumá personas a tu círculo cuando quieras. No hace falta sincronizar tu agenda.</p><div class="row"><input id="peopleQuery" class="field grow" placeholder="Buscar por nombre…"><button id="searchPeople" class="btn primary">Buscar</button></div><div id="peopleResults" class="small muted">Escribí al menos 2 letras para buscar.</div></div><div class="card"><div class="eyebrow">MIS CONTACTOS</div><h2>Tu gente</h2><div id="contactsList"><p class="small muted">Cargando contactos…</p></div></div><div class="card"><div class="eyebrow">FIRMAS PRIVADAS</div><h2>Tu correspondencia</h2><p class="small muted">Mensajes personales que se responden con otra firma. No es un chat.</p><div id="privateInbox">Cargando…</div></div></div>
 <div id="notificationsView" class="hidden"><div class="social-page-heading"><div><div class="eyebrow">TU ACTIVIDAD</div><h1>Notificaciones</h1><p class="muted small">Firmas, comentarios y mensajes que llegan a tu espacio.</p></div><button class="btn" id="markNotificationsRead" type="button">Marcar leídas</button></div><div id="notificationsList" class="card"><p class="muted">Cargando novedades…</p></div></div>
-<div id="spaceView" class="hidden"><div class="card"><button class="btn" id="backToPublicProfile">← Volver a mi perfil público</button><div class="eyebrow" style="margin-top:14px">EDITAR TU PERFIL</div><div class="row" style="align-items:center;gap:16px;margin:12px 0"><img id="myAvatar" class="avatar large" alt="Tu foto de perfil"><div><h1 id="profileName">Mi espacio</h1><p class="small muted">Así te ve la comunidad.</p></div></div><label class="small muted" for="avatarFile">Elegí una foto de tu teléfono</label><input id="avatarFile" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="small muted" for="avatarCamera">O sacate una foto ahora</label><input id="avatarCamera" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="user"><p id="avatarPreviewHint" class="small muted">Primero elegí o sacá la foto. Después tocá Guardar foto de perfil.</p><input id="editName" class="field" placeholder="Nombre visible"><textarea id="editBio" class="field" placeholder="Una pequeña descripción tuya..."></textarea><button id="saveProfile" class="btn primary">Guardar foto de perfil y cambios</button><p id="profileStatus" class="small muted"></p></div><div class="card"><div class="eyebrow">TUS PUBLICACIONES</div><div id="myPosts"></div></div></div><div id="publicProfileView" class="hidden"><div class="card"><button class="btn" id="backFromProfile">← Volver</button><div id="publicProfileContent"></div></div></div></section>
+<div id="spaceView" class="hidden"><div class="card"><button class="btn" id="backToPublicProfile">← Volver a mi perfil público</button><div class="eyebrow" style="margin-top:14px">EDITAR TU PERFIL</div><div class="row" style="align-items:center;gap:16px;margin:12px 0"><img id="myAvatar" class="avatar large" alt="Tu foto de perfil"><div><h1 id="profileName">Mi espacio</h1><p class="small muted">Así te ve la comunidad.</p></div></div><label class="small muted" for="avatarFile">Elegí una foto de tu teléfono</label><input id="avatarFile" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><label class="small muted" for="avatarCamera">O sacate una foto ahora</label><input id="avatarCamera" class="field" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="user"><p id="avatarPreviewHint" class="small muted">Primero elegí o sacá la foto. Después tocá Guardar foto de perfil.</p><input id="editName" class="field" placeholder="Nombre visible"><textarea id="editBio" class="field" placeholder="Una pequeña descripción tuya..."></textarea><div class="culture-editor"><div class="eyebrow">PORTADA DE TU PERFIL</div><input id="coverFile" class="field" type="file" accept="image/jpeg,image/png,image/webp"><div class="eyebrow">ESPACIO ARTISTA</div><label class="small muted"><input id="artistEnabled" type="checkbox"> Quiero mostrar mi perfil como artista</label><input id="artistName" class="field" placeholder="Nombre artístico"><textarea id="artistBio" class="field" placeholder="Contá qué hacés, qué música o arte creás..."></textarea><input id="spotifyUrl" class="field" type="url" placeholder="Enlace de Spotify"><input id="soundcloudUrl" class="field" type="url" placeholder="Enlace de SoundCloud"><button id="saveCultureProfile" class="btn" type="button">Guardar portada y perfil artístico</button><p id="cultureProfileStatus" class="small muted"></p><div class="eyebrow">SUBÍ TU MÚSICA</div><input id="trackTitle" class="field" placeholder="Nombre de la canción"><input id="trackDescription" class="field" placeholder="Descripción (opcional)"><input id="trackFile" class="field" type="file" accept="audio/*"><button id="uploadTrack" class="btn primary" type="button">Publicar canción</button><p id="trackStatus" class="small muted"></p></div><button id="saveProfile" class="btn primary">Guardar foto de perfil y cambios</button><p id="profileStatus" class="small muted"></p></div><div class="card"><div class="eyebrow">TUS PUBLICACIONES</div><div id="myPosts"></div></div></div><div id="publicProfileView" class="hidden"><div class="card"><button class="btn" id="backFromProfile">← Volver</button><div id="publicProfileContent"></div></div></div></section>
 <aside class="right"><div class="card"><div class="eyebrow">LA IDEA</div><p class="small muted">Una red para gente con curiosidad. Sin pose. Sin algoritmo de influencer.</p><div class="eyebrow" style="margin-top:18px">CÓMO FUNCIONA</div><p class="small muted">Publicá fotos, videos e ideas. Encontrá personas por sus intereses. Sumate a comunidades. Dejá firmas públicas o privadas. Si cruzan firmas, pueden compartir sus redes.</p></div><div class="card"><div class="eyebrow">DEJÁ TU FIRMA</div><p class="small muted">Encontrá tu gente por lo que comparte, no por cuántos seguidores tiene.</p></div></aside></main>
 <nav class="mobile-dock" aria-label="Navegación principal"><button data-view="home" class="active"><span class="dock-icon">⌂</span><span>Inicio</span></button><button data-view="people"><span class="dock-icon">⌕</span><span>Explorar</span></button><button data-view="groups"><span class="dock-icon">◇</span><span>Grupos</span></button><button data-view="notifications"><span class="dock-icon">🔔</span><span>Novedades</span><span class="dock-dot hidden" id="dockNotificationDot"></span></button><button data-view="space"><span class="dock-icon">◉</span><span>Perfil</span></button></nav>
 <footer class="wrap foot">FIRMA! · FOTOS · AMIGOS · FIRMAS · VERSIÓN 47</footer>
@@ -508,6 +508,186 @@ async function composePrivateSignature(id,name){
 async function togglePostSignature(postId){const found=await db.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();if(found.error){alert(msg(found.error));return}const r=found.data?await db.from('post_signatures').delete().eq('post_id',postId).eq('user_id',user.id):await db.from('post_signatures').insert({post_id:postId,user_id:user.id});if(r.error)alert(msg(r.error));else feed()}
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
 if(db){db.auth.onAuthStateChange((e,s)=>{if(s?.user&&!user){user=s.user;boot()}});boot()}
+
+/* FIRMA! CULTURA — perfiles artistas, música, firmas y grupos con muro */
+const cultureStyle=document.createElement('style');
+cultureStyle.textContent=`
+.culture-editor{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(120,120,100,.045)}
+.culture-editor .eyebrow{margin:14px 0 7px}
+.culture-cover{height:180px;background:#d8d6ca center/cover no-repeat;border-radius:14px 14px 0 0}
+.culture-artist{display:inline-flex;padding:5px 9px;border-radius:999px;background:#e9eee2;color:#43583e;font-size:11px;font-weight:700;letter-spacing:.5px}
+.culture-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.culture-links a{color:#a85d43;text-decoration:none;border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:13px}
+.culture-section{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.culture-track{padding:12px 0;border-top:1px solid var(--line)}
+.culture-track audio{width:100%;margin-top:8px}
+.culture-signature{padding:12px 0;border-top:1px solid var(--line)}
+.group-detail-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.group-post{padding:14px 0;border-top:1px solid var(--line)}
+.group-post textarea{min-height:75px}
+@media(max-width:600px){.culture-cover{height:125px}.culture-section{padding:12px}}
+`;
+document.head.appendChild(cultureStyle);
+
+async function saveCultureProfile(){
+ const status=$('cultureProfileStatus'),button=$('saveCultureProfile');button.disabled=true;status.textContent='Guardando…';
+ try{
+  const patch={
+   artist_enabled:$('artistEnabled').checked,
+   artist_name:$('artistName').value.trim(),
+   artist_bio:$('artistBio').value.trim(),
+   spotify_url:$('spotifyUrl').value.trim(),
+   soundcloud_url:$('soundcloudUrl').value.trim()
+  };
+  const file=$('coverFile').files?.[0];
+  if(file){
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('La portada debe ser JPG, PNG o WEBP.');
+   if(file.size>8*1024*1024)throw new Error('La portada no puede superar 8 MB.');
+   const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.'+(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');
+   const up=await db.storage.from('profile-covers').upload(path,file,{upsert:false,contentType:file.type});
+   if(up.error)throw up.error;
+   patch.cover_url=db.storage.from('profile-covers').getPublicUrl(path).data.publicUrl;
+  }
+  const result=await db.from('profiles').update(patch).eq('id',user.id);
+  if(result.error)throw result.error;
+  $('coverFile').value='';status.textContent='Portada y perfil artístico guardados.';
+  await showPublicProfile(user.id,'home');
+ }catch(error){status.textContent='No se pudo guardar: '+msg(error);console.error('FIRMA culture profile:',error)}
+ finally{button.disabled=false}
+}
+$('saveCultureProfile').onclick=saveCultureProfile;
+async function uploadArtistTrack(){
+ const title=$('trackTitle').value.trim(),file=$('trackFile').files?.[0],status=$('trackStatus'),button=$('uploadTrack');
+ if(!title||!file){status.textContent='Poné un título y elegí un archivo de audio.';return}
+ if(!file.type.startsWith('audio/')){status.textContent='Elegí un archivo de audio compatible.';return}
+ if(file.size>50*1024*1024){status.textContent='El audio supera los 50 MB.';return}
+ button.disabled=true;status.textContent='Subiendo audio…';
+ try{
+  const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const up=await db.storage.from('artist-audio').upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error)throw up.error;
+  const url=db.storage.from('artist-audio').getPublicUrl(path).data.publicUrl;
+  const saved=await db.from('artist_tracks').insert({profile_id:user.id,title,audio_url:url,source_type:'audio',description:$('trackDescription').value.trim()});
+  if(saved.error)throw saved.error;
+  $('trackTitle').value='';$('trackDescription').value='';$('trackFile').value='';status.textContent='Canción publicada en tu perfil.';
+  await showPublicProfile(user.id,'home');
+ }catch(error){status.textContent='No se pudo publicar: '+msg(error)}
+ finally{button.disabled=false}
+}
+$('uploadTrack').onclick=uploadArtistTrack;
+
+async function cultureProfile(profileId){
+ const [p,tracks,guest,follows]=await Promise.all([
+  db.from('profiles').select('id,cover_url,artist_enabled,artist_name,artist_bio,spotify_url,soundcloud_url').eq('id',profileId).maybeSingle(),
+  db.from('artist_tracks').select('id,title,audio_url,source_url,source_type,description,created_at').eq('profile_id',profileId).order('created_at',{ascending:false}).limit(30),
+  db.from('guestbook_signatures').select('id,author_id,body,created_at').eq('profile_id',profileId).order('created_at',{ascending:false}).limit(30),
+  db.from('profile_follows').select('follower_id,following_id').or('follower_id.eq.'+profileId+',following_id.eq.'+profileId)
+ ]);
+ if(p.error)throw p.error;
+ const own=profileId===user.id,person=p.data||{},host=$('publicProfileContent');
+ const cover=person.cover_url?'<div class="culture-cover" style="background-image:url(&quot;'+esc(person.cover_url)+'&quot;)"></div>':'';
+ const hero=host.querySelector('.public-profile-hero');
+ if(hero){const old=hero.querySelector('.public-profile-cover');if(old)old.outerHTML=cover||'<div class="public-profile-cover"></div>';else hero.insertAdjacentHTML('afterbegin',cover)}
+ const counts=follows.data||[],followers=counts.filter(x=>x.following_id===profileId).length,following=counts.filter(x=>x.follower_id===profileId).length;
+ const isFollowing=counts.some(x=>x.follower_id===user.id&&x.following_id===profileId);
+ const profileActions=host.querySelector('.public-profile-main');
+ if(profileActions&&!own){
+  const btn=document.createElement('button');btn.className='btn';btn.textContent=isFollowing?'✓ Siguiendo':'＋ Seguir';btn.onclick=async()=>{
+   btn.disabled=true;
+   const r=isFollowing?await db.from('profile_follows').delete().eq('follower_id',user.id).eq('following_id',profileId):await db.from('profile_follows').insert({follower_id:user.id,following_id:profileId});
+   if(r.error){btn.disabled=false;alert(msg(r.error));return}
+   await showPublicProfile(profileId,'people');
+  };
+  profileActions.appendChild(btn);
+ }
+ const heading=host.querySelector('.public-profile-heading');
+ if(heading){
+  const stat=document.createElement('div');stat.className='public-profile-meta';stat.textContent=followers+' seguidores · '+following+' siguiendo';heading.appendChild(stat);
+  if(person.artist_enabled){
+   const artist=document.createElement('div');artist.className='culture-section';artist.innerHTML='<span class="culture-artist">ARTISTA</span><h2>'+esc(person.artist_name||'Artista independiente')+'</h2>'+(person.artist_bio?'<p>'+esc(person.artist_bio)+'</p>':'');heading.appendChild(artist);
+  }
+ }
+ const sections=[];
+ const links=[];
+ if(person.spotify_url&&/^https?:\/\//i.test(person.spotify_url))links.push('<a href="'+esc(person.spotify_url)+'" target="_blank" rel="noopener noreferrer">♫ Spotify</a>');
+ if(person.soundcloud_url&&/^https?:\/\//i.test(person.soundcloud_url))links.push('<a href="'+esc(person.soundcloud_url)+'" target="_blank" rel="noopener noreferrer">◉ SoundCloud</a>');
+ if(links.length)sections.push('<section class="culture-section"><div class="eyebrow">ESCUCHÁ TAMBIÉN</div><div class="culture-links">'+links.join('')+'</div></section>');
+ const trackRows=(tracks.data||[]).map(t=>'<div class="culture-track"><strong>'+esc(t.title)+'</strong>'+(t.description?'<p class="small muted">'+esc(t.description)+'</p>':'')+(t.audio_url?'<audio controls preload="none" src="'+esc(t.audio_url)+'"></audio>':t.source_url&&/^https?:\/\//i.test(t.source_url)?'<p><a href="'+esc(t.source_url)+'" target="_blank" rel="noopener noreferrer">Escuchar lanzamiento ↗</a></p>':'')+'</div>').join('');
+ if(trackRows)sections.push('<section class="culture-section"><div class="eyebrow">MÚSICA</div><h2>Publicaciones musicales</h2>'+trackRows+'</section>');
+ const signatures=guest.data||[];
+ let signHtml='';
+ if(!own)signHtml='<textarea id="guestbookBody" class="field" maxlength="800" placeholder="Dejá una firma en este perfil…"></textarea><button id="guestbookSend" class="btn primary">Firmar perfil</button><p id="guestbookStatus" class="small muted"></p>';
+ if(signatures.length){
+  const ids=[...new Set(signatures.map(x=>x.author_id))],people=await db.from('profiles').select('id,display_name,avatar_url').in('id',ids),map={};(people.data||[]).forEach(x=>map[x.id]=x);
+  signHtml+='<div>'+signatures.map(x=>'<div class="culture-signature"><strong>'+esc(map[x.author_id]?.display_name||'Usuario FIRMA')+'</strong><p>'+esc(x.body)+'</p><span class="small muted">'+new Date(x.created_at).toLocaleString('es-AR')+'</span></div>').join('')+'</div>';
+ }
+ sections.push('<section class="culture-section"><div class="eyebrow">LIBRO DE FIRMAS</div><h2>Lo que dicen quienes pasaron</h2>'+signHtml+'</section>');
+ const postsHeading=host.querySelector('.public-posts-heading');
+ if(postsHeading)postsHeading.insertAdjacentHTML('beforebegin',sections.join(''));
+ const send=$('guestbookSend');
+ if(send)send.onclick=async()=>{
+  const body=$('guestbookBody').value.trim(),status=$('guestbookStatus');if(!body){status.textContent='Escribí algo antes de firmar.';return}
+  send.disabled=true;status.textContent='Publicando firma…';
+  const r=await db.from('guestbook_signatures').insert({profile_id:profileId,author_id:user.id,body});
+  if(r.error){status.textContent='No se pudo firmar: '+msg(r.error);send.disabled=false;return}
+  await showPublicProfile(profileId,'people');
+ };
+ if(own){
+  $('artistEnabled').checked=!!person.artist_enabled;$('artistName').value=person.artist_name||'';$('artistBio').value=person.artist_bio||'';$('spotifyUrl').value=person.spotify_url||'';$('soundcloudUrl').value=person.soundcloud_url||'';
+ }
+}
+const originalShowPublicProfile=showPublicProfile;
+showPublicProfile=async function(profileId,back='people'){
+ await originalShowPublicProfile(profileId,back);
+ if(!profileId||String(profileId).startsWith('d0000000-'))return;
+ try{await cultureProfile(profileId)}catch(error){console.warn('FIRMA culture profile:',error)}
+};
+
+async function openGroup(groupId){
+ const box=$('groupsList');box.innerHTML='<p class="muted">Abriendo comunidad…</p>';
+ const [g,members,posts]=await Promise.all([
+  db.from('groups').select('id,name,description,created_by,created_at').eq('id',groupId).single(),
+  db.from('group_members').select('user_id').eq('group_id',groupId),
+  db.from('group_posts').select('id,user_id,body,created_at').eq('group_id',groupId).order('created_at',{ascending:false}).limit(60)
+ ]);
+ if(g.error){box.textContent='No se pudo abrir el grupo: '+msg(g.error);return}
+ const memberRows=members.data||[],joined=memberRows.some(x=>x.user_id===user.id);
+ let authors={};const ids=[...new Set((posts.data||[]).map(x=>x.user_id))];
+ if(ids.length){const p=await db.from('profiles').select('id,display_name,avatar_url').in('id',ids);(p.data||[]).forEach(x=>authors[x.id]=x)}
+ box.innerHTML='<button class="btn" id="backGroups">← Todas las comunidades</button><section class="culture-section"><div class="eyebrow">COMUNIDAD FIRMA</div><div class="group-detail-head"><h1>'+esc(g.data.name)+'</h1><span class="small muted">'+memberRows.length+' miembros</span></div><p class="muted">'+esc(g.data.description||'Un espacio para compartir y encontrarse.')+'</p>'+(joined?'':'<button id="joinThisGroup" class="btn primary">Unirme a este grupo</button>')+'</section>'+(joined?'<section class="culture-section"><h2>Publicar en el grupo</h2><textarea id="groupPostBody" class="field" placeholder="Compartí algo con esta comunidad…"></textarea><button id="sendGroupPost" class="btn primary">Publicar</button><p id="groupPostStatus" class="small muted"></p></section>':'<p class="small muted">Unite al grupo para publicar y participar.</p>')+'<section class="culture-section"><div class="eyebrow">EL MURO DEL GRUPO</div><h2>Conversaciones</h2><div id="groupWall">'+((posts.data||[]).length?(posts.data||[]).map(x=>'<article class="group-post"><strong>'+esc(authors[x.user_id]?.display_name||'Usuario FIRMA')+'</strong><p>'+esc(x.body)+'</p><span class="small muted">'+new Date(x.created_at).toLocaleString('es-AR')+'</span></article>').join(''):'<p class="muted">Todavía no hay publicaciones. Abrí la conversación.</p>')+'</div></section>';
+ $('backGroups').onclick=()=>groups();
+ if($('joinThisGroup'))$('joinThisGroup').onclick=async()=>{const r=await db.from('group_members').upsert({group_id:groupId,user_id:user.id});if(r.error){alert(msg(r.error));return}await openGroup(groupId)};
+ if($('sendGroupPost'))$('sendGroupPost').onclick=async()=>{const body=$('groupPostBody').value.trim(),status=$('groupPostStatus');if(!body)return;const r=await db.from('group_posts').insert({group_id:groupId,user_id:user.id,body});if(r.error){status.textContent='No se pudo publicar: '+msg(r.error);return}await openGroup(groupId)};
+}
+groups=async function(){
+ const host=$('groupsList');host.innerHTML='<p class="muted">Cargando comunidades…</p>';
+ const r=await db.from('groups').select('id,name,description,created_by,created_at').order('created_at',{ascending:false}).limit(100);
+ if(r.error){host.textContent='No se pudieron cargar los grupos: '+msg(r.error);return}
+ if(!r.data.length){host.innerHTML='<p class="muted">Todavía no hay comunidades. Creá la primera.</p>';return}
+ const ids=r.data.map(x=>x.id),[members,mine]=await Promise.all([
+  db.from('group_members').select('group_id,user_id').in('group_id',ids),
+  db.from('group_members').select('group_id').eq('user_id',user.id).in('group_id',ids)
+ ]);
+ const counts={};(members.data||[]).forEach(x=>counts[x.group_id]=(counts[x.group_id]||0)+1);
+ const joined=new Set((mine.data||[]).map(x=>x.group_id));
+ host.innerHTML=r.data.map(g=>'<article class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div><div class="small muted">'+(counts[g.id]||0)+' miembros</div></div><button class="btn" data-open-group="'+g.id+'">Ver grupo</button></div></article>').join('');
+ host.querySelectorAll('[data-open-group]').forEach(b=>b.onclick=()=>openGroup(b.dataset.openGroup));
+};
+$('createGroup').onclick=async()=>{
+ const name=$('groupName').value.trim(),description=$('groupDescription').value.trim();
+ if(name.length<2){alert('El nombre debe tener al menos 2 caracteres.');return}
+ const button=$('createGroup');button.disabled=true;
+ try{
+  const r=await db.from('groups').insert({name,description,created_by:user.id}).select('id').single();
+  if(r.error)throw r.error;
+  const m=await db.from('group_members').upsert({group_id:r.data.id,user_id:user.id});
+  if(m.error)throw m.error;
+  $('groupName').value='';$('groupDescription').value='';
+  await openGroup(r.data.id);
+ }catch(error){alert('No se pudo crear el grupo: '+msg(error))}
+ finally{button.disabled=false}
+};
+
 })();
 </script><script src="./enhancements.js" defer></script>
 <script>

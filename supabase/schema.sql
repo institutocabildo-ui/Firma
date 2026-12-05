@@ -180,6 +180,24 @@ create table if not exists public.post_signatures (
   created_at timestamptz not null default now(),
   primary key (post_id,user_id)
 );
+
+-- Reparación idempotente: CREATE TABLE IF NOT EXISTS no agrega FKs
+-- si la tabla ya existía de una versión anterior.
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.post_signatures'::regclass
+      and conname = 'post_signatures_post_id_fkey'
+  ) then
+    alter table public.post_signatures
+      add constraint post_signatures_post_id_fkey
+      foreign key (post_id) references public.posts(id) on delete cascade;
+  end if;
+end;
+$;
+
 alter table public.post_signatures enable row level security;
 drop policy if exists "post signatures readable" on public.post_signatures;
 create policy "post signatures readable" on public.post_signatures for select to authenticated using (true);
@@ -224,3 +242,6 @@ drop policy if exists "sender sends message" on public.messages;
 drop policy if exists "sender deletes message" on public.messages;
 
 -- La correspondencia privada se ve solo entre sus dos participantes.
+
+-- Actualizar la caché de relaciones que usa la API REST de Supabase.
+notify pgrst, 'reload schema';

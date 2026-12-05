@@ -583,6 +583,43 @@ h1{letter-spacing:-1.35px!important}
  .layout{border-left:1px solid #2a3326!important;border-right:1px solid #2a3326!important;min-height:calc(100vh - 76px)!important}
 }
 
+
+/* FIRMA! — pantalla inicial: acceso claro, directo y cómodo en móvil */
+.auth{
+ width:min(100% - 28px,520px)!important;
+ margin:clamp(28px,7vh,76px) auto 48px!important;
+ padding:0!important;
+}
+.auth .card{
+ position:relative;overflow:hidden;
+ padding:clamp(24px,5vw,42px)!important;
+ border:1px solid #e7e9f0!important;
+ border-radius:26px!important;
+ background:rgba(255,255,255,.98)!important;
+ box-shadow:0 24px 70px rgba(25,31,52,.10)!important;
+}
+.auth .card:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:5px;
+ background:linear-gradient(90deg,#1d9bf0,#6558e8);
+}
+.authBrand{display:flex;align-items:center;gap:8px;font-size:12px!important;letter-spacing:1.4px!important;color:#1d9bf0!important}
+.authBrand .muted{font-size:10px;letter-spacing:.7px;color:#8a91a0!important}
+.auth h1{font-size:clamp(34px,7vw,46px)!important;line-height:1.04!important;letter-spacing:-1.8px!important;margin:22px 0 12px!important;color:#111827!important}
+.authLead{font-size:15px!important;line-height:1.65!important;color:#626b79!important;max-width:39ch!important;margin-bottom:25px!important}
+.auth label{display:block;font-size:12px!important;font-weight:700;color:#4c5565!important;margin-top:13px}
+.auth .field{display:block;width:100%;min-height:52px;padding:14px 15px!important;margin:7px 0 4px!important;border:1px solid #e1e5ec!important;border-radius:13px!important;background:#f8f9fb!important;color:#171923!important;font-size:16px!important}
+.auth .field:focus{border-color:#1d9bf0!important;outline:3px solid #1d9bf01c!important}
+.auth .primary{min-height:52px;width:100%;margin-top:20px;padding:14px 18px!important;border:0!important;border-radius:14px!important;background:#1d9bf0!important;color:#fff!important;font-size:15px!important;font-weight:750!important;box-shadow:0 8px 20px #1d9bf033!important}
+.auth .primary:disabled{opacity:.65;cursor:wait}
+.authSwitch{color:#1d78b7!important;font-weight:700!important;text-decoration:none!important;padding:12px 6px!important}
+.authNote{margin:18px 0 0!important;text-align:center;color:#858d99!important;font-size:11px!important}
+#authError{margin:12px 0 0!important;color:#c34444!important;line-height:1.5}
+@media(max-width:600px){
+ .auth{width:calc(100% - 24px)!important;margin:24px auto 32px!important}
+ .auth .card{padding:25px 21px!important;border-radius:22px!important}
+ .auth h1{font-size:36px!important}
+ .authLead{font-size:14px!important}
+}
 </style>
 
 </head><body>
@@ -609,8 +646,21 @@ document.addEventListener('click',e=>{
  if(!user){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}
  go(view);
 });
-let authMode='in';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
+let authMode='in';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(!r.data.session){$('authError').textContent='No se inició una sesión. Revisá tus datos e intentá otra vez.';return}activateApp(r.data.session)}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
 $('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('in');
+function activateApp(session){
+ if(!session?.user)return;
+ const sameUser=user?.id===session.user.id&&!$('app').classList.contains('hidden');
+ user=session.user;
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('logout').classList.remove('hidden');
+ $('notificationBell').classList.remove('hidden');
+ if(sameUser)return;
+ go('home');
+ profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
+ refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
+}
 let firmaBooting=false;
 async function boot(){
  if(firmaBooting)return;
@@ -619,21 +669,15 @@ async function boot(){
  try{
   const result=await db.auth.getSession();
   if(result.error)throw result.error;
-  user=result.data.session?.user||null;
-  if(!user){
+  if(!result.data.session){
+   user=null;
    $('app').classList.add('hidden');
    $('auth').classList.remove('hidden');
    $('logout').classList.add('hidden');
    $('notificationBell').classList.add('hidden');
    return;
   }
-  $('auth').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  $('logout').classList.remove('hidden');
-  $('notificationBell').classList.remove('hidden');
-  go('home');
-  profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
-  refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
+  activateApp(result.data.session);
  }catch(error){
   console.error('FIRMA auth restore:',error);
   $('authError').textContent='No pudimos verificar la sesión. Revisá la conexión y volvé a intentar; no cerramos tu sesión.';
@@ -1198,9 +1242,12 @@ async function togglePostSignature(postId){const found=await db.from('post_signa
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
 if(db){
  db.auth.onAuthStateChange((event,session)=>{
-  user=session?.user||null;
-  if(user){boot();return}
+  if(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'){
+   if(session)activateApp(session);
+   return;
+  }
   if(event==='SIGNED_OUT'){
+   user=null;
    $('app').classList.add('hidden');
    $('auth').classList.remove('hidden');
    $('logout').classList.add('hidden');

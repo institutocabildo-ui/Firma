@@ -268,6 +268,17 @@ body{background:var(--bg);color:var(--paper);font-family:Inter,system-ui,-apple-
 }
 </style>
 
+
+<style id="firma-underground-avatars">
+#peopleResults .personCard .avatar{background:#191820;border:1px solid #393341;object-fit:cover;image-rendering:auto}
+#peopleResults .personCard{background:linear-gradient(135deg,#211e28,#18171d)!important;border-color:#393341!important;color:#f0eaf3}
+#peopleResults .personBio,#peopleResults .small.muted{color:#b4aaba}
+#peopleResults .personCard .profile-link{color:#f7eafa!important}
+#peopleResults .personCard .btn{background:#302737;color:#f4eaf5;border:1px solid #55415b}
+#peopleResults .personCard .btn:hover{background:#49324c}
+#peopleResults .eyebrow{letter-spacing:1.8px}
+</style>
+
 </head><body>
 <header class="top"><div class="wrap topin"><div><div class="logo">FIRMA<b>!</b></div><div class="tag">COMUNIDAD INDEPENDIENTE · VERSIÓN 20.0</div></div><button id="notificationBell" class="notification-bell hidden" type="button" aria-label="Notificaciones" title="Notificaciones"><span aria-hidden="true">🔔</span><span id="notificationBadge" class="notification-badge hidden">0</span></button><nav class="nav"><button data-view="home" class="active">Inicio</button><button data-view="groups">Grupos</button><button data-view="people">Explorar</button><button data-view="notifications">Notificaciones</button><button data-view="space">Perfil</button><button id="logout" class="hidden">Salir</button></nav></div></header>
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button type="button" id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>
@@ -324,27 +335,10 @@ async function boot(){
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;currentProfileName=String(p.display_name||'').trim();$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 function demoAvatar(name,index){
- const maleNames=new Set(['tomas','andres','bautista','bruno','ciro','dante','emiliano','felipe','gaspar','inaki','joaquin','juan','leon','manuel','martin','matias','nicolas','ramiro','salvador','simon','tiziano','valentin','tomas','benja','nico','fran']);
- const femaleNames=new Set(['agustina','alma','amparo','antonia','belen','camila','candela','clara','delfina','emilia','francisca','guadalupe','helena','isabella','josefina','lara','lucia','marina','milagros','mora','olivia','pilar','renata','sofia','uma','valentina','violeta','zoe','lola','cata','juli','eva']);
- const first=String(name||'').trim().split(/\\s+/)[0].toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
- const gender=maleNames.has(first)?'male':femaleNames.has(first)?'female':(index%2?'female':'male');
- const malePhotos=['photo-1500648767791-00dcc994a43e','photo-1506794778202-cad84cf45f1d','photo-1507003211169-0a1dd7228f2d','photo-1535713875002-d1d0cf377d9a','photo-1527980965255-d3b416303d12','photo-1501196354995-cbb51c65aaea','photo-1506794778202-cad84cf45f1d'];
- const femalePhotos=['photo-1534528741775-53994a69daeb','photo-1524504388940-b1c1722653e1','photo-1531123897727-8f129e1688ce','photo-1517841905240-472988babdf9','photo-1544005313-94ddf0286df2','photo-1529139574466-a303027c1d8b','photo-1534528741775-53994a69daeb'];
- const casualPhotos=['photo-1470770841072-f978cf4d019e','photo-1500530855697-b586d89ba3ee','photo-1490730141103-6cac27aaab94','photo-1519681393784-d120267933ba','photo-1470252649378-9c29740c9fa8','photo-1500534623283-312aade485b7','photo-1493246507139-91e8fad9978e','photo-1518837695005-2083093ee35b','photo-1511497584788-876760111969','photo-1500534314209-a25ddb2bd429'];
- const icons=['🎸','🐈','🌵','🛹','📼','🪩','🍊','🦋','🎧','🌙','🧃','🧩','🐕','📚','🪴','🎞️','🧸','🍄','🪐','🚲','🎮','🧿','🧦','🪁'];
- const colors=['#d76b52','#426b83','#8b6a9d','#7d8955','#bd874b','#527c70','#9a5e72','#52618b','#b17d76','#657b9c'];
- const mode=index%10;
- if(mode===0||mode===1||mode===2||mode===3){
-  const photos=gender==='male'?malePhotos:femalePhotos;
-  return 'https://images.unsplash.com/'+photos[Math.floor(index/10)%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=72';
- }
- if(mode===4||mode===5||mode===6){
-  const photo=casualPhotos[Math.floor(index/3)%casualPhotos.length];
-  return 'https://images.unsplash.com/'+photo+'?auto=format&fit=crop&w=240&h=240&q=68';
- }
- const icon=icons[(index*7)%icons.length],color=colors[(index*3)%colors.length];
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="'+color+'"/><circle cx="190" cy="42" r="62" fill="#ffffff" opacity=".13"/><circle cx="35" cy="210" r="75" fill="#000000" opacity=".09"/><text x="120" y="132" text-anchor="middle" dominant-baseline="middle" font-size="104">'+icon+'</text></svg>';
- return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+ const seed=encodeURIComponent(String(name||'firma-user')+'-'+String(index));
+ const palettes=['111827','18151f','20202b','251b2b','142329','29201b','18231e','29242d'];
+ const bg=palettes[index%palettes.length];
+ return 'https://api.dicebear.com/9.x/adventurer/svg?seed='+seed+'&backgroundColor='+bg+'&radius=18';
 }
 const avatarInputs=[$('avatarFile'),$('avatarCamera')];
 function selectedAvatarFile(){return avatarInputs.map(input=>input?.files?.[0]).find(Boolean)||null}

@@ -84,3 +84,64 @@ create policy "users write own universe messages" on public.universe_messages
 -- a server-side secret; never expose a service_role key in browser JavaScript.
 -- No client policy permits users to post as a bot.
 notify pgrst, 'reload schema';
+
+-- Shared bot activity: every member sees the same room timeline.
+-- A user message receives one server-generated, clearly labelled bot response.
+create or replace function public.firma_universe_rate_limit()
+returns trigger language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare last_at timestamptz;
+begin
+  if new.user_id is not null then
+    select max(created_at) into last_at
+    from public.universe_messages
+    where room_id = new.room_id and user_id = new.user_id;
+    if last_at is not null and last_at > now() - interval '12 seconds' then
+      raise exception 'Esperá unos segundos antes de volver a escribir en esta sala.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists firma_universe_rate_limit_before_insert on public.universe_messages;
+create trigger firma_universe_rate_limit_before_insert
+  before insert on public.universe_messages
+  for each row execute function public.firma_universe_rate_limit();
+
+create or replace function public.firma_universe_bot_reply()
+returns trigger language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare chosen_bot text; reply_text text; replies text[];
+begin
+  if new.user_id is null then return new; end if;
+
+  select id into chosen_bot
+  from public.universe_bots
+  where room_id = new.room_id and active
+  order by random() limit 1;
+
+  if chosen_bot is null then return new; end if;
+
+  replies := case new.room_id
+    when 'southpark' then array['Jajaja, esto da para debatir un capítulo entero.','¿Qué personaje te parece más infravalorado?','Banco la teoría, pero hay otra lectura posible.','Sumo una recomendación: miralo sin spoilers.']
+    when 'skate' then array['¿Qué spot tenés ganas de probar?','Eso pide una salida y compartir videos de trucos.','¿Street, park o cruising?','Banco. La música también cambia toda la sesión.']
+    when 'gaming' then array['¿En qué plataforma lo jugaste?','¿Qué otro juego recomendarías de ese estilo?','Eso estaría buenísimo para una partida cooperativa.','Me interesa: ¿qué fue lo que más te enganchó?']
+    when 'surf' then array['¿Cómo viene el mar por ahí?','¿Playa tranquila o con olas para entrar?','Ese plan pide mate después de surfear.','¿Qué lugar te gustaría conocer?']
+    when 'musica' then array['Pasá un tema para sumar a la playlist.','¿Lo escuchaste en vivo alguna vez?','Banco ese sonido. ¿Qué banda parecida recomendás?','Cada uno tire un tema y armamos una lista.']
+    when 'series' then array['Sin spoilers: ¿la recomendarías?','¿Qué personaje te quedó en la cabeza?','Eso merece una lista de series para ver.','¿Qué otra serie tiene esa misma onda?']
+    when 'internet' then array['Jajaja, internet nunca decepciona.','¿Alguien más se acuerda de ese meme?','Eso merece su propia sala de curiosidades.','Tengo que buscar esa referencia después.']
+    when 'viajes' then array['¿Qué época del año conviene para ir?','¿Plan de un día o escapada de finde?','Sumemos recomendaciones de lugares y rutas.','¿Qué fue lo que más te gustó de ese destino?']
+    else array['¡Buena conversación! ¿Alguien suma otra idea?']
+  end;
+  reply_text := replies[1 + floor(random() * array_length(replies,1))::int];
+  insert into public.universe_messages(room_id,bot_id,body)
+  values (new.room_id,chosen_bot,reply_text);
+  return new;
+end;
+$$;
+drop trigger if exists firma_universe_bot_reply_after_insert on public.universe_messages;
+create trigger firma_universe_bot_reply_after_insert
+  after insert on public.universe_messages
+  for each row execute function public.firma_universe_bot_reply();
+
+-- A small shared opening conversation in each room.

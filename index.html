@@ -169,7 +169,32 @@ async function feed(){
  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
 }
 $('refreshFeed').onclick=()=>feed();
-$('publish').onclick=async()=>{const body=$('postText').value.trim(),file=$('postMedia').files?.[0];if(!body&&!file)return;let image_url=null,media_type=null;if(file){if(file.size>40*1024*1024){alert('El archivo debe pesar menos de 40 MB.');return}if(!file.type.startsWith('image/')&&!['video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Usá una imagen o video MP4, WEBM o MOV.');return}const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path=user.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600'});if(up.error){alert('No se pudo subir el archivo: '+msg(up.error));return}image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;media_type=file.type.startsWith('video/')?'video':'image'}const r=await db.from('posts').insert({user_id:user.id,body,image_url,media_type});if(r.error)alert(msg(r.error));else{$('postText').value='';$('postMedia').value='';feed()}}
+$('publish').onclick=async()=>{
+ const button=$('publish');
+ if(button.disabled)return;
+ const body=$('postText').value.trim(),file=$('postMedia').files?.[0];
+ if(!body&&!file)return;
+ if(file&&file.size>40*1024*1024){alert('El archivo debe pesar menos de 40 MB.');return}
+ if(file&&!file.type.startsWith('image/')&&!['video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Usá una imagen o video MP4, WEBM o MOV.');return}
+ button.disabled=true;const original=button.textContent;button.textContent='Publicando…';
+ try{
+  let image_url=null,media_type=null;
+  if(file){
+   const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+   const path=user.id+'/'+Date.now()+'.'+ext;
+   const up=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600'});
+   if(up.error)throw new Error('No se pudo subir el archivo: '+msg(up.error));
+   image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+   media_type=file.type.startsWith('video/')?'video':'image';
+  }
+  const result=await db.from('posts').insert({user_id:user.id,body,image_url,media_type});
+  if(result.error)throw new Error('El archivo se subió, pero no se pudo crear la publicación: '+msg(result.error));
+  $('postText').value='';$('postMedia').value='';
+  const preview=document.getElementById('postMediaPreview');if(preview){preview.replaceChildren();preview.classList.add('hidden')}
+  await feed();
+ }catch(error){alert(msg(error));console.error('FIRMA publish:',error)}
+ finally{button.disabled=false;button.textContent=original}
+};
 async function comment(id){const i=document.querySelector('[data-c="'+id+'"]'),body=i.value.trim();if(!body)return;const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)alert(msg(r.error));else feed()}
 async function showPublicProfile(profileId,back='people'){
  const host=$('publicProfileContent');

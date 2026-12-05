@@ -539,6 +539,25 @@ async function loadNotifications(){
  host.querySelectorAll('[data-notification-id]').forEach(button=>button.onclick=async()=>{await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',button.dataset.notificationId).eq('recipient_id',user.id);if(button.dataset.notificationView==='people'){go('people');privateInbox()}else go('home');await refreshNotificationCount()});
  await refreshNotificationCount();
 }
+async function privateInbox(){
+ const host=$('privateInbox');if(!host||!user)return;
+ host.innerHTML='<p class="small muted">Cargando correspondencia…</p>';
+ const r=await db.from('private_signatures')
+  .select('id,sender_id,recipient_id,body,created_at')
+  .or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id)
+  .order('created_at',{ascending:false}).limit(100);
+ if(r.error){host.innerHTML='<p class="small muted">No se pudo cargar tu correspondencia: '+esc(msg(r.error))+'</p>';return}
+ const rows=r.data||[];
+ if(!rows.length){host.innerHTML='<div class="profile-empty"><h2>Tu correspondencia empieza acá</h2><p class="small muted">Cuando recibas o envíes una firma privada, aparecerá en este espacio.</p></div>';return}
+ const ids=[...new Set(rows.flatMap(x=>[x.sender_id,x.recipient_id]).filter(id=>id!==user.id))];
+ const people={};
+ if(ids.length){const p=await db.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(p.error){host.textContent='No se pudieron cargar los perfiles: '+msg(p.error);return}(p.data||[]).forEach(x=>people[x.id]=x)}
+ host.innerHTML=rows.map(x=>{
+  const incoming=x.recipient_id===user.id,otherId=incoming?x.sender_id:x.recipient_id,person=people[otherId]||{},name=person.display_name||'Usuario FIRMA';
+  return '<article class="comment" style="padding:14px 0"><div class="row"><img class="avatar" style="width:42px;height:42px" src="'+esc(person.avatar_url||avatarFallback(name))+'" alt=""><div class="grow"><strong>'+esc(name)+'</strong><div class="small muted">'+(incoming?'Te escribió':'Enviaste')+' · '+new Date(x.created_at).toLocaleString('es-AR')+'</div></div><span class="small muted">'+(incoming?'RECIBIDA':'ENVIADA')+'</span></div><p style="white-space:pre-wrap;line-height:1.55;margin:12px 0">'+esc(x.body)+'</p>'+(incoming?'<button class="btn primary" data-reply-signature="'+esc(otherId)+'" data-reply-name="'+esc(name)+'">Responder con una firma</button>':'')+'</article>';
+ }).join('');
+ host.querySelectorAll('[data-reply-signature]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.replySignature,b.dataset.replyName));
+}
 async function composePrivateSignature(id,name){
  if(!user||id===user.id)return;
  let modal=document.getElementById('privateSignatureModal');

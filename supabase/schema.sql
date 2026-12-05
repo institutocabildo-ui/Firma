@@ -168,3 +168,54 @@ begin
   return new;
 end;
 $$;
+
+-- FIRMA! v45 — firmas privadas, firmas del muro, enlaces voluntarios y multimedia
+alter table public.profiles add column if not exists whatsapp_url text;
+alter table public.profiles add column if not exists instagram_url text;
+alter table public.posts add column if not exists media_type text;
+
+create table if not exists public.post_signatures (
+  post_id uuid not null references public.posts(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id,user_id)
+);
+alter table public.post_signatures enable row level security;
+drop policy if exists "post signatures readable" on public.post_signatures;
+create policy "post signatures readable" on public.post_signatures for select to authenticated using (true);
+drop policy if exists "users leave own post signatures" on public.post_signatures;
+create policy "users leave own post signatures" on public.post_signatures for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "users remove own post signatures" on public.post_signatures;
+create policy "users remove own post signatures" on public.post_signatures for delete to authenticated using (auth.uid() = user_id);
+
+create table if not exists public.private_signatures (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references public.profiles(id) on delete cascade,
+  recipient_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (length(trim(body)) between 1 and 1200),
+  created_at timestamptz not null default now(),
+  constraint private_signatures_no_self check (sender_id <> recipient_id)
+);
+create index if not exists private_signatures_pair_idx on public.private_signatures(sender_id,recipient_id,created_at desc);
+alter table public.private_signatures enable row level security;
+drop policy if exists "participants read private signatures" on public.private_signatures;
+create policy "participants read private signatures" on public.private_signatures for select to authenticated using (auth.uid() = sender_id or auth.uid() = recipient_id);
+drop policy if exists "send own private signatures" on public.private_signatures;
+create policy "send own private signatures" on public.private_signatures for insert to authenticated with check (auth.uid() = sender_id);
+drop policy if exists "sender deletes private signatures" on public.private_signatures;
+create policy "sender deletes private signatures" on public.private_signatures for delete to authenticated using (auth.uid() = sender_id);
+
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('post-media','post-media',true,41943040,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+on conflict (id) do update set public=true,file_size_limit=41943040,allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
+drop policy if exists "Post media owners upload" on storage.objects;
+create policy "Post media owners upload" on storage.objects for insert to authenticated
+with check (bucket_id='post-media' and (storage.foldername(name))[1]=(select auth.uid()::text));
+drop policy if exists "Post media public read" on storage.objects;
+create policy "Post media public read" on storage.objects for select to public using (bucket_id='post-media');
+drop policy if exists "Post media owners delete" on storage.objects;
+create policy "Post media owners delete" on storage.objects for delete to authenticated
+using (bucket_id='post-media' and (storage.foldername(name))[1]=(select auth.uid()::text));
+
+-- El intercambio de firmas es correspondencia, no chat: cada persona solo ve
+-- los mensajes privados en los que participa. No se crea mensajería interna.

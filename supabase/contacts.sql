@@ -9,8 +9,10 @@ create table if not exists public.contacts (
 );
 
 -- Prevent duplicate requests in either direction.
-create unique index if not exists contacts_unique_pair
-on public.contacts (least(requester_id, recipient_id), greatest(requester_id, recipient_id));
+drop index if exists public.contacts_unique_pair;
+create unique index contacts_unique_pair
+on public.contacts (least(requester_id, recipient_id), greatest(requester_id, recipient_id))
+where status <> 'declined';
 
 alter table public.contacts enable row level security;
 

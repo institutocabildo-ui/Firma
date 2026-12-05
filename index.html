@@ -23,21 +23,39 @@ function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+
 $('saveProfile').onclick=async()=>{const status=$('profileStatus');status.textContent='Guardando…';let avatar_url=null;const file=$('avatarFile').files?.[0];if(file){if(file.size>5*1024*1024){status.textContent='La foto debe pesar menos de 5 MB.';return}if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){status.textContent='Usá JPG, PNG, WEBP o GIF.';return}const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=user.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});if(up.error){status.textContent='No se pudo subir la foto: '+msg(up.error);return}avatar_url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl}const wa=$('editWhatsapp').value.trim(),ig=$('editInstagram').value.trim();if(wa&&!safeSocialUrl(wa,['wa.me','api.whatsapp.com','chat.whatsapp.com'])){status.textContent='Para WhatsApp usá un enlace https://wa.me/...';return}if(ig&&!safeSocialUrl(ig,['instagram.com','www.instagram.com'])){status.textContent='Para Instagram usá un enlace https://instagram.com/...';return}const patch={display_name:$('editName').value.trim(),bio:$('editBio').value.trim(),whatsapp_url:wa,instagram_url:ig};if(avatar_url)patch.avatar_url=avatar_url;const r=await db.from('profiles').update(patch).eq('id',user.id);if(r.error){status.textContent='No se pudo guardar: '+msg(r.error);return}$('avatarFile').value='';await profileLoad();status.textContent='Perfil actualizado.'}
 async function feed(){
  if(!user)return;
- const r=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at,profiles(display_name,avatar_url),comments(id,body,created_at,profiles(display_name))').order('created_at',{ascending:false}).limit(50);
- if(r.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(r.error))+'</p></div>';return}
- if(!r.data.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
- const ids=r.data.map(p=>p.id);
- const sig=await db.from('post_signatures').select('post_id,user_id').in('post_id',ids);
- if(sig.error){$('feed').innerHTML='<div class="card"><h2>Las publicaciones están, pero falta cargar las firmas</h2><p class="muted">'+esc(msg(sig.error))+'</p></div>';return}
- const signatures=sig.data||[];
- $('feed').innerHTML=r.data.map(p=>{
+ $('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
+ const postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+ if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
+ const posts=postsResult.data||[];
+ if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
+ const postIds=posts.map(p=>p.id);
+ const userIds=[...new Set(posts.map(p=>p.user_id))];
+ const profilesResult=await db.from('profiles').select('*').in('id',userIds);
+ const profiles={};
+ (profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
+ const commentsResult=await db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true});
+ const comments=commentsResult.data||[];
+ const commentUserIds=[...new Set(comments.map(x=>x.user_id))];
+ let commentProfiles={};
+ if(commentUserIds.length){
+  const cp=await db.from('profiles').select('id,display_name').in('id',commentUserIds);
+  (cp.data||[]).forEach(p=>commentProfiles[p.id]=p);
+ }
+ let signatures=[];
+ const sig=await db.from('post_signatures').select('post_id,user_id').in('post_id',postIds);
+ if(!sig.error)signatures=sig.data||[];
+ $('feed').innerHTML=posts.map(p=>{
+  const profile=profiles[p.user_id]||{};
   const postSigs=signatures.filter(x=>x.post_id===p.id);
-  const media=p.image_url?(p.media_type==='video'?'<video src="'+esc(p.image_url)+'" controls playsinline style="width:100%;max-height:560px;object-fit:contain;display:block;margin-top:12px;border-radius:8px;background:#111"></video>':'<img src="'+esc(p.image_url)+'" alt="Foto compartida" style="width:100%;max-height:620px;object-fit:contain;display:block;margin-top:12px;border-radius:8px;background:#111">'):'';
-  const comments=(p.comments||[]).map(x=>'<div class="comment"><strong>'+esc(x.profiles?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
-  return '<article class="card"><div class="posthead"><div class="row"><img class="avatar" style="width:44px;height:44px" src="'+esc(p.profiles?.avatar_url||avatarFallback(p.profiles?.display_name))+'" alt=""><strong>'+esc(p.profiles?.display_name||'Alguien')+'</strong></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+media+'<div class="row" style="margin-top:14px"><button class="btn" data-sign="'+p.id+'">✍ Dejar una firma ('+postSigs.length+')</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Ya dejaste tu firma':'')+'</span></div>'+(comments?'<div class="eyebrow" style="margin-top:14px">FIRMAS EN EL MURO</div>'+comments:'')+'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Dejá tu firma..."><button class="btn" data-s="'+p.id+'">Firmar</button></div></article>';
+  const postComments=comments.filter(x=>x.post_id===p.id);
+  const isVideo=/\\.(mp4|webm|mov)(?:\\?|$)/i.test(p.image_url||'');
+  const media=p.image_url?(isVideo?'<video src="'+esc(p.image_url)+'" controls playsinline style="width:100%;max-height:560px;object-fit:contain;display:block;margin-top:12px;border-radius:8px;background:#111"></video>':'<img src="'+esc(p.image_url)+'" alt="Foto compartida" style="width:100%;max-height:620px;object-fit:contain;display:block;margin-top:12px;border-radius:8px;background:#111">'):'';
+  const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(commentProfiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
+  return '<article class="card"><div class="posthead"><div class="row"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt=""><strong><button data-profile="'+p.user_id+'" style="border:0;background:none;color:var(--paper);font-weight:700;padding:0">'+esc(profile.display_name||'Alguien')+'</button></strong></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.body?'<div class="post">'+esc(p.body)+'</div>':'')+media+'<div class="row" style="margin-top:14px"><button class="btn" data-sign="'+p.id+'">✍ Dejar una firma ('+postSigs.length+')</button><span class="small muted">'+(postSigs.some(x=>x.user_id===user.id)?'Ya dejaste tu firma':'')+'</span></div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">FIRMAS EN EL MURO</div>'+commentHtml:'')+'<div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Dejá tu firma..."><button class="btn" data-s="'+p.id+'">Firmar</button></div></article>';
  }).join('');
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
- document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
+ document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
+ document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
 }
 $('publish').onclick=async()=>{const body=$('postText').value.trim(),file=$('postMedia').files?.[0];if(!body&&!file)return;let image_url=null,media_type=null;if(file){if(file.size>40*1024*1024){alert('El archivo debe pesar menos de 40 MB.');return}if(!file.type.startsWith('image/')&&!['video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Usá una imagen o video MP4, WEBM o MOV.');return}const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');const path=user.id+'/'+Date.now()+'.'+ext;const up=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600'});if(up.error){alert('No se pudo subir el archivo: '+msg(up.error));return}image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;media_type=file.type.startsWith('video/')?'video':'image'}const r=await db.from('posts').insert({user_id:user.id,body,image_url,media_type});if(r.error)alert(msg(r.error));else{$('postText').value='';$('postMedia').value='';feed()}}
 async function comment(id){const i=document.querySelector('[data-c="'+id+'"]'),body=i.value.trim();if(!body)return;const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)alert(msg(r.error));else feed()}

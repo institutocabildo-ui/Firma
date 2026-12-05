@@ -244,45 +244,6 @@ drop policy if exists "sender deletes message" on public.messages;
 -- La correspondencia privada se ve solo entre sus dos participantes.
 
 -- Actualizar la caché de relaciones que usa la API REST de Supabase.
--- Group posts are visible and writable only to members. Main-wall posts remain shared.
-drop policy if exists "posts readable" on public.posts;
-create policy "posts readable" on public.posts for select to authenticated
- using (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()));
-drop policy if exists "users create own posts" on public.posts;
-create policy "users create own posts" on public.posts for insert to authenticated
- with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
-drop policy if exists "comments readable" on public.comments;
-create policy "comments readable" on public.comments for select to authenticated
- using (exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
-drop policy if exists "users create own comments" on public.comments;
-create policy "users create own comments" on public.comments for insert to authenticated
- with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
-
-drop policy if exists "owners update posts" on public.posts;
-create policy "owners update posts" on public.posts for update to authenticated
- using (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())))
- with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
-drop policy if exists "owners delete posts" on public.posts;
-create policy "owners delete posts" on public.posts for delete to authenticated
- using (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
-drop policy if exists "users leave own post signatures" on public.post_signatures;
-create policy "users leave own post signatures" on public.post_signatures for insert to authenticated
- with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=post_signatures.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
-
-
-create or replace function public.firma_guard_contact_update()
-returns trigger language plpgsql set search_path=public,pg_temp as $firma$
-begin
- if new.id<>old.id or new.requester_id<>old.requester_id or new.recipient_id<>old.recipient_id or new.created_at<>old.created_at then raise exception 'Contact participants and identity cannot be changed'; end if;
- if old.status<>'pending' or new.status not in ('accepted','declined') then raise exception 'Only a pending contact request can be answered'; end if;
- new.updated_at:=now();return new;
-end; $;
-drop trigger if exists firma_guard_contact_update on public.contacts;
-create trigger firma_guard_contact_update before update on public.contacts for each row execute function public.firma_guard_contact_update();
-drop policy if exists "post signatures readable" on public.post_signatures;
-create policy "post signatures readable" on public.post_signatures for select to authenticated
- using (exists (select 1 from public.posts p where p.id=post_signatures.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
-
 notify pgrst, 'reload schema';
 
 
@@ -410,4 +371,42 @@ begin
 end; $$;
 drop trigger if exists firma_contact_notification on public.contacts;
 create trigger firma_contact_notification after insert or update of status on public.contacts for each row execute function public.firma_notify_contact_change();
+-- Group posts are visible and writable only to members. Main-wall posts remain shared.
+drop policy if exists "posts readable" on public.posts;
+create policy "posts readable" on public.posts for select to authenticated
+ using (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()));
+drop policy if exists "users create own posts" on public.posts;
+create policy "users create own posts" on public.posts for insert to authenticated
+ with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
+drop policy if exists "comments readable" on public.comments;
+create policy "comments readable" on public.comments for select to authenticated
+ using (exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+drop policy if exists "users create own comments" on public.comments;
+create policy "users create own comments" on public.comments for insert to authenticated
+ with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+
+drop policy if exists "owners update posts" on public.posts;
+create policy "owners update posts" on public.posts for update to authenticated
+ using (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())))
+ with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
+drop policy if exists "owners delete posts" on public.posts;
+create policy "owners delete posts" on public.posts for delete to authenticated
+ using (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
+drop policy if exists "users leave own post signatures" on public.post_signatures;
+create policy "users leave own post signatures" on public.post_signatures for insert to authenticated
+ with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=post_signatures.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+
+
+drop policy if exists "post signatures readable" on public.post_signatures;
+create policy "post signatures readable" on public.post_signatures for select to authenticated
+ using (exists (select 1 from public.posts p where p.id=post_signatures.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+create or replace function public.firma_guard_contact_update()
+returns trigger language plpgsql set search_path=public,pg_temp as $firma$
+begin
+ if new.id<>old.id or new.requester_id<>old.requester_id or new.recipient_id<>old.recipient_id or new.created_at<>old.created_at then raise exception 'Contact participants and identity cannot be changed'; end if;
+ if old.status<>'pending' or new.status not in ('accepted','declined') then raise exception 'Only a pending contact request can be answered'; end if;
+ new.updated_at:=now();return new;
+end; $;
+drop trigger if exists firma_guard_contact_update on public.contacts;
+create trigger firma_guard_contact_update before update on public.contacts for each row execute function public.firma_guard_contact_update();
 notify pgrst, 'reload schema';

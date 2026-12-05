@@ -324,13 +324,27 @@ async function boot(){
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;currentProfileName=String(p.display_name||'').trim();$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
 function avatarFallback(name){const initials=String(name||'F').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'F';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#34312d"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#f07836">'+initials+'</text></svg>')}
 function demoAvatar(name,index){
- const photos=[
- 'photo-1500648767791-00dcc994a43e','photo-1534528741775-53994a69daeb','photo-1506794778202-cad84cf45f1d',
- 'photo-1524504388940-b1c1722653e1','photo-1531123897727-8f129e1688ce','photo-1507003211169-0a1dd7228f2d',
- 'photo-1517841905240-472988babdf9','photo-1501196354995-cbb51c65aaea','photo-1529139574466-a303027c1d8b',
- 'photo-1535713875002-d1d0cf377d9a','photo-1527980965255-d3b416303d12','photo-1544005313-94ddf0286df2'
- ];
- return 'https://images.unsplash.com/'+photos[index%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=75';
+ const maleNames=new Set(['andres','bautista','bruno','ciro','dante','emiliano','felipe','gaspar','inaki','joaquin','juan','leon','manuel','martin','matias','nicolas','ramiro','salvador','simon','tiziano','valentin','tomas','benja','nico','fran']);
+ const femaleNames=new Set(['agustina','alma','amparo','antonia','belen','camila','candela','clara','delfina','emilia','francisca','guadalupe','helena','isabella','josefina','lara','lucia','marina','milagros','mora','olivia','pilar','renata','sofia','uma','valentina','violeta','zoe','lola','cata','juli','eva']);
+ const first=String(name||'').trim().split(/\\s+/)[0].toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ const gender=maleNames.has(first)?'male':femaleNames.has(first)?'female':(index%2?'female':'male');
+ const malePhotos=['photo-1500648767791-00dcc994a43e','photo-1506794778202-cad84cf45f1d','photo-1507003211169-0a1dd7228f2d','photo-1535713875002-d1d0cf377d9a','photo-1527980965255-d3b416303d12','photo-1501196354995-cbb51c65aaea','photo-1506794778202-cad84cf45f1d'];
+ const femalePhotos=['photo-1534528741775-53994a69daeb','photo-1524504388940-b1c1722653e1','photo-1531123897727-8f129e1688ce','photo-1517841905240-472988babdf9','photo-1544005313-94ddf0286df2','photo-1529139574466-a303027c1d8b','photo-1534528741775-53994a69daeb'];
+ const casualPhotos=['photo-1470770841072-f978cf4d019e','photo-1500530855697-b586d89ba3ee','photo-1490730141103-6cac27aaab94','photo-1519681393784-d120267933ba','photo-1470252649378-9c29740c9fa8','photo-1500534623283-312aade485b7','photo-1493246507139-91e8fad9978e','photo-1518837695005-2083093ee35b','photo-1511497584788-876760111969','photo-1500534314209-a25ddb2bd429'];
+ const icons=['🎸','🐈','🌵','🛹','📼','🪩','🍊','🦋','🎧','🌙','🧃','🧩','🐕','📚','🪴','🎞️','🧸','🍄','🪐','🚲','🎮','🧿','🧦','🪁'];
+ const colors=['#d76b52','#426b83','#8b6a9d','#7d8955','#bd874b','#527c70','#9a5e72','#52618b','#b17d76','#657b9c'];
+ const mode=index%10;
+ if(mode===0||mode===1||mode===2||mode===3){
+  const photos=gender==='male'?malePhotos:femalePhotos;
+  return 'https://images.unsplash.com/'+photos[Math.floor(index/10)%photos.length]+'?auto=format&fit=crop&w=240&h=240&q=72';
+ }
+ if(mode===4||mode===5||mode===6){
+  const photo=casualPhotos[Math.floor(index/3)%casualPhotos.length];
+  return 'https://images.unsplash.com/'+photo+'?auto=format&fit=crop&w=240&h=240&q=68';
+ }
+ const icon=icons[(index*7)%icons.length],color=colors[(index*3)%colors.length];
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="'+color+'"/><circle cx="190" cy="42" r="62" fill="#ffffff" opacity=".13"/><circle cx="35" cy="210" r="75" fill="#000000" opacity=".09"/><text x="120" y="132" text-anchor="middle" dominant-baseline="middle" font-size="104">'+icon+'</text></svg>';
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 const avatarInputs=[$('avatarFile'),$('avatarCamera')];
 function selectedAvatarFile(){return avatarInputs.map(input=>input?.files?.[0]).find(Boolean)||null}
@@ -453,13 +467,14 @@ const demoProfiles=[
 ["Facu Molina","Músico · Olivos","Guitarra criolla, canciones propias y grabaciones caseras con el ventilador de fondo.","Música","Canción","photo-1510915361894-db8b60106cb1"],
 ["Eva Domínguez","Amante de los animales · Florida","Paseos con mi perro, plazas y fotos espontáneas. Siempre llevo una bolsita extra.","Animales","Perros","photo-1490750967868-88aa4486c946"]
 ];
-const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:x[0],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
+const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:x[0],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:null,isDemo:true}));
 
 const generatedFirstNames=['Agustina','Alma','Amparo','Andrés','Antonia','Bautista','Belén','Bruno','Camila','Candela','Ciro','Clara','Delfina','Dante','Emilia','Emiliano','Felipe','Francisca','Gaspar','Guadalupe','Helena','Iñaki','Isabella','Joaquín','Josefina','Juan','Lara','León','Lucía','Manuel','Marina','Martín','Matías','Milagros','Mora','Nicolás','Olivia','Pilar','Ramiro','Renata','Salvador','Simón','Sofía','Tiziano','Uma','Valentina','Valentín','Violeta','Zoe'];
 const generatedSurnames=['Almada','Arce','Arias','Barrera','Benítez','Blanco','Bravo','Cabrera','Campos','Cardozo','Carrizo','Castro','Correa','Cruz','Díaz','Domínguez','Escobar','Figueroa','Flores','Franco','Gaitán','García','Giménez','Godoy','Herrera','Ibarra','Juárez','Ledesma','López','Luna','Maldonado','Medina','Molina','Montes','Morales','Navarro','Ojeda','Paredes','Paz','Pereyra','Quiroga','Ramos','Ríos','Roldán','Romero','Ruiz','Sosa','Suárez','Torres','Vega'];
 const generatedRoles=[
 ['Música','Músico/a independiente','Indie / alternativo'],['Fotografía','Fotógrafo/a','Calle / documental'],['Arte visual','Artista visual','Pintura / collage'],['Diseño','Diseñador/a','Gráfico / editorial'],['Cine','Realizador/a audiovisual','Cortos / documental'],['Escritura','Escritor/a','Crónica / poesía'],['Cerámica','Ceramista','Torno / objetos'],['Skate','Skater','Street / cultura urbana'],['Danza','Bailarín/a','Contemporánea / urbana'],['Teatro','Actor / actriz','Teatro independiente'],['Cocina','Cocinero/a','Cocina casera'],['Ciclismo','Ciclista','Movilidad urbana'],['Moda','Diseñador/a textil','Ropa / upcycling'],['Tecnología','Desarrollador/a','Código creativo'],['Naturaleza','Naturalista','Plantas / aire libre'],['Arquitectura','Estudiante de arquitectura','Ciudad / espacios'],['Deporte','Deportista amateur','Fútbol / básquet'],['Ilustración','Ilustrador/a','Tinta / digital'],['Artesanía','Artesano/a','Oficios / reciclaje'],['Música','Productor/a musical','Electrónica / ambient']
 ];
+const generatedBioDetails=['Me gustan las charlas largas y los planes que aparecen de la nada.','Siempre tengo una canción nueva para recomendar.','Guardo entradas, papelitos y recuerdos sin mucho orden.','Aprendo probando, casi nunca siguiendo instrucciones.','Me interesan los proyectos chicos hechos con ganas.','Soy de caminar sin mapa y volver con alguna historia.','Tengo más ideas anotadas que tiempo para hacerlas.','Me gustan los objetos usados y las cosas con marcas.','Prefiero los encuentros tranquilos y la gente curiosa.','Estoy aprendiendo algo nuevo cada semana.','Me entusiasman los lugares raros y las ferias de barrio.','A veces comparto avances; otras, solamente aparezco a saludar.','Colecciono playlists para momentos muy específicos.','Me gusta mezclar disciplinas y ver qué sale.','Siempre hay algún libro empezado en mi mochila.','Me copa conocer gente que hace cosas por cuenta propia.','Me gusta lo imperfecto cuando tiene personalidad.','Estoy acá para descubrir música, ideas y amistades.','Me interesan las historias mínimas de todos los días.','Tengo debilidad por los cafés viejos y los cines de barrio.'];
 const generatedPlaces=['Buenos Aires','Zona Norte','Munro','Florida','Olivos','Vicente López','San Martín','La Plata','CABA','Villa Urquiza','Saavedra','Palermo','San Isidro','Villa Ballester','Caseros','Chacarita','Colegiales','Martínez','Villa Adelina','Boedo'];
 const generatedBios=[
 'Comparto procesos, hallazgos y cosas que voy aprendiendo. Me gustan los proyectos colaborativos y conocer gente curiosa.',
@@ -474,7 +489,7 @@ const generatedBios=[
 for(let i=demoPeople.length;i<1000;i++){
  const n=i-demoProfiles.length,first=generatedFirstNames[n%generatedFirstNames.length],last=generatedSurnames[Math.floor(n/generatedFirstNames.length)%generatedSurnames.length],role=generatedRoles[n%generatedRoles.length],place=generatedPlaces[(n*7)%generatedPlaces.length];
  const display_name=first+' '+last;
- demoPeople.push({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name,bio:generatedBios[(n*3)%generatedBios.length]+' '+place+'.',role:role[1]+' · '+place,discipline:role[0],style:role[2],avatar_url:demoAvatar(display_name,i),cover_url:'https://images.unsplash.com/'+demoProfiles[n%demoProfiles.length][5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true});
+ demoPeople.push({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name,bio:generatedBios[(n*3)%generatedBios.length]+' '+generatedBioDetails[(n*11)%generatedBioDetails.length]+' '+place+'.',role:role[1]+' · '+place,discipline:role[0],style:role[2],avatar_url:demoAvatar(display_name,i),cover_url:null,isDemo:true});
 }
 
 const demoTexts=[
@@ -512,7 +527,7 @@ const demoExtraTexts=[
 'Esta semana toca escuchar un disco entero sin saltear canciones.',
 'Pintando afuera: el viento casi se lleva el papel, pero salió algo lindo.'
 ];
-const demoExtraPosts=demoExtraTexts.map((body,i)=>({id:'e1000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),user_id:demoPeople[i].id,body,image_url:'https://images.unsplash.com/'+demoProfiles[i][5]+'?auto=format&fit=crop&w=1000&h=700&q=80',created_at:new Date(Date.now()-(i*29+12)*60000).toISOString(),isDemo:true}));
+const demoExtraPosts=demoExtraTexts.map((body,i)=>({id:'e1000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),user_id:demoPeople[i].id,body,image_url:null,created_at:new Date(Date.now()-(i*29+12)*60000).toISOString(),isDemo:true}));
 demoPosts.push(...demoExtraPosts);
 const everydayPostTexts=[
  'Hoy quedó la guitarra apoyada al lado del sillón. Ensayo corto, pero salió una idea.',
@@ -557,7 +572,7 @@ demoPeople.slice(15).forEach((person,i)=>{
   id:'e2000000-0000-4000-8000-'+String(profileIndex+1).padStart(12,'0'),
   user_id:person.id,
   body:everydayPostTexts[i%everydayPostTexts.length],
-  image_url:'https://images.unsplash.com/'+demoProfiles[profileIndex][5]+'?auto=format&fit=crop&w=1000&h=760&q=72',
+  image_url:null,
   created_at:new Date(Date.now()-(i*23+17)*60000).toISOString(),
   isDemo:true
  });
@@ -587,7 +602,7 @@ async function feed(){
  const postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
  const posts=[...(postsResult.data||[]),...demoPosts].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
- if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';return}
+ if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Dejá unas palabras y vas a inaugurar FIRMA.</p></div>';return}
  const postIds=posts.map(p=>p.id);
  const userIds=[...new Set(posts.map(p=>p.user_id))];
  const profilesResult=await db.from('profiles').select('id,display_name,avatar_url').in('id',userIds);
@@ -691,7 +706,7 @@ async function showPublicProfile(profileId,back='people'){
   if(demoPerson){
    const items=demoPosts.filter(post=>post.user_id===profileId);
    const peers=demoPeople.filter(person=>person.id!==profileId&&((person.id.charCodeAt(37)+profileId.charCodeAt(37))%4===0)).slice(0,4);
-   const cards=items.map(post=>'<article class="public-post card"><div class="row" style="gap:10px"><img class="avatar" style="width:38px;height:38px" src="'+esc(demoPerson.avatar_url)+'" alt=""><strong>'+esc(demoPerson.display_name)+'</strong></div><div class="post">'+esc(post.body)+'</div>'+(post.image_url?'<img class="post-media" src="'+esc(post.image_url)+'" alt="Obra o fotografía compartida" loading="lazy">':'')+'<div class="public-post-date">'+new Date(post.created_at).toLocaleString('es-AR')+'</div><p class="small muted">Contenido editorial de comunidad</p></article>').join('');
+   const cards=items.map(post=>'<article class="public-post card"><div class="row" style="gap:10px"><img class="avatar" style="width:38px;height:38px" src="'+esc(demoPerson.avatar_url)+'" alt=""><strong>'+esc(demoPerson.display_name)+'</strong></div><div class="post">'+esc(post.body)+'</div><div class="public-post-date">+new Date(post.created_at).toLocaleString('es-AR')+'</div><p class="small muted">Contenido editorial de comunidad</p></article>').join('');
    host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover" style="background-image:url(&quot;'+esc(demoPerson.cover_url)+'&quot;);background-size:cover;background-position:center"></div><div class="public-profile-main"><img class="avatar public-profile-avatar" src="'+esc(demoPerson.avatar_url)+'" alt=""><div class="public-profile-heading"><div class="eyebrow">'+esc(demoPerson.role)+'</div><h1>'+esc(demoPerson.display_name)+'</h1><p class="public-profile-bio">'+esc(demoPerson.bio)+'</p><div class="culture-artist">'+esc(demoPerson.discipline)+' · '+esc(demoPerson.style)+'</div><div class="public-profile-meta">Perfil editorial · '+items.length+' publicaciones</div></div></div></section><section class="culture-section"><div class="eyebrow">SOBRE SU TRABAJO</div><p>'+esc(demoPerson.bio)+'</p><div class="culture-links"><span>'+esc(demoPerson.discipline)+'</span><span>'+esc(demoPerson.style)+'</span></div><p class="small muted">Perfil ficticio de muestra: enlaces y actividad ilustran cómo se verá una comunidad creativa.</p></section><div class="public-posts-heading"><div><div class="eyebrow">PORTFOLIO</div><h2>Publicaciones</h2></div><span class="small muted">'+items.length+' aportes</span></div><div class="public-post-list">'+cards+'</div><section class="culture-section"><div class="eyebrow">CÍRCULO CREATIVO</div><h2>Personas con intereses afines</h2>'+peers.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.discipline)+' · '+esc(p.style)+'</div></div></div>').join('')+'</section>';
    $('profileBack').onclick=()=>go(back);return;
   }

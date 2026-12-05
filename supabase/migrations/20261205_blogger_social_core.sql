@@ -8,6 +8,12 @@ alter table public.posts add column if not exists post_type text not null defaul
 alter table public.posts add column if not exists title text;
 alter table public.posts add column if not exists link_url text;
 alter table public.posts add column if not exists group_id uuid references public.groups(id) on delete set null;
+alter table public.posts drop constraint if exists posts_post_type_check;
+alter table public.posts add constraint posts_post_type_check check (post_type in ('note','blog','photo','video','link'));
+alter table public.posts drop constraint if exists posts_title_length_check;
+alter table public.posts add constraint posts_title_length_check check (title is null or length(title) <= 160);
+alter table public.posts drop constraint if exists posts_link_url_check;
+alter table public.posts add constraint posts_link_url_check check (link_url is null or link_url ~* '^https?://');
 alter table public.posts drop constraint if exists post_has_content;
 alter table public.posts add constraint post_has_content check (length(trim(body)) > 0 or image_url is not null or link_url is not null);
 create index if not exists posts_group_created_idx on public.posts(group_id, created_at desc);

@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "FIRMA! — Dejá tu firma",
+  "short_name": "FIRMA!",
+  "description": "Fotos, amigos y firmas. Encontrá tu gente.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#171717",
+  "theme_color": "#171717",
+  "orientation": "any",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}

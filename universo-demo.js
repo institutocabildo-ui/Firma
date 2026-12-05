@@ -38,6 +38,23 @@
     #firmaBotChat .chat-note{padding:0 12px 10px;color:#9bb0ca;font-size:10px}
     #firmaCreatorBadge{display:inline-flex;align-items:center;margin:7px 0 0;padding:6px 10px;border-radius:999px;background:#123b62;color:#a9d7ff;border:1px solid #28669b;font:10px 'DM Mono',monospace;letter-spacing:.5px}
     @media(max-width:520px){#firmaUniverse .bot-grid{grid-template-columns:1fr}#firmaUniverse .bot-bio{min-height:0}}
+    /* Estética oscura inspirada en X: negro, grises y azul de acción */
+    :root{--bg:#000000;--panel:#16181c;--line:#2f3336;--paper:#e7e9ea;--muted:#71767b;--orange:#1d9bf0;--blue:#1d9bf0}
+    body{background:#000;color:#e7e9ea}
+    .top{background:rgba(0,0,0,.94);border-bottom-color:#2f3336}
+    .card{background:#16181c;border-color:#2f3336;border-radius:16px}
+    .field{background:#000;border-color:#2f3336;color:#e7e9ea;border-radius:10px}
+    .btn,.nav button{background:#16181c;border-color:#2f3336;color:#e7e9ea}
+    .btn.primary,.nav button.active,.primary{background:#1d9bf0!important;border-color:#1d9bf0!important;color:#fff!important}
+    .post-card{background:#000;border-color:#2f3336}
+    .comment,.groupitem{border-color:#2f3336}
+    .mobile-dock{background:rgba(0,0,0,.96);border-top:1px solid #2f3336}
+    #firmaUniverse .bot-card{background:#16181c;border-color:#2f3336}
+    #firmaBotChat{background:#000;border-color:#2f3336}
+    #firmaBotChat .chat-head,#firmaBotChat .chat-compose{border-color:#2f3336}
+    #firmaBotChat .chat-msg{background:#202327;color:#e7e9ea}
+    #firmaBotChat .chat-msg.mine{background:#173a56}
+    #firmaCreatorBadge{background:#102a3d;color:#8ecdf7;border-color:#1d9bf0}
   `;
   function addStyle(){if($('firma-universe-style'))return;const s=document.createElement('style');s.id='firma-universe-style';s.textContent=css;document.head.append(s)}
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}

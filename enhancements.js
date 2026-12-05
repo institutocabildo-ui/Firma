@@ -173,24 +173,24 @@
   const key = 'firma-brand-color';
   const saved = (() => { try { return localStorage.getItem(key); } catch (_) { return null; } })();
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value || '');
-  const initial = validColor(saved) ? saved : '#202020';
+  const initial = validColor(saved) && !['#f07836','#202020'].includes(saved.toLowerCase()) ? saved : '#5865e8';
 
   const theme = document.createElement('style');
   theme.id = 'firma-light-theme';
   theme.textContent = `
-    :root{--bg:#fff;--panel:#fff;--line:#e7e7e7;--paper:#202020;--muted:#777;--orange:${initial};--brand-color:${initial};color-scheme:light}
-    body{background:#fff!important;color:#202020!important}
+    :root{--bg:#fff;--panel:#fff;--line:#e8eaf2;--paper:#20243a;--muted:#73788c;--orange:${initial};--brand-color:${initial};color-scheme:light}
+    body{background:#fff!important;color:#20243a!important}
     .top{background:rgba(255,255,255,.96)!important;border-bottom:1px solid #e7e7e7!important;backdrop-filter:blur(12px)}
     .logo,.logo b{color:var(--brand-color)!important}
     .tag,.eyebrow,.meta,.foot,.muted,.small{color:var(--muted)}
     .card{background:#fff!important;border:1px solid #e7e7e7!important;box-shadow:0 2px 12px rgba(0,0,0,.035)}
-    .nav button,.btn{background:#fff!important;color:#202020!important;border:1px solid #dedede!important}
-    .nav button.active,.primary{background:var(--brand-color)!important;color:#fff!important;border-color:var(--brand-color)!important}
-    .field{background:#fff!important;color:#202020!important;border:1px solid #d8d8d8!important}
+    .nav button,.btn{background:#fff!important;color:#30354d!important;border:1px solid #e0e3ee!important}
+    .nav button.active,.primary{background:var(--brand-color)!important;color:#fff!important;border-color:var(--brand-color)!important;box-shadow:0 3px 10px color-mix(in srgb,var(--brand-color) 22%,transparent)}
+    .field{background:#fff!important;color:#20243a!important;border:1px solid #dfe2ed!important}
     .field::placeholder{color:#999}
     .side a{color:#333!important;border-color:#eee}
     .comment,.groupitem{border-color:#eee}
-    .comment strong,.authBrand{color:var(--brand-color)!important}
+    .comment strong,.authBrand{color:var(--brand-color)!important}\n    .logo{letter-spacing:-1.8px}\n    .tag{color:#85899a!important}\n    .card h1,.card h2{color:#20243a}\n    .firma-color-control{box-shadow:0 2px 8px rgba(30,40,90,.05)}
     .auth .card{box-shadow:0 18px 55px rgba(0,0,0,.08)}
     .authStatus{background:#f7f7f7!important;border-color:#ddd!important;color:#333!important}
     .bubble{background:#f0f0f0!important;color:#222}

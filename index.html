@@ -240,9 +240,24 @@ $('saveProfile').onclick=async()=>{
 };
 
 
-const demoPeople=[
-['Lola Méndez','Fotografía, ferias y caminatas largas.'],['Tomás Ríos','Música nueva y cafés tranquilos.'],['Mora Acosta','Ilustración, libros y cosas raras.'],['Benja Costa','Skate, playa y atardeceres.'],['Cata Vidal','Cine, diseño y playlists.'],['Nico Ferrer','Bicicleta, mapas y escapadas.'],['Juli Sosa','Cocina casera y plantas.'],['Fran Ledesma','Fútbol, amigos y videojuegos.'],['Uma Pereyra','Arte, moda circular y música.'],['Mateo Gil','Astronomía y fotografía nocturna.'],['Vicky Luna','Perros, running y montaña.'],['Simón Paz','Historias mínimas y escritura.'],['Alma Torres','Arquitectura y rincones de ciudad.'],['Dante Ruiz','Vinilos, instrumentos y recitales.'],['Renata Solís','Viajes cortos y dibujo.']
-].map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:x[0],bio:x[1],avatar_url:demoAvatar(x[0],i),isDemo:true}));
+const demoProfiles=[
+['Lola Méndez','Fotógrafa analógica · Buenos Aires','Retratos espontáneos, ferias, recitales y caminatas con cámara. Colecciono escenas que casi pasan desapercibidas.','Fotografía','Retrato / 35 mm','photo-1516035069371-29a1b244cc32'],
+['Tomás Ríos','Productor musical · Zona Norte','Hago beats entre el dormitorio y salas de ensayo. Me muevo entre indie, electrónica suave y sonidos encontrados.','Música','Indie / electrónica','photo-1511379938547-c1f69419868d'],
+['Mora Acosta','Ilustradora · La Plata','Pinto personajes, plantas imposibles y pequeños mundos. Me gustan los fanzines, la tinta y los talleres colectivos.','Ilustración','Tinta / collage','photo-1513364776144-60967b0f800f'],
+['Benja Costa','Skater · Vicente López','Patino desde chico. Filmaciones de spots, tablas gastadas y tardes largas en el cemento. Siempre buscando una línea nueva.','Skate','Street / video','photo-1520045892732-304bc3ac5d8e'],
+['Cata Vidal','Cineclubera y diseñadora','Diseño afiches, armo ciclos de cine y guardo entradas de películas. Fan de las historias mínimas y los créditos finales.','Cine','Cine independiente','photo-1489599849927-2ee91cede3ba'],
+['Nico Ferrer','Ciclista urbano · San Isidro','Bici, mapas impresos y escapadas sin demasiada planificación. Comparto rutas tranquilas y talleres comunitarios.','Ciclismo','Cultura de bici','photo-1485965120184-e220f721d03e'],
+['Juli Sosa','Ceramista y cocinera','Entre el barro y la cocina. Hago piezas pequeñas, pan de masa madre y encuentros donde nadie tiene que saber hacer nada.','Cerámica','Artesanía / cocina','photo-1565193298595-6b9a2b0a9a5b'],
+['Fran Ledesma','Músico y futbolero','Bajo, fútbol 5 y grabaciones caseras. Me gusta que las canciones suenen un poco imperfectas.','Música','Post-punk / rock','photo-1516280440614-37939bbacd81'],
+['Uma Pereyra','Artista visual y vestuarista','Intervengo ropa usada, hago collage y trabajo con materiales recuperados. El color siempre gana.','Arte textil','Upcycling / collage','photo-1490481651871-ab68de25d43d'],
+['Mateo Gil','Fotógrafo nocturno','Cielo profundo, luces de ciudad y largas exposiciones. Aprendiendo todo el tiempo y compartiendo pruebas.','Fotografía','Astro / noche','photo-1462331940025-496dfbfc7564'],
+['Vicky Luna','Muralista y amante de los animales','Pinto paredes con permiso, dibujo perros del barrio y organizo jornadas para recuperar espacios comunes.','Muralismo','Arte público','photo-1541961017774-22349e4a1262'],
+['Simón Paz','Escritor y editor de fanzines','Escribo crónicas cortas, imprimo plaquetas y me gusta escuchar historias ajenas. Siempre hay lugar para una hoja más.','Escritura','Crónica / poesía','photo-1455390582262-044cdead277a'],
+['Alma Torres','Estudiante de arquitectura','Me interesan los edificios vividos, las veredas y los espacios que hacen barrio. Dibujo mientras camino.','Arquitectura','Urbanismo / dibujo','photo-1487958449943-2429e8be8625'],
+['Dante Ruiz','Selector musical y coleccionista','Vinilos usados, radios pequeñas y sesiones para escuchar discos enteros. Abierto a intercambiar música.','Música','Vinilo / ambient','photo-1461360228754-6e81c478b882'],
+['Renata Solís','Pintora y viajera lenta','Acuarelas, cuadernos de viaje y paisajes que invento de memoria. Me gusta pintar en plazas y compartir procesos.','Pintura','Acuarela / paisaje','photo-1513364776144-60967b0f800f']
+];
+const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:['Lola Méndez','Tomás Ríos','Mora Acosta','Benja Costa','Cata Vidal','Nico Ferrer','Juli Sosa','Fran Ledesma','Uma Pereyra','Mateo Gil','Vicky Luna','Simón Paz','Alma Torres','Dante Ruiz','Renata Solís'][i],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
 const demoTexts=[
 'Salí a caminar sin auriculares y terminé encontrando una librería escondida. A veces hay que perder un rato para encontrar algo.',
 'Pregunta seria: ¿qué canción les cambia el humor en menos de treinta segundos?',
@@ -261,6 +276,40 @@ const demoTexts=[
 'Mini escapada, cuaderno en la mochila y cero itinerario. Así sí.'
 ];
 const demoPosts=demoTexts.map((body,i)=>({id:'e0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),user_id:demoPeople[i].id,body,image_url:null,created_at:new Date(Date.now()-(i*47+8)*60000).toISOString(),isDemo:true}));
+const demoExtraTexts=[
+'Prueba de color para el próximo mural. ¿Mejor dejar el fondo crudo o sumar azul?',
+'Grabé una idea a las dos de la mañana y quedó bastante más linda de lo que esperaba.',
+'Primeras tomas del mini documental de skate. Gracias a quienes se quedaron a filmar.',
+'Una acuarela rápida de la plaza. Me gusta más el papel cuando queda un poco imperfecto.',
+'Armando un ciclo de cine pequeño. ¿Qué película argentina no puede faltar?',
+'Ruta nueva para pedalear el domingo, sin apuro y con parada para café.',
+'Salió una tanda de tazas. Cada una quedó distinta y eso me encanta.',
+'Ensayo abierto el viernes. Traigan oídos curiosos y ganas de charlar.',
+'Rescaté estas telas de descarte y estoy probando una serie de prendas únicas.',
+'La ciudad de noche parece otro planeta. Dejé algunas fotos de la caminata.',
+'Busco gente para pintar un paredón comunitario con autorización del barrio.',
+'Imprimí diez copias del fanzine nuevo. Si alguien quiere intercambiar, escriba.',
+'¿Qué espacio público de su barrio merece más árboles y bancos?',
+'Esta semana toca escuchar un disco entero sin saltear canciones.',
+'Pintando afuera: el viento casi se lleva el papel, pero salió algo lindo.'
+];
+const demoExtraPosts=demoExtraTexts.map((body,i)=>({id:'e1000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),user_id:demoPeople[i].id,body,image_url:'https://images.unsplash.com/'+demoProfiles[i][5]+'?auto=format&fit=crop&w=1000&h=700&q=80',created_at:new Date(Date.now()-(i*29+12)*60000).toISOString(),isDemo:true}));
+demoPosts.push(...demoExtraPosts);
+const demoGroups=[
+['Skate & Spots','Sesiones, videos, spots y cultura skate.',[3,5,7,0],['El sábado queremos filmar unas líneas nuevas. ¿Quién cae?','Alguien tiene una cámara handycam para prestar?']],
+['Habitación de Ensayo','Músicos independientes, fechas y colaboraciones.',[1,7,13,8],['Buscamos baterista para proyecto indie/post-punk.','Subí una demo aunque esté sin mezclar.']],
+['Taller de Pintura','Acuarela, óleo, mural y procesos compartidos.',[2,10,14,0],['El jueves hacemos tarde de dibujo en la plaza.','¿Alguien tiene referencias de muralismo latinoamericano?']],
+['Foto Callejera','Fotografía analógica, digital y salidas colectivas.',[0,9,12,4],['Salida fotográfica por el río este domingo.','Tema de la semana: ventanas y reflejos.']],
+['Fanzines & Papel','Autoedición, poesía, collage e impresión.',[11,2,4,14],['Intercambio de fanzines el próximo encuentro.','Tengo hojas A3 para compartir.']],
+['Cineclub FIRMA','Películas, cortos, debates y ciclos independientes.',[4,11,12,1],['Próxima función: cine latinoamericano contemporáneo.','Dejemos recomendaciones de cortos de menos de 20 minutos.']],
+['Bici de Barrio','Ciclismo urbano, mecánica y recorridos tranquilos.',[5,6,10,3],['Armamos recorrido accesible para principiantes.','Tengo parches y herramientas para compartir.']],
+['Cerámica & Oficios','Barro, madera, textil y saberes manuales.',[6,8,14,2],['Intercambio de esmaltes y pruebas de color.','¿Dónde consiguen arcilla por kilo?']],
+['Electrónica Casera','Sintetizadores, samples, grabación y experimentación.',[1,7,13,9],['Compartamos instrumentos raros y pedales.','Estoy armando un encuentro para producir en vivo.']],
+['Ciudad Dibujada','Arquitectura, urbanismo, dibujo y espacio público.',[12,0,11,5],['Dibujemos fachadas del barrio este finde.','¿Qué plaza necesita una intervención?']],
+['Vinilos & Escucha','Discos completos, rarezas y sesiones compartidas.',[13,1,4,7],['Sesión de escucha el viernes, lado A y lado B.','¿Qué disco te cambió la forma de escuchar música?']],
+['Huerta y Comunidad','Plantas, huertas urbanas y encuentros al aire libre.',[6,10,14,12],['Intercambiamos esquejes el domingo.','Buscamos un espacio para una huerta compartida.']]
+].map((g,i)=>({id:'showcase-group-'+(i+1),name:g[0],description:g[1],members:g[2],posts:g[3],isShowcase:true}));
+
 const demoComments=[
 [0,1,'La mejor forma de encontrar lugares. ¿Cómo se llama?'],[0,6,'Necesito una librería así cerca.'],[1,3,'Una que arranca con batería fuerte, siempre.'],[1,13,'Hoy: cualquiera de un recital en vivo.'],[2,14,'La sombra quedó buenísima.'],[3,10,'Confirmo, parecía una postal.'],[4,11,'Eso ya es un logro enorme jajaja.'],[5,7,'Me sumo si sale algo.'],[6,0,'Ahora necesito probar ese pan.'],[7,5,'Armemos uno para esta semana.'],[8,2,'Banco muchísimo reciclar ropa.'],[9,13,'La luna estuvo increíble.'],[10,3,'La perra es la verdadera protagonista.'],[11,4,'Guardá esa frase, por favor.'],[12,14,'Tiene toda la pinta de esconder una historia.'],[13,1,'Qué hallazgo. ¿Qué disco era?'],[14,6,'Ese es el mejor plan.']
 ].map((x,i)=>({id:'f0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),post_id:demoPosts[x[0]].id,user_id:demoPeople[x[1]].id,body:x[2],created_at:new Date(Date.now()-(i*39+5)*60000).toISOString(),isDemo:true}));
@@ -374,11 +423,10 @@ async function showPublicProfile(profileId,back='people'){
   const demoPerson=demoPeople.find(person=>person.id===profileId);
   if(demoPerson){
    const items=demoPosts.filter(post=>post.user_id===profileId);
-   const avatar=demoPerson.avatar_url;
-   const cards=items.map(post=>'<article class="public-post card"><div class="row" style="gap:10px"><img class="avatar" style="width:38px;height:38px" src="'+esc(avatar)+'" alt=""><strong>'+esc(demoPerson.display_name)+'</strong></div><div class="post">'+esc(post.body)+'</div><div class="public-post-date">'+new Date(post.created_at).toLocaleString('es-AR')+'</div><p class="small muted">Publicación de muestra</p></article>').join('');
-   host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover"></div><div class="public-profile-main"><img class="avatar public-profile-avatar" src="'+esc(avatar)+'" alt="Avatar ilustrado de '+esc(demoPerson.display_name)+'"><div class="public-profile-heading"><div class="eyebrow">PERFIL DE MUESTRA</div><h1>'+esc(demoPerson.display_name)+'</h1><p class="public-profile-bio">'+esc(demoPerson.bio)+'</p><div class="public-profile-meta">'+items.length+' publicaciones · Perfil de bienvenida</div></div></div></section><div class="public-posts-heading"><div><div class="eyebrow">EL ARCHIVO</div><h2>Publicaciones</h2></div><span class="small muted">Contenido de muestra</span></div><div class="public-post-list">'+cards+'</div>';
-   $('profileBack').onclick=()=>go(back);
-   return;
+   const peers=demoPeople.filter(person=>person.id!==profileId&&((person.id.charCodeAt(37)+profileId.charCodeAt(37))%4===0)).slice(0,4);
+   const cards=items.map(post=>'<article class="public-post card"><div class="row" style="gap:10px"><img class="avatar" style="width:38px;height:38px" src="'+esc(demoPerson.avatar_url)+'" alt=""><strong>'+esc(demoPerson.display_name)+'</strong></div><div class="post">'+esc(post.body)+'</div>'+(post.image_url?'<img class="post-media" src="'+esc(post.image_url)+'" alt="Obra o fotografía compartida" loading="lazy">':'')+'<div class="public-post-date">'+new Date(post.created_at).toLocaleString('es-AR')+'</div><p class="small muted">Contenido editorial de comunidad</p></article>').join('');
+   host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover" style="background-image:url(&quot;'+esc(demoPerson.cover_url)+'&quot;);background-size:cover;background-position:center"></div><div class="public-profile-main"><img class="avatar public-profile-avatar" src="'+esc(demoPerson.avatar_url)+'" alt=""><div class="public-profile-heading"><div class="eyebrow">'+esc(demoPerson.role)+'</div><h1>'+esc(demoPerson.display_name)+'</h1><p class="public-profile-bio">'+esc(demoPerson.bio)+'</p><div class="culture-artist">'+esc(demoPerson.discipline)+' · '+esc(demoPerson.style)+'</div><div class="public-profile-meta">Perfil editorial · '+items.length+' publicaciones</div></div></div></section><section class="culture-section"><div class="eyebrow">SOBRE SU TRABAJO</div><p>'+esc(demoPerson.bio)+'</p><div class="culture-links"><span>'+esc(demoPerson.discipline)+'</span><span>'+esc(demoPerson.style)+'</span></div><p class="small muted">Perfil ficticio de muestra: enlaces y actividad ilustran cómo se verá una comunidad creativa.</p></section><div class="public-posts-heading"><div><div class="eyebrow">PORTFOLIO</div><h2>Publicaciones</h2></div><span class="small muted">'+items.length+' aportes</span></div><div class="public-post-list">'+cards+'</div><section class="culture-section"><div class="eyebrow">CÍRCULO CREATIVO</div><h2>Personas con intereses afines</h2>'+peers.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.discipline)+' · '+esc(p.style)+'</div></div></div>').join('')+'</section>';
+   $('profileBack').onclick=()=>go(back);return;
   }
   const p=await db.from('profiles').select('id,display_name,bio,avatar_url,created_at').eq('id',profileId).maybeSingle();
   if(p.error)throw new Error('No pudimos cargar los datos del perfil: '+msg(p.error));

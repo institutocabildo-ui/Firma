@@ -242,8 +242,8 @@ document.addEventListener('click',e=>{
  if(!user){$('auth').classList.remove('hidden');$('app').classList.add('hidden');return}
  go(view);
 });
-let authMode='up';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
-$('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('up');
+let authMode='in';function setAuthMode(mode){authMode=mode;$('authError').textContent='';$('authStatus').classList.add('hidden');$('authTitle').textContent=mode==='up'?'Tu lugar en internet.':'Qué bueno verte de nuevo.';$('authLead').textContent=mode==='up'?'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.':'Entrá a FIRMA y seguí conectado con tu comunidad.';$('authSubmit').textContent=mode==='up'?'Crear cuenta gratis':'Entrar a FIRMA';$('authSwitchPrompt').textContent=mode==='up'?'¿Ya tenés cuenta?':'¿Todavía no tenés cuenta?';$('authSwitch').textContent=mode==='up'?'Entrar':'Crear cuenta';$('password').autocomplete=mode==='up'?'new-password':'current-password'}async function auth(){if(!db){$('authError').textContent='Falta configurar Supabase. Consultá README.';return}const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();if(!raw||!password){$('authError').textContent='Completá tu nombre de usuario y contraseña.';return}const legacyEmail=authMode==='in'&&raw.includes('@');if(!legacyEmail&&!/^[a-z0-9_]{3,20}$/.test(username)){$('authError').textContent='Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.';return}if(authMode==='up'&&password.length<6){$('authError').textContent='La contraseña debe tener al menos 6 caracteres.';return}const button=$('authSubmit');button.disabled=true;button.textContent='Un momento…';$('authError').textContent='';try{const internalEmail=username+'@users.firma.invalid';const r=authMode==='up'?await db.auth.signUp({email:internalEmail,password,options:{data:{username,display_name:username}}}):await db.auth.signInWithPassword({email:legacyEmail?raw:internalEmail,password});if(r.error){const m=msg(r.error);$('authError').textContent=/duplicate|unique|already registered/i.test(m)?'Ese nombre ya está ocupado. Elegí otro.':m;return}if(authMode==='up'&&!r.data.session){$('authError').textContent='Supabase todavía pide confirmación. Revisá que Confirm email esté desactivado en Authentication → Providers → Email.';return}await boot()}catch(e){$('authError').textContent=msg(e)}finally{button.disabled=false;button.textContent=authMode==='up'?'Crear cuenta gratis':'Entrar a FIRMA'}}
+$('authSubmit').onclick=()=>auth();$('authSwitch').onclick=()=>setAuthMode(authMode==='up'?'in':'up');$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};setAuthMode('in');
 let firmaBooting=false;
 async function boot(){
  if(firmaBooting)return;
@@ -1002,4 +1002,59 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   });
 }
 </script>
+
+<script>
+/* FIRMA! acceso independiente: el login no depende de que el resto de la red social termine de iniciar. */
+(function(){
+  function initAccess(){
+    const $=id=>document.getElementById(id);
+    const submit=$('authSubmit'),switcher=$('authSwitch');
+    if(!submit||!switcher||window.__firmaAccessReady)return;
+    window.__firmaAccessReady=true;
+    let mode='in',busy=false;
+    function setMode(next){
+      mode=next;
+      $('authTitle').textContent=mode==='in'?'Qué bueno verte de nuevo.':'Tu lugar en internet.';
+      $('authLead').textContent=mode==='in'?'Entrá a FIRMA y seguí conectado con tu comunidad.':'Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente.';
+      submit.textContent=mode==='in'?'Entrar a FIRMA':'Crear cuenta gratis';
+      switcher.textContent=mode==='in'?'Crear cuenta':'Entrar';
+      $('authSwitchPrompt').textContent=mode==='in'?'¿Todavía no tenés cuenta?':'¿Ya tenés cuenta?';
+      $('password').autocomplete=mode==='in'?'current-password':'new-password';
+      $('authError').textContent='';
+    }
+    function showError(message){$('authError').textContent=message;submit.disabled=false;busy=false;submit.textContent=mode==='in'?'Entrar a FIRMA':'Crear cuenta gratis'}
+    async function authenticate(){
+      if(busy)return;
+      const raw=$('email').value.trim(),password=$('password').value,username=raw.toLowerCase();
+      if(!raw||!password){showError('Completá tu nombre de usuario y contraseña.');return}
+      const legacy=mode==='in'&&raw.includes('@');
+      if(!legacy&&!/^[a-z0-9_]{3,20}$/.test(username)){showError('Usá entre 3 y 20 caracteres: letras sin acentos, números o guion bajo.');return}
+      if(mode==='up'&&password.length<6){showError('La contraseña debe tener al menos 6 caracteres.');return}
+      if(!window.supabase||!window.FIRMA_CONFIG?.url||!window.FIRMA_CONFIG?.anonKey){showError('No cargó el servicio de acceso. Revisá tu conexión y tocá Recargar.');return}
+      busy=true;submit.disabled=true;submit.textContent='Conectando…';$('authError').textContent='Conectando con FIRMA…';
+      try{
+        const client=window.supabase.createClient(window.FIRMA_CONFIG.url,window.FIRMA_CONFIG.anonKey);
+        const email=legacy?raw:username+'@users.firma.invalid';
+        const task=mode==='in'
+          ?client.auth.signInWithPassword({email,password})
+          :client.auth.signUp({email,password,options:{data:{username,display_name:username}}});
+        const result=await Promise.race([task,new Promise((_,reject)=>setTimeout(()=>reject(new Error('La conexión tardó demasiado. Revisá internet e intentá otra vez.')),15000))]);
+        if(result.error)throw result.error;
+        if(mode==='up'&&!result.data.session){showError('La cuenta se creó, pero Supabase pide confirmación por correo. Hay que desactivar la confirmación de email en el proyecto.');return}
+        $('authError').textContent='Acceso correcto. Abriendo FIRMA…';
+        location.reload();
+      }catch(error){showError(error?.message||'No pudimos iniciar sesión. Intentá otra vez.')}
+    }
+    document.addEventListener('click',event=>{
+      if(event.target.closest('#authSubmit')){event.preventDefault();event.stopImmediatePropagation();authenticate()}
+      if(event.target.closest('#authSwitch')){event.preventDefault();event.stopImmediatePropagation();setMode(mode==='in'?'up':'in')}
+    },true);
+    $('password').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();authenticate()}});
+    $('email').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('password').focus()}});
+    setMode('in');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAccess,{once:true});else initAccess();
+})();
+</script>
+
 </body></html>

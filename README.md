@@ -18,7 +18,7 @@ Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supab
 
 Si ya tenés una base Supabase creada, ejecutá una sola vez el archivo
 `supabase/migrations/20261205_blogger_social_core.sql` desde **SQL Editor** en el proyecto correcto.
-Esta migración agrega los campos de blog y enlaces, publicaciones de grupo, comentarios encadenables,
+Esta migración agrega los campos de blog y enlaces, publicaciones de grupo y comentarios,
 contactos internos y notificaciones de solicitudes/aceptaciones. También aplica reglas RLS para que
 las publicaciones de un grupo solo sean visibles y editables por sus integrantes.
 

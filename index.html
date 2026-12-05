@@ -404,6 +404,29 @@ const demoProfiles=[
 ["Eva Domínguez","Amante de los animales · Florida","Paseos con mi perro, plazas y fotos espontáneas. Siempre llevo una bolsita extra.","Animales","Perros","photo-1490750967868-88aa4486c946"]
 ];
 const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:x[0],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
+
+const generatedFirstNames=['Agustina','Alma','Amparo','Andrés','Antonia','Bautista','Belén','Bruno','Camila','Candela','Ciro','Clara','Delfina','Dante','Emilia','Emiliano','Felipe','Francisca','Gaspar','Guadalupe','Helena','Iñaki','Isabella','Joaquín','Josefina','Juan','Lara','León','Lucía','Manuel','Marina','Martín','Matías','Milagros','Mora','Nicolás','Olivia','Pilar','Ramiro','Renata','Salvador','Simón','Sofía','Tiziano','Uma','Valentina','Valentín','Violeta','Zoe'];
+const generatedSurnames=['Almada','Arce','Arias','Barrera','Benítez','Blanco','Bravo','Cabrera','Campos','Cardozo','Carrizo','Castro','Correa','Cruz','Díaz','Domínguez','Escobar','Figueroa','Flores','Franco','Gaitán','García','Giménez','Godoy','Herrera','Ibarra','Juárez','Ledesma','López','Luna','Maldonado','Medina','Molina','Montes','Morales','Navarro','Ojeda','Paredes','Paz','Pereyra','Quiroga','Ramos','Ríos','Roldán','Romero','Ruiz','Sosa','Suárez','Torres','Vega'];
+const generatedRoles=[
+['Música','Músico/a independiente','Indie / alternativo'],['Fotografía','Fotógrafo/a','Calle / documental'],['Arte visual','Artista visual','Pintura / collage'],['Diseño','Diseñador/a','Gráfico / editorial'],['Cine','Realizador/a audiovisual','Cortos / documental'],['Escritura','Escritor/a','Crónica / poesía'],['Cerámica','Ceramista','Torno / objetos'],['Skate','Skater','Street / cultura urbana'],['Danza','Bailarín/a','Contemporánea / urbana'],['Teatro','Actor / actriz','Teatro independiente'],['Cocina','Cocinero/a','Cocina casera'],['Ciclismo','Ciclista','Movilidad urbana'],['Moda','Diseñador/a textil','Ropa / upcycling'],['Tecnología','Desarrollador/a','Código creativo'],['Naturaleza','Naturalista','Plantas / aire libre'],['Arquitectura','Estudiante de arquitectura','Ciudad / espacios'],['Deporte','Deportista amateur','Fútbol / básquet'],['Ilustración','Ilustrador/a','Tinta / digital'],['Artesanía','Artesano/a','Oficios / reciclaje'],['Música','Productor/a musical','Electrónica / ambient']
+];
+const generatedPlaces=['Buenos Aires','Zona Norte','Munro','Florida','Olivos','Vicente López','San Martín','La Plata','CABA','Villa Urquiza','Saavedra','Palermo','San Isidro','Villa Ballester','Caseros','Chacarita','Colegiales','Martínez','Villa Adelina','Boedo'];
+const generatedBios=[
+'Comparto procesos, hallazgos y cosas que voy aprendiendo. Me gustan los proyectos colaborativos y conocer gente curiosa.',
+'Entre el trabajo, los amigos y las ideas que aparecen tarde. Siempre tengo algún proyecto empezado.',
+'Me interesa descubrir espacios independientes, aprender algo nuevo y compartir lo que hago sin demasiada vuelta.',
+'Subo pruebas, avances y momentos cotidianos. Prefiero lo auténtico a lo perfecto.',
+'Busco gente para intercambiar ideas, colaborar y descubrir música, arte y lugares nuevos.',
+'Aprendiendo sobre la marcha. Me gustan las ferias, los talleres y las conversaciones que se alargan.',
+'Trabajo a mi ritmo, experimento bastante y disfruto conocer otras formas de hacer las cosas.',
+'Un poco de oficio, un poco de curiosidad y muchas notas en el teléfono. Abierto/a a colaborar.'
+];
+for(let i=demoPeople.length;i<1000;i++){
+ const n=i-demoProfiles.length,first=generatedFirstNames[n%generatedFirstNames.length],last=generatedSurnames[Math.floor(n/generatedFirstNames.length)%generatedSurnames.length],role=generatedRoles[n%generatedRoles.length],place=generatedPlaces[(n*7)%generatedPlaces.length];
+ const display_name=first+' '+last;
+ demoPeople.push({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name,bio:generatedBios[(n*3)%generatedBios.length]+' '+place+'.',role:role[1]+' · '+place,discipline:role[0],style:role[2],avatar_url:demoAvatar(display_name,i),cover_url:'https://images.unsplash.com/'+demoProfiles[n%demoProfiles.length][5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true});
+}
+
 const demoTexts=[
 'Salí a caminar sin auriculares y terminé encontrando una librería escondida. A veces hay que perder un rato para encontrar algo.',
 'Pregunta seria: ¿qué canción les cambia el humor en menos de treinta segundos?',
@@ -677,7 +700,7 @@ async function loadContacts(){
  const accepted=rows.filter(x=>x.status==='accepted'),incoming=rows.filter(x=>x.status==='pending'&&x.recipient_id===user.id),outgoing=rows.filter(x=>x.status==='pending'&&x.requester_id===user.id);
  const personRow=(x,kind)=>{const id=x.requester_id===user.id?x.recipient_id:x.requester_id,p=people[id]||{},name=esc(p.display_name||'Usuario');return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong>'+name+'</strong><div class="personBio">'+esc(p.bio||'En tu círculo de FIRMA')+'</div></div>'+(kind==='incoming'?'<button class="btn primary" data-accept-contact="'+x.id+'">Aceptar</button><button class="btn" data-decline-contact="'+x.id+'">Ahora no</button>':kind==='outgoing'?'<span class="small muted">Solicitud enviada</span>':'<span class="small muted">✓ Contacto</span>')+'</div>'};
  const sampleState=JSON.parse(localStorage.getItem('firma_sample_contact_requests')||'{}');
- const sampleHtml='<section class="culture-section"><div class="eyebrow">COMUNIDAD DE MUESTRA · PERFILES AUTOMATIZADOS</div><h3>Solicitudes de muestra · 50</h3><p class="small muted">Estas solicitudes son simuladas para probar la experiencia. No son cuentas reales ni se enviaron a Supabase.</p>'+demoPeople.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.role)+' · '+esc(p.discipline)+'</div></div><span class="small muted">'+(sampleState[p.id]?'✓ Aceptada en demo':'Quiere agregarte')+'</span><button class="btn" data-sample-accept="'+p.id+'" '+(sampleState[p.id]?'disabled':'')+'>'+(sampleState[p.id]?'Aceptada':'Aceptar')+'</button></div>').join('')+'</section>';
+ const sampleHtml='<section class="culture-section"><div class="eyebrow">COMUNIDAD DE MUESTRA · PERFILES AUTOMATIZADOS</div><h3>Solicitudes de muestra · 50</h3><p class="small muted">Estas solicitudes son simuladas para probar la experiencia. No son cuentas reales ni se enviaron a Supabase.</p>'+demoPeople.slice(0,50).map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong>'+esc(p.display_name)+'</strong><div class="personBio">'+esc(p.role)+' · '+esc(p.discipline)+'</div></div><span class="small muted">'+(sampleState[p.id]?'✓ Aceptada en demo':'Quiere agregarte')+'</span><button class="btn" data-sample-accept="'+p.id+'" '+(sampleState[p.id]?'disabled':'')+'>'+(sampleState[p.id]?'Aceptada':'Aceptar')+'</button></div>').join('')+'</section>';
  box.innerHTML=sampleHtml+(incoming.length?'<h3>Solicitudes reales recibidas</h3>'+incoming.map(x=>personRow(x,'incoming')).join(''):'')+(accepted.length?'<h3>Mis contactos reales · '+accepted.length+'</h3>'+accepted.map(x=>personRow(x,'accepted')).join(''):'')+(outgoing.length?'<h3>Solicitudes reales enviadas</h3>'+outgoing.map(x=>personRow(x,'outgoing')).join(''):'')+(!rows.length?'<p class="small muted">Todavía no tenés solicitudes reales en Supabase.</p>':'');
  box.querySelectorAll('[data-sample-accept]').forEach(b=>b.onclick=()=>{const state=JSON.parse(localStorage.getItem('firma_sample_contact_requests')||'{}');state[b.dataset.sampleAccept]=true;localStorage.setItem('firma_sample_contact_requests',JSON.stringify(state));loadContacts()});
  box.querySelectorAll('[data-accept-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.acceptContact,'accepted'));
@@ -696,33 +719,42 @@ async function respondContact(id,status){
  if(r.error){alert('No se pudo actualizar la solicitud: '+msg(r.error));return}
  await loadContacts();
 }
+let peopleSearchCache=[],peopleRealCache=[],peoplePage=0;
 async function searchPeople(){
- const q=$('peopleQuery').value.trim();if(q.length<2){$('peopleResults').textContent='Escribí al menos 2 letras para buscar.';return}
- $('peopleResults').textContent='Buscando en toda la comunidad…';
- const norm=x=>String(x||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es');
- const local=demoPeople.filter(p=>[p.display_name,p.bio,p.role,p.discipline,p.style].some(v=>norm(v).includes(norm(q))));
- const safe=q.replace(/[,%_]/g,' ').trim();
- const r=await db.from('profiles').select('id,display_name,bio,avatar_url').ilike('display_name','%'+safe+'%').neq('id',user.id).order('display_name').limit(50);
- if(r.error){$('peopleResults').textContent='No se pudo buscar: '+msg(r.error);return}
- const ownName=String(currentProfileName||'').trim().toLocaleLowerCase('es');
- const visiblePeople=(r.data||[]).filter(p=>String(p.display_name||'').trim().toLocaleLowerCase('es')!==ownName);
- const realHtml=visiblePeople.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn primary" data-add-contact="'+p.id+'">＋ Agregar contacto</button><button class="btn" data-private="'+p.id+'" data-name="'+esc(p.display_name)+'">Firma privada</button></div>').join('');
- const demoHtml=local.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.role)+' · '+esc(p.discipline)+'</div><div class="small muted">'+esc(p.style)+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver portfolio ↗</button></div><span class="small muted">Perfil editorial</span></div>').join('');
- if(!realHtml&&!demoHtml){$('peopleResults').textContent='No encontramos coincidencias. Probá con otro nombre, arte o interés.';return}
- $('peopleResults').innerHTML=(demoHtml?'<div class="eyebrow">CREADORES PARA DESCUBRIR</div>'+demoHtml:'')+(realHtml?'<div class="eyebrow" style="margin-top:18px">PERSONAS DE LA COMUNIDAD</div>'+realHtml:'');
+ const q=$('peopleQuery').value.trim(),norm=x=>String(x||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es');
+ $('peopleResults').textContent='Preparando perfiles…';
+ peopleSearchCache=demoPeople.filter(p=>!q||[p.display_name,p.bio,p.role,p.discipline,p.style].some(v=>norm(v).includes(norm(q))));
+ peopleRealCache=[];
+ if(q.length>=2){
+  const safe=q.replace(/[,%_]/g,' ').trim();
+  const r=await db.from('profiles').select('id,display_name,bio,avatar_url').ilike('display_name','%'+safe+'%').neq('id',user.id).order('display_name').limit(50);
+  if(r.error){$('peopleResults').textContent='No se pudo buscar en las cuentas reales: '+msg(r.error);return}
+  const ownName=String(currentProfileName||'').trim().toLocaleLowerCase('es');
+  peopleRealCache=(r.data||[]).filter(p=>String(p.display_name||'').trim().toLocaleLowerCase('es')!==ownName);
+ }
+ peoplePage=0;renderPeopleResults();
+}
+function renderPeopleResults(){
+ const host=$('peopleResults'),pageSize=24,shown=peopleSearchCache.slice(0,(peoplePage+1)*pageSize);
+ const demoHtml=shown.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.role)+' · '+esc(p.discipline)+'</div><div class="small muted">'+esc(p.style)+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><span class="small muted">DEMO</span></div>').join('');
+ const realHtml=peopleRealCache.map(p=>'<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn primary" data-add-contact="'+p.id+'">＋ Agregar contacto</button><button class="btn" data-private="'+p.id+'" data-name="'+esc(p.display_name)+'">Firma privada</button></div>').join('');
+ if(!demoHtml&&!realHtml){host.textContent='No encontramos coincidencias. Probá con otro nombre, arte o interés.';return}
+ host.innerHTML=(demoHtml?'<div class="eyebrow">EXPLORAR CREADORES · '+peopleSearchCache.length+' PERFILES DE MUESTRA</div>'+demoHtml+(shown.length<peopleSearchCache.length?'<button class="btn" id="peopleLoadMore" type="button">Ver más perfiles ('+(peopleSearchCache.length-shown.length)+' restantes)</button>':''):'')+(realHtml?'<div class="eyebrow" style="margin-top:18px">PERSONAS DE LA COMUNIDAD</div>'+realHtml:'');
  document.querySelectorAll('[data-open-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.openProfile,'people'));
  document.querySelectorAll('.profile-link').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'people'));
  document.querySelectorAll('[data-private]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.private,b.dataset.name));
  document.querySelectorAll('[data-add-contact]').forEach(b=>b.onclick=()=>addContact(b.dataset.addContact,b));
+ const more=$('peopleLoadMore');if(more)more.onclick=()=>{peoplePage++;renderPeopleResults()};
 }
+
 $('searchPeople').onclick=searchPeople;$('peopleQuery').addEventListener('keydown',e=>{if(e.key==='Enter')searchPeople()});
 $('notificationBell').onclick=()=>{if(user)go('notifications')};
 $('markNotificationsRead').onclick=async()=>{if(!user)return;const r=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).is('read_at',null);if(r.error){alert('No se pudieron marcar como leídas: '+msg(r.error));return}await loadNotifications()};
 async function refreshNotificationCount(){
  if(!user)return;const badge=$('notificationBadge'),dot=$('dockNotificationDot');
  const result=await db.from('notifications').select('id',{count:'exact',head:true}).eq('recipient_id',user.id).is('read_at',null);
- if(result.error){if(badge){badge.textContent=String(demoPeople.length);badge.title='Solicitudes de muestra automatizadas';badge.classList.remove('hidden')}if(dot)dot.classList.remove('hidden');console.warn('FIRMA notification count:',result.error);return}
- const count=(result.count||0)+demoPeople.length;if(badge){badge.textContent=count>99?'99+':String(count);badge.title='Incluye '+demoPeople.length+' solicitudes de muestra automatizadas';badge.classList.toggle('hidden',count===0)}
+ if(result.error){if(badge){badge.textContent=String(Math.min(demoPeople.length,50));badge.title='Solicitudes de muestra automatizadas';badge.classList.remove('hidden')}if(dot)dot.classList.remove('hidden');console.warn('FIRMA notification count:',result.error);return}
+ const count=(result.count||0)+Math.min(demoPeople.length,50);if(badge){badge.textContent=count>99?'99+':String(count);badge.title='Incluye 50 solicitudes de muestra automatizadas';badge.classList.toggle('hidden',count===0)}
  if(dot)dot.classList.toggle('hidden',count===0);
 }
 async function loadNotifications(){
@@ -734,7 +766,7 @@ async function loadNotifications(){
  const ids=[...new Set(notificationRows.map(x=>x.actor_id).filter(Boolean))];let people={};
  if(ids.length){const profiles=await db.from('profiles').select('id,display_name,avatar_url').in('id',ids);(profiles.data||[]).forEach(p=>people[p.id]=p)}
  const realItems=notificationRows.map(n=>{const person=people[n.actor_id]||{},name=esc(person.display_name||'Alguien');let label=n.type==='private_signature'?'te dejó una firma privada':n.type==='contact_request'?'quiere agregarte a sus contactos':n.type==='new_contact'?'aceptó tu solicitud de contacto':n.type==='new_follower'?'empezó a seguirte':n.type==='guestbook_signature'?'dejó una firma en tu perfil':n.type==='post_signature'?'dejó una firma en tu publicación':'comentó tu publicación';const target=['private_signature','contact_request','new_contact','new_follower','guestbook_signature'].includes(n.type)?'people':'home';return '<button class="notification-item '+(n.read_at?'':'unread')+'" type="button" data-notification-id="'+n.id+'" data-notification-view="'+target+'"><img class="avatar" src="'+esc(person.avatar_url||avatarFallback(person.display_name))+'" alt=""><span class="notification-copy"><strong>'+name+'</strong> '+label+'<small>'+new Date(n.created_at).toLocaleString('es-AR')+'</small></span><span class="notification-arrow">›</span></button>'}).join('');
- const sampleItems='<div class="eyebrow" style="padding:14px 8px 6px">SOLICITUDES DE MUESTRA · PERFILES AUTOMATIZADOS</div>'+demoPeople.map(p=>'<button class="notification-item unread" type="button" data-demo-request="'+p.id+'"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><span class="notification-copy"><strong>'+esc(p.display_name)+'</strong> te envió una solicitud de contacto de muestra<small>Actividad simulada · perfil automatizado</small></span><span class="notification-arrow">›</span></button>').join('');
+ const sampleItems='<div class="eyebrow" style="padding:14px 8px 6px">SOLICITUDES DE MUESTRA · PERFILES AUTOMATIZADOS</div>'+demoPeople.slice(0,50).map(p=>'<button class="notification-item unread" type="button" data-demo-request="'+p.id+'"><img class="avatar" src="'+esc(p.avatar_url)+'" alt=""><span class="notification-copy"><strong>'+esc(p.display_name)+'</strong> te envió una solicitud de contacto de muestra<small>Actividad simulada · perfil automatizado</small></span><span class="notification-arrow">›</span></button>').join('');
  host.innerHTML=realItems+sampleItems;
  host.querySelectorAll('[data-notification-id]').forEach(button=>button.onclick=async()=>{await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',button.dataset.notificationId).eq('recipient_id',user.id);if(button.dataset.notificationView==='people'){go('people');privateInbox()}else go('home');await refreshNotificationCount()});
  host.querySelectorAll('[data-demo-request]').forEach(button=>button.onclick=()=>{go('people');loadContacts()});

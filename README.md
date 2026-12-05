@@ -1,48 +1,44 @@
-# FIRMA! — The Social Underground (v44)
+# FIRMA! — documentación del proyecto
 
-Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supabase.
+FIRMA! es una aplicación social web conectada a Supabase. Esta documentación describe el estado del código; no implica que las migraciones de esta rama estén aplicadas en producción.
 
-## Qué incluye esta primera versión
+## Funciones presentes en el frontend
 - Registro e inicio de sesión con Supabase Auth.
-- Perfil básico.
-- Muro compartido con publicaciones de texto o URL de imagen.
-- Comentarios ("firmas").
-- Creación y adhesión a grupos.
-- Mensajería privada básica entre IDs de usuario.
+- Perfiles con nombre visible, biografía y avatar.
+- Muro compartido con publicaciones de texto, fotos y videos.
+- Firmas públicas en publicaciones y correspondencia privada entre dos personas.
+- Grupos y membresías.
+- Notificaciones para firmas privadas, comentarios y firmas del muro.
+- Contactos y solicitudes de amistad mediante `supabase/contacts.sql`.
 
-**Importante:** es una primera versión funcional en construcción, no una red social lista para producción. El chat es básico y se actualiza periódicamente. Búsqueda de contactos por email, subida directa de fotos, moderación, reportes, bloqueo, notificaciones y presencia real todavía no están implementados. Para abrir un chat se necesita el UUID del otro usuario.
+**Importante:** las firmas privadas son correspondencia, no un chat en tiempo real. La pantalla de grupos no incluye todavía conversación grupal. Los personajes automatizados que aparecen en un piloto visual no equivalen a bots conectados al muro compartido. FIRMA todavía no tiene integración directa con la API de SoundCloud.
 
-## 1. Crear Supabase
-1. Creá un proyecto en https://supabase.com/.
-2. Abrí **SQL Editor**.
-3. Abrí `supabase/schema.sql` de este repositorio, copiá todo y ejecutalo.
-4. En **Project Settings → API** (o **API Keys**), copiá **Project URL** y clave **anon/public**. Nunca uses `service_role`.
+## Configuración inicial de Supabase
+1. Crear un proyecto de Supabase.
+2. Ejecutar `supabase/schema.sql` en SQL Editor.
+3. Ejecutar `supabase/contacts.sql` para habilitar solicitudes y aceptación de contactos.
+4. Configurar `config.js` con el Project URL y la clave pública/anon. Nunca colocar una `service_role` o secret key en el frontend.
+5. Revisar Authentication → Providers → Email y las políticas RLS antes de habilitar usuarios reales.
 
-## 2. Configurar la app
-Editá `config.js` en GitHub y reemplazá:
-- `PEGAR_SUPABASE_PROJECT_URL` por el Project URL.
-- `PEGAR_SUPABASE_ANON_PUBLIC_KEY` por la clave anon/public.
+Las migraciones dentro de `supabase/migrations/` son cambios incrementales. Deben revisarse y aplicarse en el proyecto de destino en el orden indicado. No ejecutar una migración de esta rama sobre producción sin una copia de seguridad y una verificación previa.
 
-La clave anon/public está pensada para el navegador; la seguridad depende de las políticas RLS del SQL. Nunca publiques una service_role key.
+## Archivos principales
+- `index.html`: aplicación web y lógica principal.
+- `enhancements.js`: mejoras progresivas de formularios y multimedia.
+- `config.js`: configuración pública del cliente Supabase.
+- `sw.js`: service worker y versión de caché.
+- `supabase/schema.sql`: tablas, funciones, políticas RLS y almacenamiento inicial.
+- `supabase/contacts.sql`: solicitudes de contacto y permisos asociados.
+- `supabase/migrations/`: cambios incrementales de base de datos.
 
-En Supabase Auth, revisá **Authentication → Providers → Email**. Si la confirmación de email está activada, cada usuario deberá confirmar su correo antes de iniciar sesión.
+## Pruebas antes de publicar
+- Probar registro, inicio y cierre de sesión.
+- Probar lectura y edición de perfil con dos cuentas distintas.
+- Verificar que WhatsApp/Instagram no se puedan leer con una consulta directa a `profiles`.
+- Probar que el enlace de contacto solo se entregue después de firmas privadas en ambas direcciones.
+- Probar subida de JPG, PNG, WEBP, GIF, MP4, WEBM y MOV; confirmar mensajes claros para formatos no admitidos.
+- Probar muro, comentarios, grupos, contactos y notificaciones desde dos dispositivos.
+- Confirmar que el service worker entrega la versión nueva y no conserva scripts antiguos.
 
-## 3. Publicar en Vercel
-1. Entrá en https://vercel.com/ y elegí **Add New → Project**.
-2. Importá el repositorio `institutocabildo-ui/Firma` desde GitHub.
-3. Framework Preset: **Other**.
-4. Build Command: vacío.
-5. Output Directory: `.` (raíz del repositorio).
-6. Presioná **Deploy**.
-
-El enlace público aparecerá en el panel de Vercel. Los cambios en la rama principal pueden disparar deploys automáticos.
-
-## 4. Prueba inicial
-Abrí el enlace de Vercel en dos teléfonos/navegadores. Registrá dos cuentas distintas, confirmá los emails si corresponde y probá publicar y comentar.
-
-Para probar mensajes, cada cuenta necesita el UUID de la otra. Se consulta en Supabase: **Table Editor → profiles**. No compartas contraseñas ni claves privadas.
-
-## Archivos
-- `index.html`: aplicación web.
-- `config.js`: configuración pública de Supabase.
-- `supabase/schema.sql`: tablas, trigger de perfil y políticas RLS.
+## SoundCloud
+El primer alcance recomendado es permitir que artistas agreguen su perfil y compartan enlaces de SoundCloud como publicaciones. Los reproductores embebidos y la API OAuth requieren una revisión separada de permisos, términos y credenciales; no descargar ni volver a alojar audio de SoundCloud.

@@ -421,7 +421,7 @@ async function publishGroupPost(groupId){
   }
   const result=await db.from('posts').insert({user_id:user.id,group_id:groupId,title:title||null,body,link_url:link||null,image_url,media_type,post_type:title?'blog':media_type==='video'?'video':media_type==='image'?'photo':link&&!body?'link':'note'});
   if(result.error)throw result.error;
-  $('groupPostTitle').value='';$('groupPostBody').value='';$('groupPostLink').value='';$('groupPostMedia').value='';$('groupPostPreview').replaceChildren();$('groupPostPreview').classList.add('hidden');status.textContent='Publicado en la comunidad.';await renderGroupPosts(groupId);
+  $('groupPostTitle').value='';$('groupPostBody').value='';$('groupPostLink').value='';$('groupPostMedia').value='';const preview=$('groupPostPreview');if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl}preview.replaceChildren();preview.classList.add('hidden');status.textContent='Publicado en la comunidad.';await renderGroupPosts(groupId);
  }catch(error){status.textContent='No se pudo publicar: '+msg(error)}
  finally{button.disabled=false;button.textContent='Publicar en el grupo'}
 }
@@ -437,7 +437,7 @@ async function openGroup(groupId,groupName,description=''){
  $('closeGroupDetail').onclick=()=>{host.classList.add('hidden');activeGroupId=null};
  $('leaveGroup').onclick=async()=>{if(!confirm('¿Querés salir de este grupo?'))return;const result=await db.from('group_members').delete().eq('group_id',groupId).eq('user_id',user.id);if(result.error){alert('No se pudo salir del grupo: '+msg(result.error));return}activeGroupId=null;groups()};
  $('groupPostPublish').onclick=()=>publishGroupPost(groupId);
- let groupPreviewUrl=null;$('groupPostMedia').onchange=()=>{const host=$('groupPostPreview');host.replaceChildren();if(groupPreviewUrl)URL.revokeObjectURL(groupPreviewUrl);const file=$('groupPostMedia').files?.[0];if(!file){host.classList.add('hidden');return}groupPreviewUrl=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=groupPreviewUrl;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa para el grupo';host.append(media);host.classList.remove('hidden')};
+ let groupPreviewUrl=null;$('groupPostMedia').onchange=()=>{const host=$('groupPostPreview');host.replaceChildren();if(groupPreviewUrl)URL.revokeObjectURL(groupPreviewUrl);delete host.dataset.objectUrl;const file=$('groupPostMedia').files?.[0];if(!file){host.classList.add('hidden');return}groupPreviewUrl=URL.createObjectURL(file);host.dataset.objectUrl=groupPreviewUrl;const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=groupPreviewUrl;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa para el grupo';host.append(media);host.classList.remove('hidden')};
  renderGroupPosts(groupId);
  host.querySelectorAll('[data-group-contact]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.groupContact,b.dataset.groupContactName));
 }

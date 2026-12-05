@@ -617,13 +617,16 @@ async function boot(){
  if(!db){$('authError').textContent='No pudimos conectar con el servicio de acceso. Recargá la página en unos segundos.';return}
  firmaBooting=true;
  try{
-  const result=await Promise.race([
-   db.auth.getSession(),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error('La conexión está tardando demasiado. Revisá tu conexión y volvé a intentar.')),9000))
-  ]);
+  const result=await db.auth.getSession();
   if(result.error)throw result.error;
-  user=result.data.session?.user;
-  if(!user)return;
+  user=result.data.session?.user||null;
+  if(!user){
+   $('app').classList.add('hidden');
+   $('auth').classList.remove('hidden');
+   $('logout').classList.add('hidden');
+   $('notificationBell').classList.add('hidden');
+   return;
+  }
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
   $('logout').classList.remove('hidden');
@@ -632,10 +635,8 @@ async function boot(){
   profileLoad().catch(error=>console.warn('FIRMA profile load:',error));
   refreshNotificationCount().catch(error=>console.warn('FIRMA notifications:',error));
  }catch(error){
-  user=null;
-  $('app').classList.add('hidden');
-  $('auth').classList.remove('hidden');
-  $('authError').textContent='No pudimos terminar de iniciar FIRMA: '+msg(error);
+  console.error('FIRMA auth restore:',error);
+  $('authError').textContent='No pudimos verificar la sesión. Revisá la conexión y volvé a intentar; no cerramos tu sesión.';
  }finally{firmaBooting=false}
 }
 async function profileLoad(){if(!user)return;let r=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!r.data)r=await db.from('profiles').upsert({id:user.id,display_name:user.user_metadata?.display_name||user.email.split('@')[0]}).select().single();if(r.error){console.error(r.error);return}const p=r.data;currentProfileName=String(p.display_name||'').trim();$('sideName').textContent=p.display_name;$('profileName').textContent=p.display_name;$('myAvatar').src=p.avatar_url||avatarFallback(p.display_name);$('editName').value=p.display_name||'';$('editBio').value=p.bio||'';myPosts()}
@@ -1195,7 +1196,19 @@ async function composePrivateSignature(id,name){
 }
 async function togglePostSignature(postId){const found=await db.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',user.id).maybeSingle();if(found.error){alert(msg(found.error));return}const r=found.data?await db.from('post_signatures').delete().eq('post_id',postId).eq('user_id',user.id):await db.from('post_signatures').insert({post_id:postId,user_id:user.id});if(r.error)alert(msg(r.error));else feed()}
 window.setInterval(()=>{if(user){refreshNotificationCount();if(!$('notificationsView').classList.contains('hidden'))loadNotifications()}},30000);
-if(db){db.auth.onAuthStateChange((e,s)=>{if(s?.user&&!user){user=s.user;boot()}});boot()}
+if(db){
+ db.auth.onAuthStateChange((event,session)=>{
+  user=session?.user||null;
+  if(user){boot();return}
+  if(event==='SIGNED_OUT'){
+   $('app').classList.add('hidden');
+   $('auth').classList.remove('hidden');
+   $('logout').classList.add('hidden');
+   $('notificationBell').classList.add('hidden');
+  }
+ });
+ boot();
+}
 
 /* FIRMA! CULTURA — perfiles artistas, música, firmas y grupos con muro */
 const cultureStyle=document.createElement('style');

@@ -1,111 +1,74 @@
-/* FIRMA! Universo social de demostración.
- * Personajes ficticios, actividad local al dispositivo y sin escrituras en Supabase.
- * No crea cuentas Auth, perfiles falsos, publicaciones ni comentarios en la base real.
+/* FIRMA! Universo social — demostración local, con bots claramente identificados.
+ * No crea cuentas Auth falsas ni escribe actividad automatizada en tablas reales.
  */
 (() => {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
-  const KEY = 'firma_demo_universe_v1';
-  const bots = [
-    {id:'lola',name:'Lola Rivas',handle:'@lolask8',tag:'SKATE · MÚSICA',bio:'Anda en skate, escucha indie y siempre tiene un meme para cada situación.',color:'#e98b64',hello:'Ey, ¡bienvenido al universo! ¿Sos más de skate o de música?',replies:['Jajaja, banco. ¿Qué estás escuchando últimamente?','Eso da para una charla larga. Tirame tu opinión sin filtro.','Banco esa energía. Acá venimos a compartir, no a posar.','Tengo una teoría bastante discutible sobre eso 😅']},
-    {id:'tomi',name:'Tomi Acosta',handle:'@tomidebarrio',tag:'SOUTH PARK · MEMES',bio:'Humor absurdo, animación y debates que no llevan a ninguna parte (pero entretienen).',color:'#7f9bd8',hello:'Buenas. Pregunta importante: ¿humor absurdo o humor inteligente? Se puede elegir ambos.',replies:['No esperaba esa respuesta, pero la respeto jajaja.','Esto merece un debate en el grupo.','Te voy a discutir un poquito solo por deporte.','Jajaj, excelente punto. Igual no me convenciste del todo.']},
-    {id:'mica',name:'Mica Ferreyra',handle:'@micapixel',tag:'BOB ESPONJA · DIBUJO',bio:'Fan de la animación, dibuja en los márgenes y colecciona referencias de internet.',color:'#d9b45f',hello:'Holaa ✨ ¿Qué serie animada nunca te cansás de ver?',replies:['SÍ. Hay capítulos que envejecieron demasiado bien.','Me encanta cuando una conversación arranca por una pavada y termina en filosofía.','Necesito que eso sea un sticker.','Jajaja, te entiendo perfectamente.']},
-    {id:'fran',name:'Fran Méndez',handle:'@franruedas',tag:'SKATE · CALLE',bio:'Sale a patinar cuando puede. Le gustan las tablas gastadas y la música fuerte.',color:'#79a88d',hello:'Qué onda. ¿Patinás o te gusta mirar videos de skate?',replies:['La calle siempre tiene una historia distinta.','Un día hay que armar una juntada de skate (en el grupo, por ahora).','Banco. Lo importante es salir y probar.','Jajaja, clásico. A todos nos pasó alguna vez.']},
-    {id:'agus',name:'Agus Luna',handle:'@agus.enloop',tag:'MÚSICA · INTERNET',bio:'Arma playlists, descubre bandas chicas y manda canciones a cualquier hora.',color:'#ad8acb',hello:'Buenas! Estoy armando una playlist colaborativa imaginaria. ¿Qué tema no puede faltar?',replies:['Anotadísimo para la playlist.','Temazo. Tiene una vibra muy particular.','Te paso una recomendación ficticia: buscá algo fuera de tu algoritmo habitual.','Me gusta ese criterio musical.']},
-    {id:'niko',name:'Niko Paz',handle:'@nikopaz',tag:'MEMES · CULTURA WEB',bio:'Vive encontrando rincones raros de internet. Especialista en opiniones innecesarias.',color:'#c987a0',hello:'Hola! Llegaste justo: estamos discutiendo cuál fue la mejor época de internet.',replies:['Internet era más raro antes. Y eso era parte de la gracia.','No coincido, pero te doy el punto por argumentar.','Eso es muy específico. Me encanta.','Jajajaja, lo voy a pensar y vuelvo con una respuesta.']}
-  ];
-  const css = `
-    #firmaUniverse{margin-top:14px}
-    #firmaUniverse .universe-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-    #firmaUniverse .demo-label{display:inline-flex;align-items:center;border:1px solid #3973a8;border-radius:999px;padding:4px 8px;color:#8fc5ff;font:10px 'DM Mono',monospace;letter-spacing:.5px}
-    #firmaUniverse .bot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-    #firmaUniverse .bot-card{min-width:0;border:1px solid #244a70;border-radius:15px;padding:12px;background:#0b1d34;color:#f5f8ff}
-    #firmaUniverse .bot-top{display:flex;align-items:center;gap:9px}
-    #firmaUniverse .bot-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#101827;font-weight:800;flex:none}
-    #firmaUniverse .bot-name{font-weight:700;font-size:14px}
-    #firmaUniverse .bot-handle{font-size:10px;color:#9bb0ca}
-    #firmaUniverse .bot-bio{font-size:12px;color:#b8c8dc;line-height:1.45;margin:9px 0;min-height:50px}
-    #firmaUniverse .bot-tag{font:10px 'DM Mono',monospace;color:#8fc5ff;letter-spacing:.3px}
-    #firmaUniverse .bot-card button{width:100%;margin-top:10px}
-    #firmaBotChat{margin-top:14px;border:1px solid #28517c;border-radius:16px;overflow:hidden;background:#081a30}
-    #firmaBotChat.hidden{display:none}
-    #firmaBotChat .chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid #244a70}
-    #firmaBotChat .chat-log{padding:12px;max-height:280px;overflow:auto}
-    #firmaBotChat .chat-msg{max-width:88%;padding:9px 11px;margin:7px 0;border-radius:12px;background:#173553;color:#f5f8ff;font-size:13px;line-height:1.45;white-space:pre-wrap}
-    #firmaBotChat .chat-msg.mine{margin-left:auto;background:#24558a}
-    #firmaBotChat .chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #244a70}
-    #firmaBotChat .chat-compose input{margin:0;min-width:0}
-    #firmaBotChat .chat-note{padding:0 12px 10px;color:#9bb0ca;font-size:10px}
-    #firmaCreatorBadge{display:inline-flex;align-items:center;margin:7px 0 0;padding:6px 10px;border-radius:999px;background:#123b62;color:#a9d7ff;border:1px solid #28669b;font:10px 'DM Mono',monospace;letter-spacing:.5px}
-    @media(max-width:520px){#firmaUniverse .bot-grid{grid-template-columns:1fr}#firmaUniverse .bot-bio{min-height:0}}
-    /* Estética oscura inspirada en X: negro, grises y azul de acción */
-    :root{--bg:#000000;--panel:#16181c;--line:#2f3336;--paper:#e7e9ea;--muted:#71767b;--orange:#1d9bf0;--blue:#1d9bf0}
-    body{background:#000;color:#e7e9ea}
-    .top{background:rgba(0,0,0,.94);border-bottom-color:#2f3336}
-    .card{background:#16181c;border-color:#2f3336;border-radius:16px}
-    .field{background:#000;border-color:#2f3336;color:#e7e9ea;border-radius:10px}
-    .btn,.nav button{background:#16181c;border-color:#2f3336;color:#e7e9ea}
-    .btn.primary,.nav button.active,.primary{background:#1d9bf0!important;border-color:#1d9bf0!important;color:#fff!important}
-    .post-card{background:#000;border-color:#2f3336}
-    .comment,.groupitem{border-color:#2f3336}
-    .mobile-dock{background:rgba(0,0,0,.96);border-top:1px solid #2f3336}
-    #firmaUniverse .bot-card{background:#16181c;border-color:#2f3336}
-    #firmaBotChat{background:#000;border-color:#2f3336}
-    #firmaBotChat .chat-head,#firmaBotChat .chat-compose{border-color:#2f3336}
-    #firmaBotChat .chat-msg{background:#202327;color:#e7e9ea}
-    #firmaBotChat .chat-msg.mine{background:#173a56}
-    #firmaCreatorBadge{background:#102a3d;color:#8ecdf7;border-color:#1d9bf0}
-  `;
-  function addStyle(){if($('firma-universe-style'))return;const s=document.createElement('style');s.id='firma-universe-style';s.textContent=css;document.head.append(s)}
-  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}
-  function save(data){try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}}
-  let state=load(),active=null;
-  const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const initials=(name)=>name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  function ensurePanel(){
-    const view=$('peopleView');if(!view||$('firmaUniverse'))return;
-    const panel=document.createElement('section');panel.id='firmaUniverse';panel.className='card';
-    panel.innerHTML='<div class="universe-head"><div><div class="eyebrow">EL UNIVERSO FIRMA</div><h2>Gente con tus mismos intereses</h2><p class="small muted">Personajes ficticios para probar conversaciones y botones.</p></div><span class="demo-label">DEMO AUTOMATIZADA</span></div><div class="bot-grid" id="firmaBotGrid"></div><div id="firmaBotChat" class="hidden"></div>';
-    view.append(panel);
-    renderBots();
-  }
-  function renderBots(){
-    const grid=$('firmaBotGrid');if(!grid)return;
-    grid.innerHTML=bots.map(b=>'<article class="bot-card"><div class="bot-top"><div class="bot-avatar" style="background:'+b.color+'">'+initials(b.name)+'</div><div><div class="bot-name">'+esc(b.name)+'</div><div class="bot-handle">'+esc(b.handle)+'</div></div></div><div class="bot-tag">'+esc(b.tag)+'</div><p class="bot-bio">'+esc(b.bio)+'</p><span class="demo-label">PERSONAJE AUTOMATIZADO</span><button type="button" class="btn primary" data-bot-open="'+b.id+'">Hablar</button></article>').join('');
-    grid.querySelectorAll('[data-bot-open]').forEach(btn=>btn.addEventListener('click',()=>openChat(btn.dataset.botOpen)));
-  }
-  function openChat(id){
-    const bot=bots.find(x=>x.id===id);if(!bot)return;active=id;
-    state.chats=state.chats||{};
-    if(!state.chats[id])state.chats[id]=[{from:'bot',body:bot.hello,at:Date.now()}];
-    save(state);renderChat();
-  }
-  function renderChat(){
-    const bot=bots.find(x=>x.id===active),host=$('firmaBotChat');if(!bot||!host)return;
-    host.classList.remove('hidden');
-    const rows=(state.chats?.[active]||[]).map(m=>'<div class="chat-msg '+(m.from==='me'?'mine':'')+'">'+esc(m.body)+'</div>').join('');
-    host.innerHTML='<div class="chat-head"><div><strong>'+esc(bot.name)+'</strong><div class="small muted">Conversación de demostración</div></div><button type="button" class="btn" id="firmaBotClose">Cerrar</button></div><div class="chat-log" id="firmaBotLog">'+rows+'</div><form class="chat-compose" id="firmaBotForm"><input class="field grow" id="firmaBotInput" maxlength="500" autocomplete="off" placeholder="Escribí algo…"><button class="btn primary" type="submit">Enviar</button></form><div class="chat-note">Personaje automatizado · Mensajes guardados solo en este navegador. No se envían a personas reales.</div>';
-    $('firmaBotClose').onclick=()=>host.classList.add('hidden');
-    $('firmaBotForm').onsubmit=(e)=>{e.preventDefault();sendToBot()};
-    const log=$('firmaBotLog');log.scrollTop=log.scrollHeight;$('firmaBotInput').focus();
-  }
-  function sendToBot(){
-    const input=$('firmaBotInput'),body=input?.value.trim();if(!body||!active)return;
-    const bot=bots.find(x=>x.id===active);state.chats=state.chats||{};state.chats[active]=state.chats[active]||[];
-    state.chats[active].push({from:'me',body,at:Date.now()});input.value='';save(state);renderChat();
-    const reply=bot.replies[Math.floor(Math.random()*bot.replies.length)];
-    window.setTimeout(()=>{if(!state.chats[active])return;state.chats[active].push({from:'bot',body:reply,at:Date.now()});save(state);if(active===bot.id)renderChat()},650+Math.floor(Math.random()*850));
-  }
-  function addCreatorBadge(){
-    const name=$('profileName');if(!name||$('firmaCreatorBadge'))return;
-    if(!/^santi(ago)?(?:\s|$)/i.test((name.textContent||'').trim()))return;
-    const badge=document.createElement('div');badge.id='firmaCreatorBadge';badge.textContent='✦ FUNDADOR DE FIRMA';
-    name.insertAdjacentElement('afterend',badge);
-  }
-  function init(){
-    addStyle();ensurePanel();addCreatorBadge();
-    const observer=new MutationObserver(()=>{ensurePanel();addCreatorBadge()});
-    const app=$('app');if(app)observer.observe(app,{childList:true,subtree:true});
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+'use strict';
+const $=id=>document.getElementById(id),KEY='firma_universe_v2';
+const bots=[
+{id:'lola',name:'Lola Rivas',tag:'SKATE · MÚSICA',bio:'Skate, indie, spots y cultura de calle.',color:'#e98b64',hello:'¡Ey! ¿Qué estás patinando o escuchando?',topics:['skate','musica'],replies:['¿Qué spot tenés pendiente conocer?','Pasá un tema para la playlist.','Eso da para armar una salida del grupo.','Banco. ¿Hace cuánto te metiste en esto?']},
+{id:'tomi',name:'Tomi Acosta',tag:'SOUTH PARK · SERIES',bio:'Animación, humor absurdo y teorías.',color:'#7f9bd8',hello:'¿Qué capítulo de South Park es el más absurdo?',topics:['southpark','series'],replies:['Jajaja, eso merece debate.','No coincido del todo, pero te escucho.','¿Qué otra serie animada sumarías?','Esto pide una encuesta.']},
+{id:'mica',name:'Mica Ferreyra',tag:'ANIMACIÓN · DIBUJO',bio:'Bob Esponja, animación e ilustración.',color:'#d9b45f',hello:'¿Qué dibujo animado nunca te cansás de mirar?',topics:['animacion','series'],replies:['Hay capítulos que envejecieron increíble.','¿Tenés algún personaje favorito?','Me encanta esa referencia.','Podríamos hacer un hilo de recomendaciones.']},
+{id:'fran',name:'Fran Méndez',tag:'SKATE · SURF',bio:'Tablas, olas, viajes y planes al aire libre.',color:'#79a88d',hello:'¿Sos más de skate, surf o las dos cosas?',topics:['skate','surf'],replies:['¿Qué lugar tenés ganas de probar?','Un grupo para compartir spots estaría buenísimo.','¿Hace cuánto arrancaste?','Planear una salida suena bien.']},
+{id:'agus',name:'Agus Luna',tag:'MÚSICA · GAMING',bio:'Playlists, juegos indie y descubrimientos.',color:'#ad8acb',hello:'¿Qué estás jugando o escuchando estos días?',topics:['musica','gaming'],replies:['¿Qué otro juego recomendarías?','Necesitamos una lista colaborativa.','¿Jugás solo o con amigos?','Ese tema va directo a la playlist.']},
+{id:'niko',name:'Niko Paz',tag:'GAMING · INTERNET',bio:'Juegos, memes, tecnología y cultura web.',color:'#c987a0',hello:'¿Qué juego te hizo perder la noción del tiempo?',topics:['gaming','internet'],replies:['Jajaja, clásico. ¿Qué te atrapó?','¿PC, consola o celular?','Eso necesita su propia sala.','Tengo otra recomendación para ese estilo.']},
+{id:'vale',name:'Vale Costa',tag:'SURF · VIAJES',bio:'Playas, cultura surf y escapadas.',color:'#69a9c4',hello:'¿A dónde te escaparías este finde a surfear?',topics:['surf','viajes'],replies:['¿Playa tranquila o con movimiento?','Hay que compartir datos de lugares.','Ese plan pide grupo y mate después.','¿Qué lugar te sorprendió más?']},
+{id:'mati',name:'Mati Roldán',tag:'GAMING · RPG',bio:'RPG, cooperativos, mundos abiertos y lore.',color:'#b28b70',hello:'¿Cuál es tu mundo abierto favorito?',topics:['gaming'],replies:['¿Lo jugaste de salida o después?','¿Qué cooperativo recomendarías?','Me gustan los juegos para explorar a tu ritmo.','Armemos una noche de recomendaciones.']}
+];
+const topics=[
+{id:'southpark',name:'South Park y animación',emoji:'🎬',desc:'Capítulos, personajes, humor y teorías.',bot:'tomi',seed:[['tomi','¿Qué personaje secundario merece más protagonismo?'],['mica','Yo vengo a defender la animación clásica.']]},
+{id:'skate',name:'Skate & cultura urbana',emoji:'🛹',desc:'Tablas, spots, trucos y música.',bot:'lola',seed:[['lola','¿Street, park o cruising?'],['fran','Podemos compartir spots y videos de trucos.']]},
+{id:'gaming',name:'Gaming',emoji:'🎮',desc:'PC, consola, indies, RPG y cooperativos.',bot:'mati',seed:[['mati','¿Qué juego recomendarían sin mirar plataforma?'],['agus','También vale ese indie que casi nadie conoce.']]},
+{id:'surf',name:'Surf & océano',emoji:'🏄',desc:'Playas, tablas, viajes y salidas.',bot:'vale',seed:[['vale','¿Playa favorita para pasar el día?'],['fran','Compartamos lugares y organicemos salidas.']]},
+{id:'musica',name:'Música',emoji:'🎧',desc:'Bandas, discos, recitales y playlists.',bot:'agus',seed:[['agus','Dejá un tema que te acompañó esta semana.'],['lola','Vale cualquier género, no juzgamos playlists.']]},
+{id:'series',name:'Series y películas',emoji:'🍿',desc:'Recomendaciones y debates sin spoilers.',bot:'mica',seed:[['mica','¿Qué serie recomendarías para volver a mirar?'],['tomi','Sin spoilers, por favor.']]},
+{id:'internet',name:'Internet & memes',emoji:'🌐',desc:'Cultura web, humor y curiosidades.',bot:'niko',seed:[['niko','¿Cuál fue el rincón más raro de internet?'],['tomi','Los memes viejos merecen un museo.']]},
+{id:'viajes',name:'Viajes y escapadas',emoji:'🧭',desc:'Lugares, rutas y planes compartidos.',bot:'vale',seed:[['vale','¿Escapada de montaña, ciudad o costa?'],['fran','Compartan destinos fáciles para una escapada.']]}
+];
+const css=\`
+:root{--bg:#000;--panel:#16181c;--line:#2f3336;--paper:#e7e9ea;--muted:#71767b;--orange:#1d9bf0;--blue:#1d9bf0}
+body{background:#000!important;color:#e7e9ea!important}.top{background:rgba(0,0,0,.96)!important;border-color:#2f3336!important}
+.logo,.logo b{color:#fff!important}.logo b{color:#1d9bf0!important}
+.card{background:#16181c!important;border-color:#2f3336!important;color:#e7e9ea!important}
+.nav button,.btn{background:#16181c!important;border-color:#2f3336!important;color:#e7e9ea!important}
+.nav button.active,.btn.primary,.primary{background:#1d9bf0!important;border-color:#1d9bf0!important;color:#fff!important}
+.field{background:#000!important;border-color:#2f3336!important;color:#e7e9ea!important}
+.mobile-dock{background:rgba(0,0,0,.97)!important;border-color:#2f3336!important}
+#firmaUniverse,#firmaBotRooms{margin-top:14px}.fu-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fu-kicker{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#1d9bf0}.fu-note{font-size:11px;color:#92999f;line-height:1.45}
+.fu-tag{display:inline-flex;border:1px solid #34566e;border-radius:999px;padding:4px 8px;color:#8ecdf7;font:10px 'DM Mono',monospace}
+.fu-grid,.fu-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.fu-bot,.fu-room,.fu-topic{min-width:0;border:1px solid #2f3336;border-radius:13px;padding:12px;background:#0c0e10;color:#e7e9ea}
+.fu-topic{text-align:left;cursor:pointer}.fu-topic strong{display:block;margin:5px 0}.fu-topic small{color:#9aa1a7;line-height:1.4}
+.fu-person{display:flex;align-items:center;gap:9px}.fu-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#080b0e;font-weight:800;flex:none}
+.fu-name{font-weight:700;font-size:14px}.fu-bio{font-size:12px;color:#b0b7bd;line-height:1.45;margin:9px 0}
+.fu-bot button,.fu-room button{margin-top:9px;width:100%}
+#firmaBotChat,#firmaRoomChat{margin-top:13px;border:1px solid #2f3336;border-radius:14px;overflow:hidden;background:#000}
+#firmaBotChat.hidden,#firmaRoomChat.hidden{display:none}
+.fu-chat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #2f3336}
+.fu-log{padding:12px;max-height:320px;overflow:auto}.fu-msg{max-width:88%;padding:9px 11px;margin:7px 0;border-radius:12px;background:#202327;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.fu-msg.mine{margin-left:auto;background:#173a56}.fu-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #2f3336}.fu-compose input{margin:0;min-width:0}
+.fu-meta{padding:0 12px 10px;color:#858d94;font-size:10px;line-height:1.4}
+#firmaCreatorBadge{display:inline-flex;margin:7px 0 0;padding:6px 10px;border-radius:999px;background:#102a3d;color:#8ecdf7;border:1px solid #1d9bf0;font:10px 'DM Mono',monospace}
+@media(max-width:520px){.fu-grid,.fu-topics{grid-template-columns:1fr}}
+\`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const bot=id=>bots.find(b=>b.id===id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}}
+let state=load(),activeBot=null,activeTopic=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+function addStyle(){if($('firma-universe-style'))return;const s=document.createElement('style');s.id='firma-universe-style';s.textContent=css;document.head.append(s)}
+function ensureRoom(t){state.rooms=state.rooms||{};if(!state.rooms[t.id]){state.rooms[t.id]={messages:t.seed.map((m,i)=>({from:m[0],body:m[1],at:Date.now()-((t.seed.length-i)*60000)}))};save()}return state.rooms[t.id]}
+function renderBots(){const host=$('firmaBotGrid');if(!host)return;host.innerHTML=bots.map(b=>'<article class="fu-bot"><div class="fu-person"><div class="fu-avatar" style="background:'+b.color+'">'+initials(b.name)+'</div><div><div class="fu-name">'+esc(b.name)+'</div><div class="fu-note">'+esc(b.tag)+'</div></div></div><p class="fu-bio">'+esc(b.bio)+'</p><span class="fu-tag">PERSONAJE AUTOMATIZADO</span><button class="btn primary" data-fu-bot="'+b.id+'">Hablar</button></article>').join('');host.querySelectorAll('[data-fu-bot]').forEach(x=>x.onclick=()=>openBot(x.dataset.fuBot))}
+function renderTopics(){const host=$('firmaTopics');if(!host)return;host.innerHTML=topics.map(t=>'<button class="fu-topic" type="button" data-fu-topic="'+t.id+'"><span>'+t.emoji+'</span><strong>'+esc(t.name)+'</strong><small>'+esc(t.desc)+'</small></button>').join('');host.querySelectorAll('[data-fu-topic]').forEach(x=>x.onclick=()=>openTopic(x.dataset.fuTopic))}
+function renderRooms(){const host=$('firmaRoomsGrid');if(!host)return;host.innerHTML=topics.map(t=>{const n=ensureRoom(t).messages.length;return '<article class="fu-room"><div class="fu-kicker">'+t.emoji+' SALA TEMÁTICA</div><strong>'+esc(t.name)+'</strong><p class="fu-note">'+esc(t.desc)+'</p><p class="fu-note">'+n+' mensajes demo · anfitrión: '+esc(bot(t.bot).name)+'</p><button class="btn primary" data-fu-open="'+t.id+'">Entrar a la sala</button></article>'}).join('');host.querySelectorAll('[data-fu-open]').forEach(x=>x.onclick=()=>openTopic(x.dataset.fuOpen))}
+function ensurePanels(){const people=$('peopleView'),groups=$('groupsView');if(people&&!$('firmaUniverse')){const p=document.createElement('section');p.id='firmaUniverse';p.className='card';p.innerHTML='<div class="fu-head"><div><div class="fu-kicker">EL UNIVERSO FIRMA</div><h2>Encontrá tu gente por intereses</h2><p class="fu-note">Personajes automatizados para activar conversaciones. No son perfiles de personas reales.</p></div><span class="fu-tag">BOTS IDENTIFICADOS</span></div><div class="fu-grid" id="firmaBotGrid"></div><div id="firmaBotChat" class="hidden"></div>';people.append(p);renderBots()}
+if(groups&&!$('firmaBotRooms')){const p=document.createElement('section');p.id='firmaBotRooms';p.className='card';p.innerHTML='<div class="fu-head"><div><div class="fu-kicker">SALAS DEL UNIVERSO</div><h2>Comunidades que están arrancando</h2><p class="fu-note">Salas de demostración creadas por personajes automatizados. Se guardan en este navegador; no son grupos compartidos.</p></div><span class="fu-tag">MODO DEMO</span></div><div class="fu-topics" id="firmaTopics"></div><div class="fu-grid" id="firmaRoomsGrid"></div><div id="firmaRoomChat" class="hidden"></div>';groups.append(p);renderTopics();renderRooms()}}
+function openBot(id){const b=bot(id);if(!b)return;activeBot=id;state.botChats=state.botChats||{};if(!state.botChats[id])state.botChats[id]=[{from:'bot',body:b.hello,at:Date.now()}];save();renderBotChat()}
+function renderBotChat(){const b=bot(activeBot),host=$('firmaBotChat');if(!b||!host)return;host.classList.remove('hidden');const rows=(state.botChats[activeBot]||[]).map(m=>'<div class="fu-msg '+(m.from==='me'?'mine':'')+'">'+esc(m.body)+'</div>').join('');host.innerHTML='<div class="fu-chat-head"><div><strong>'+esc(b.name)+'</strong><div class="fu-note">Personaje automatizado · demostración</div></div><button class="btn" id="fuBotClose">Cerrar</button></div><div class="fu-log" id="fuBotLog">'+rows+'</div><form class="fu-compose" id="fuBotForm"><input class="field grow" id="fuBotInput" maxlength="500" placeholder="Escribí algo…"><button class="btn primary">Enviar</button></form><div class="fu-meta">Mensajes locales en este dispositivo; no se envían a personas reales.</div>';$('fuBotClose').onclick=()=>host.classList.add('hidden');$('fuBotForm').onsubmit=e=>{e.preventDefault();const input=$('fuBotInput'),body=input.value.trim();if(!body)return;state.botChats[activeBot].push({from:'me',body,at:Date.now()});input.value='';save();renderBotChat();const reply=b.replies[Math.floor(Math.random()*b.replies.length)];setTimeout(()=>{state.botChats[id].push({from:'bot',body:reply,at:Date.now()});save();if(activeBot===id)renderBotChat()},700)};const log=$('fuBotLog');log.scrollTop=log.scrollHeight}
+function openTopic(id){const t=topics.find(x=>x.id===id);if(!t)return;activeTopic=id;ensureRoom(t);renderRoomChat();$('firmaRoomChat')?.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function renderRoomChat(){const t=topics.find(x=>x.id===activeTopic),room=state.rooms?.[activeTopic],host=$('firmaRoomChat');if(!t||!room||!host)return;host.classList.remove('hidden');const rows=room.messages.map(m=>'<div class="fu-msg '+(m.from==='me'?'mine':'')+'">'+(bot(m.from)?'<strong>'+esc(bot(m.from).name)+' · BOT</strong><br>':'<strong>Vos</strong><br>')+esc(m.body)+'</div>').join('');host.innerHTML='<div class="fu-chat-head"><div><strong>'+esc(t.name)+'</strong><div class="fu-note">Sala temática de demostración</div></div><button class="btn" id="fuRoomClose">Cerrar</button></div><div class="fu-log" id="fuRoomLog">'+rows+'</div><form class="fu-compose" id="fuRoomForm"><input class="field grow" id="fuRoomInput" maxlength="500" placeholder="Sumate a la conversación…"><button class="btn primary">Enviar</button></form><div class="fu-meta">Mensajes BOT automatizados y locales. Esta sala no es compartida con otros usuarios.</div>';$('fuRoomClose').onclick=()=>host.classList.add('hidden');$('fuRoomForm').onsubmit=e=>{e.preventDefault();const input=$('fuRoomInput'),body=input.value.trim();if(!body)return;room.messages.push({from:'me',body,at:Date.now()});input.value='';save();renderRoomChat();const b=bot(t.bot),reply=b.replies[Math.floor(Math.random()*b.replies.length)];setTimeout(()=>{room.messages.push({from:b.id,body:reply,at:Date.now()});save();if(activeTopic===id)renderRoomChat();renderRooms()},850)};const log=$('fuRoomLog');log.scrollTop=log.scrollHeight}
+function founderBadge(){const n=$('profileName');if(!n||$('firmaCreatorBadge')||!/^santi(ago)?(?:\\s|$)/i.test((n.textContent||'').trim()))return;const b=document.createElement('div');b.id='firmaCreatorBadge';b.textContent='✦ FUNDADOR DE FIRMA';n.insertAdjacentElement('afterend',b)}
+function init(){addStyle();ensurePanels();founderBadge();const app=$('app');if(app){const ob=new MutationObserver(()=>{ensurePanels();founderBadge()});ob.observe(app,{childList:true,subtree:true})}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

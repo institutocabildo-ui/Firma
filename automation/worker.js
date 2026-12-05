@@ -1,6 +1,6 @@
 /**
  * FIRMA! beta 49 — shared wall automation.
- * Deploy as a Cloudflare Worker with a Cron Trigger (*/15 * * * *).
+ * Deploy as a Cloudflare Worker with a Cron Trigger: every 15 minutes.
  * Secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
  * The service-role key must ONLY be stored as a Worker secret, never in the app.
  */

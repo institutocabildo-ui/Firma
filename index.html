@@ -517,8 +517,8 @@ async function addContact(id,button){
   const inserted=await db.from('contacts').insert({requester_id:user.id,recipient_id:id,status:'pending'});
   if(inserted.error)throw inserted.error;
   if(button){button.classList.remove('primary');button.textContent='Solicitud enviada';button.disabled=true}
-  await loadContacts();
- }catch(error){if(button){button.disabled=false;button.textContent='＋ Agregar contacto'}alert('No se pudo agregar el contacto: '+msg(error))}
+  if(!$('peopleView').classList.contains('hidden'))loadContacts();
+ }catch(error){if(button){button.disabled=false;button.classList.add('primary');button.textContent='＋ Agregar contacto'}alert('No se pudo agregar el contacto: '+msg(error))}
 }
 async function removeContact(id){if(!confirm('¿Quitar a esta persona de tus contactos?'))return;const r=await db.from('contacts').delete().eq('id',id).select('id').maybeSingle();if(r.error||!r.data){alert('No se pudo quitar el contacto: '+msg(r.error||'El vínculo ya no existe o no tenés permiso.'));return}await loadContacts()}
 

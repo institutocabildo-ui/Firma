@@ -122,6 +122,17 @@ body{background:radial-gradient(ellipse at 50% -18%,#12345a 0,transparent 44%),#
 .signature-modal{position:fixed;inset:0;z-index:100;background:#020a14bb;display:grid;place-items:center;padding:18px}.signature-modal.hidden{display:none}.signature-dialog{position:relative;width:min(100%,460px);padding:24px;background:#0d2038;border:1px solid #28517c;border-radius:22px;box-shadow:0 25px 80px #0009}.signature-dialog h2{color:#fff;margin:8px 0}.signature-dialog textarea{min-height:135px;resize:vertical}.signature-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#c7ddf4;font-size:27px}.signature-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
 @media(max-width:800px){.topin{display:flex;flex-wrap:nowrap;justify-content:space-between}.topin>.nav{display:none}.notification-bell{margin-left:auto}.mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important;background:rgba(7,24,44,.98)!important;border-color:#28517c!important}.mobile-dock button{color:#9db2cc!important}.mobile-dock button.active{background:#153d68!important;color:#fff!important}.mobile-dock button.active .dock-icon{color:#65b0ff!important}.mobile-dock button .dock-icon{font-size:18px}.mobile-dock button{font-size:9px}.social-page-heading h1{font-size:23px}.signature-dialog{padding:21px 17px}}
 @media(min-width:801px){.notification-bell{display:none}.mobile-dock{display:none!important}}
+
+/* FIRMA! — una sola comunidad, con el muro como centro */
+.layout{display:block;max-width:820px;margin:0 auto;padding-top:22px}
+.layout>.left,.layout>.right{display:none!important}
+.layout>section{width:100%;min-width:0}
+#homeView{width:100%}
+#feed{display:flex;flex-direction:column;gap:14px}
+#feed>.card{width:100%}
+.post-card{width:100%;margin:0}
+.feed-heading{margin-top:20px}
+@media(max-width:800px){.layout{padding-top:12px;padding-bottom:18px}}
 </style></head><body>
 <header class="top"><div class="wrap topin"><div><div class="logo">FIRMA<b>!</b></div><div class="tag">FOTOS · AMIGOS · FIRMAS</div></div><button id="notificationBell" class="notification-bell hidden" type="button" aria-label="Notificaciones" title="Notificaciones"><span aria-hidden="true">🔔</span><span id="notificationBadge" class="notification-badge hidden">0</span></button><nav class="nav"><button data-view="home" class="active">Inicio</button><button data-view="groups">Grupos</button><button data-view="people">Explorar</button><button data-view="notifications">Notificaciones</button><button data-view="space">Perfil</button><button id="logout" class="hidden">Salir</button></nav></div></header>
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>
@@ -328,7 +339,7 @@ async function showPublicProfile(profileId,back='people'){
   const p=await db.from('profiles').select('id,display_name,bio,avatar_url,created_at').eq('id',profileId).maybeSingle();
   if(p.error)throw new Error('No pudimos cargar los datos del perfil: '+msg(p.error));
   if(!p.data){host.innerHTML='<div class="profile-empty"><h2>Este perfil no está disponible</h2><p class="muted">Puede que la cuenta ya no exista o que no tengas acceso.</p><button class="btn" id="profileBack">'+backLabel+'</button></div>';$('profileBack').onclick=()=>go(back);return}
-  const posts=await db.from('posts').select('id,user_id,body,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+  const posts=await db.from('posts').select('id,user_id,body,image_url,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
   if(posts.error)throw new Error('El perfil abrió, pero no pudimos cargar sus publicaciones: '+msg(posts.error));
   const items=posts.data||[];
   const signaturesResult=items.length?await db.from('post_signatures').select('post_id,user_id').in('post_id',items.map(x=>x.id)):{data:[],error:null};

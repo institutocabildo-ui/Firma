@@ -504,7 +504,7 @@ if(db){db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', {scope:'/'})
+    navigator.serviceWorker.register('./sw.js', {scope:'./'})
       .catch(err => console.warn('FIRMA: no se pudo activar el modo app', err));
   });
 }

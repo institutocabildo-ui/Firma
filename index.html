@@ -242,7 +242,8 @@ async function feed(){
  const postIds=posts.map(p=>p.id);
  const userIds=[...new Set(posts.map(p=>p.user_id))];
  const groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];let groupNames={};if(groupIds.length){const gr=await db.from('groups').select('id,name').in('id',groupIds);(gr.data||[]).forEach(g=>groupNames[g.id]=g.name)}
- const profilesResult=await db.from('profiles').select('id,display_name,avatar_url').in('id',userIds);
+ const [profilesResult,contactResult]=await Promise.all([db.from('profiles').select('id,display_name,avatar_url').in('id',userIds),db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined')]);
+ const contactRelations={};(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
  const profiles={};
  (profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
  const commentsResult=await db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true});
@@ -268,7 +269,7 @@ async function feed(){
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
  document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
  document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));
- document.querySelectorAll('[data-post-add-contact]').forEach(b=>{refreshProfileContactButton(b.dataset.postAddContact,b);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
+ document.querySelectorAll('[data-post-add-contact]').forEach(b=>{setContactButtonState(b,contactRelations[b.dataset.postAddContact]);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
 }
 $('postMedia').addEventListener('change',()=>{const host=$('postMediaPreview');host.replaceChildren();const file=$('postMedia').files?.[0];if(!file){host.classList.add('hidden');return}if($('postType').value!=='blog'&&$('postType').value!=='link')$('postType').value=file.type.startsWith('video/')?'video':'photo';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';host.append(media);host.classList.remove('hidden')});
@@ -451,17 +452,12 @@ async function loadContacts(){
  box.querySelectorAll('[data-accept-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.acceptContact,'accepted'));
  box.querySelectorAll('[data-decline-contact]').forEach(b=>b.onclick=()=>respondContact(b.dataset.declineContact,'declined'));
 }
+function setContactButtonState(button,relation){if(!button)return;button.disabled=false;button.dataset.relationId=relation?.id||'';if(!relation){button.textContent='＋ Agregar contacto';button.classList.add('primary');return}button.classList.remove('primary');if(relation.status==='accepted'){button.textContent='✓ En tus contactos';button.disabled=true}else if(relation.requester_id===user.id){button.textContent='Solicitud enviada';button.disabled=true}else button.textContent='Aceptar solicitud'}
 async function refreshProfileContactButton(id,button){
  if(!button||!user)return;
  const r=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
  if(r.error){button.textContent='＋ Agregar contacto';button.disabled=false;button.title='No pudimos consultar tus contactos';return}
- const relation=(r.data||[]).find(x=>(x.requester_id===user.id?x.recipient_id:x.requester_id)===id);
- button.disabled=false;button.dataset.relationId=relation?.id||'';
- if(!relation){button.textContent='＋ Agregar contacto';button.classList.add('primary');return}
- button.classList.remove('primary');
- if(relation.status==='accepted'){button.textContent='✓ En tus contactos';button.disabled=true}
- else if(relation.requester_id===user.id){button.textContent='Solicitud enviada';button.disabled=true}
- else button.textContent='Aceptar solicitud';
+ const relation=(r.data||[]).find(x=>(x.requester_id===user.id?x.recipient_id:x.requester_id)===id);setContactButtonState(button,relation);
 }
 async function addContact(id,button){
  if(!user||!id||id===user.id)return;
@@ -488,19 +484,19 @@ async function addContact(id,button){
 async function removeContact(id){if(!confirm('¿Quitar a esta persona de tus contactos?'))return;const r=await db.from('contacts').delete().eq('id',id);if(r.error){alert('No se pudo quitar el contacto: '+msg(r.error));return}await loadContacts()}
 
 async function respondContact(id,status){
- const r=await db.from('contacts').update({status}).eq('id',id).eq('recipient_id',user.id);
- if(r.error){alert('No se pudo actualizar la solicitud: '+msg(r.error));return}
+ const r=await db.from('contacts').update({status}).eq('id',id).eq('recipient_id',user.id).select('id').maybeSingle();
+ if(r.error||!r.data){alert('No se pudo actualizar la solicitud: '+msg(r.error||'La solicitud ya no está pendiente o no te corresponde responderla.'));return}
  await loadContacts();
 }
 async function searchPeople(){
  const q=$('peopleQuery').value.trim();if(q.length<2){$('peopleResults').textContent='Escribí al menos 2 letras para buscar.';return}
- $('peopleResults').textContent='Buscando…';const safe=q.replace(/[^a-z0-9áéíóúüñ _-]/gi,' ').trim();
+ $('peopleResults').textContent='Buscando…';const safe=q.replace(/[^a-z0-9áéíóúüñ _-]/gi,' ').trim();if(safe.length<2){$('peopleResults').textContent='Buscá con al menos 2 letras o números.';return}
  const r=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
  if(r.error){$('peopleResults').textContent='No se pudo buscar: '+msg(r.error);return}
  if(!r.data.length){$('peopleResults').textContent='Todavía no encontramos a nadie con ese nombre.';return}
  const rel=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
  const relation={};(rel.data||[]).forEach(x=>relation[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
- $('peopleResults').innerHTML=r.data.map(p=>{const x=relation[p.id],label=x?(x.status==='accepted'?'✓ En tus contactos':x.requester_id===user.id?'Solicitud enviada':'Te envió una solicitud'):'＋ Agregar contacto';const disabled=!!x&&(x.status==='accepted'||x.requester_id===user.id);return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(x?'':'primary')+'" data-add-contact="'+p.id+'" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+p.id+'" data-name="'+esc(p.display_name)+'">Firma privada</button></div>'}).join('');
+ $('peopleResults').innerHTML=r.data.map(p=>{const x=relation[p.id],label=x?(x.status==='accepted'?'✓ En tus contactos':x.requester_id===user.id?'Solicitud enviada':'Aceptar solicitud'):'＋ Agregar contacto';const disabled=!!x&&(x.status==='accepted'||x.requester_id===user.id);return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(x?'':'primary')+'" data-add-contact="'+p.id+'" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+p.id+'" data-name="'+esc(p.display_name)+'">Firma privada</button></div>'}).join('');
  document.querySelectorAll('[data-open-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.openProfile,'people'));
  document.querySelectorAll('.profile-link').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'people'));
  document.querySelectorAll('[data-private]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.private,b.dataset.name));

@@ -4,7 +4,8 @@ FIRMA! es una aplicación social web conectada a Supabase. Esta documentación d
 
 ## Funciones presentes en el frontend
 - Registro e inicio de sesión con Supabase Auth.
-- Perfiles con nombre visible, biografía y avatar.
+- Perfiles con nombre visible, biografía, avatar, intereses elegidos, zona aproximada opcional y objetivo de conexión.
+- Descubrimiento de personas por rubros e intereses compartidos, con afinidades visibles y accesos a perfil, solicitud de contacto o firma privada.
 - Muro compartido con publicaciones de texto, fotos y videos.
 - Firmas públicas en publicaciones y correspondencia privada entre dos personas.
 - Grupos y membresías.
@@ -17,8 +18,9 @@ FIRMA! es una aplicación social web conectada a Supabase. Esta documentación d
 1. Crear un proyecto de Supabase.
 2. Ejecutar `supabase/schema.sql` en SQL Editor.
 3. Ejecutar `supabase/contacts.sql` para habilitar solicitudes y aceptación de contactos.
-4. Configurar `config.js` con el Project URL y la clave pública/anon. Nunca colocar una `service_role` o secret key en el frontend.
-5. Revisar Authentication → Providers → Email y las políticas RLS antes de habilitar usuarios reales.
+4. Ejecutar las migraciones incrementales en orden: primero `supabase/migrations/20261205_profile_contact_privacy.sql` y después `supabase/migrations/20261205_interest_discovery.sql` para habilitar los campos de afinidad. La segunda migración agrega columnas y permisos de lectura; no borra datos.
+5. Configurar `config.js` con el Project URL y la clave pública/anon. Nunca colocar una `service_role` o secret key en el frontend.
+6. Revisar Authentication → Providers → Email y las políticas RLS antes de habilitar usuarios reales.
 
 Las migraciones dentro de `supabase/migrations/` son cambios incrementales. Deben revisarse y aplicarse en el proyecto de destino en el orden indicado. No ejecutar una migración de esta rama sobre producción sin una copia de seguridad y una verificación previa.
 
@@ -34,6 +36,7 @@ Las migraciones dentro de `supabase/migrations/` son cambios incrementales. Debe
 ## Pruebas antes de publicar
 - Probar registro, inicio y cierre de sesión.
 - Probar lectura y edición de perfil con dos cuentas distintas.
+- Aplicar y verificar la migración de intereses; probar filtros por rubro, intereses en común, zona aproximada y objetivos de conexión con varias cuentas.
 - Verificar que WhatsApp/Instagram no se puedan leer con una consulta directa a `profiles`.
 - Probar que el enlace de contacto solo se entregue después de firmas privadas en ambas direcciones.
 - Probar subida de JPG, PNG, WEBP, GIF, MP4, WEBM y MOV; confirmar mensajes claros para formatos no admitidos.

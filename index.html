@@ -325,7 +325,7 @@ const demoProfiles=[
 ['Alma Torres','Estudiante de arquitectura','Me interesan los edificios vividos, las veredas y los espacios que hacen barrio. Dibujo mientras camino.','Arquitectura','Urbanismo / dibujo','photo-1487958449943-2429e8be8625'],
 ['Dante Ruiz','Selector musical y coleccionista','Vinilos usados, radios pequeñas y sesiones para escuchar discos enteros. Abierto a intercambiar música.','Música','Vinilo / ambient','photo-1461360228754-6e81c478b882'],
 ['Renata Solís','Pintora y viajera lenta','Acuarelas, cuadernos de viaje y paisajes que invento de memoria. Me gusta pintar en plazas y compartir procesos.','Pintura','Acuarela / paisaje','photo-1513364776144-60967b0f800f']
-];,
+,
 ["Mili Cabrera","Estudiante · Villa Urquiza","Fotos de meriendas, apuntes y recitales chicos. Siempre llego tarde pero llevo mate.","Estudio","Universidad / música","photo-1493225457124-a3eb161ffa5f"],
 ["Santi Leiva","Bajista · Florida","Ensayo en el garage, cables por todos lados y canciones que todavía no tienen nombre.","Música","Garage rock","photo-1506157786151-b8491531f063"],
 ["Paz Molina","Ilustradora · Colegiales","Dibujo en servilletas, cuadernos usados y cualquier papel que encuentre en la mochila.","Ilustración","Dibujo cotidiano","photo-1513364776144-60967b0f800f"],
@@ -361,7 +361,8 @@ const demoProfiles=[
 ["Sofi Acuña","Estudiante de arte · CABA","Museos cuando llueve, dibujos en el subte y meriendas con amigas.","Arte","Dibujo","photo-1513364776144-60967b0f800f"],
 ["Facu Molina","Músico · Olivos","Guitarra criolla, canciones propias y grabaciones caseras con el ventilador de fondo.","Música","Canción","photo-1510915361894-db8b60106cb1"],
 ["Eva Domínguez","Amante de los animales · Florida","Paseos con mi perro, plazas y fotos espontáneas. Siempre llevo una bolsita extra.","Animales","Perros","photo-1490750967868-88aa4486c946"]
-const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:['Lola Méndez','Tomás Ríos','Mora Acosta','Benja Costa','Cata Vidal','Nico Ferrer','Juli Sosa','Fran Ledesma','Uma Pereyra','Mateo Gil','Vicky Luna','Simón Paz','Alma Torres','Dante Ruiz','Renata Solís'][i],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
+];
+const demoPeople=demoProfiles.map((x,i)=>({id:'d0000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),display_name:x[0],bio:x[2],role:x[1],discipline:x[3],style:x[4],avatar_url:demoAvatar(x[0],i),cover_url:'https://images.unsplash.com/'+x[5]+'?auto=format&fit=crop&w=1200&h=480&q=80',isDemo:true}));
 const demoTexts=[
 'Salí a caminar sin auriculares y terminé encontrando una librería escondida. A veces hay que perder un rato para encontrar algo.',
 'Pregunta seria: ¿qué canción les cambia el humor en menos de treinta segundos?',

@@ -1,7 +1,7 @@
-// FIRMA! configuración pública del cliente.
-// Esta clave pública está protegida por las políticas RLS de Supabase.
-// Nunca colocar aquí una clave secret o service_role.
+// FIRMA! beta 48 — aislada de producción hasta configurar el proyecto Supabase de pruebas.
+// Completar únicamente con la URL y la publishable/anon key del proyecto BETA.
+// Nunca pegar una service_role key aquí.
 window.FIRMA_CONFIG = {
-  url: "https://xwthjaecyxrldorrsdty.supabase.co",
-  anonKey: "sb_publishable_dFojvkfMyH9TKwgXJwmZUg_a6q-cgBW"
+  url: "",
+  anonKey: ""
 };

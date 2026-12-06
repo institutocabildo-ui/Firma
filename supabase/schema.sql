@@ -101,24 +101,7 @@ drop policy if exists "memberships readable" on public.group_members;
 create policy "memberships readable" on public.group_members for select to authenticated using (true);
 drop policy if exists "users join as self" on public.group_members;
 create policy "users join as self" on public.group_members for insert to authenticated with check (auth.uid() = user_id);
--- Los creadores pueden invitar únicamente a contactos que ya aceptaron la relación.
-drop policy if exists "group creators invite accepted contacts" on public.group_members;
-create policy "group creators invite accepted contacts" on public.group_members
-for insert to authenticated
-with check (
-  exists (
-    select 1 from public.groups g
-    where g.id = group_members.group_id and g.created_by = auth.uid()
-  )
-  and exists (
-    select 1 from public.contacts c
-    where c.status = 'accepted'
-      and (
-        (c.requester_id = auth.uid() and c.recipient_id = group_members.user_id)
-        or (c.recipient_id = auth.uid() and c.requester_id = group_members.user_id)
-      )
-  )
-);
+
 drop policy if exists "users leave as self" on public.group_members;
 create policy "users leave as self" on public.group_members for delete to authenticated using (auth.uid() = user_id);
 
@@ -383,6 +366,25 @@ drop policy if exists "recipients respond to contacts" on public.contacts;
 create policy "recipients respond to contacts" on public.contacts for update to authenticated using (auth.uid()=recipient_id and status='pending') with check (auth.uid()=recipient_id and status in ('accepted','declined'));
 drop policy if exists "contacts participants remove relation" on public.contacts;
 create policy "contacts participants remove relation" on public.contacts for delete to authenticated using (auth.uid()=requester_id or auth.uid()=recipient_id);
+
+-- Los creadores pueden invitar únicamente a contactos que ya aceptaron la relación.
+drop policy if exists "group creators invite accepted contacts" on public.group_members;
+create policy "group creators invite accepted contacts" on public.group_members
+for insert to authenticated
+with check (
+  exists (
+    select 1 from public.groups g
+    where g.id = group_members.group_id and g.created_by = auth.uid()
+  )
+  and exists (
+    select 1 from public.contacts c
+    where c.status = 'accepted'
+      and (
+        (c.requester_id = auth.uid() and c.recipient_id = group_members.user_id)
+        or (c.recipient_id = auth.uid() and c.requester_id = group_members.user_id)
+      )
+  )
+);
 alter table public.notifications drop constraint if exists notifications_type_check;
 alter table public.notifications add constraint notifications_type_check check (type in ('private_signature','post_signature','comment','contact_request','contact_accepted'));
 create or replace function public.firma_notify_contact_change() returns trigger language plpgsql security definer set search_path=public,pg_temp as $$

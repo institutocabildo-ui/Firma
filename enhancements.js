@@ -246,3 +246,26 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — descubrir comunidades reales, sin inventar actividad. */
+(()=>{'use strict';
+ const style=document.createElement('style');style.id='firma-community-discovery';
+ style.textContent=`
+ #groupsView .group-discovery-tools{margin:8px 0 10px;padding:9px 10px;border:1px solid #e9ddd3;border-radius:10px;background:#fffaf5}
+ #groupsView .group-discovery-search{align-items:center;gap:8px;margin:0 0 7px}
+ #groupsView .group-discovery-search .field{margin:0;min-width:0;min-height:36px;padding:8px 10px;font-size:13px}
+ #groupsView .group-discovery-search #groupDiscoveryCount{white-space:nowrap;font-size:10px}
+ #groupsView .group-discovery-filters{display:flex;gap:5px;overflow-x:auto;padding:1px 0 3px;scrollbar-width:none}
+ #groupsView .group-discovery-filters::-webkit-scrollbar{display:none}
+ #groupsView .group-discovery-filters button{flex:0 0 auto;border:1px solid #e7d8ce;border-radius:20px;background:#fff;color:#74513e;padding:5px 9px;font-size:10px}
+ #groupsView .group-discovery-filters button.active{background:#24211f;color:#fff;border-color:#24211f}
+ #groupsView #groupsList{padding:10px!important}
+ #groupsView #groupsList .groupitem{padding:9px 2px;border-bottom:1px solid #eee4dc}
+ #groupsView #groupsList .groupitem:last-of-type{border-bottom:0}
+ #groupsView #groupsList .group-discovery-meta{font-size:10px;color:#a18d80;margin-top:3px}
+ #groupsView #groupsList .groupitem[hidden]{display:none!important}
+ @media(max-width:800px){#groupsView .card{padding:11px!important}#groupsView h1{font-size:22px!important;margin:4px 0}#groupsView .group-discovery-tools{margin:6px 0 8px;padding:8px}}
+ `;
+ document.head.appendChild(style);
+})();

@@ -101,6 +101,24 @@ drop policy if exists "memberships readable" on public.group_members;
 create policy "memberships readable" on public.group_members for select to authenticated using (true);
 drop policy if exists "users join as self" on public.group_members;
 create policy "users join as self" on public.group_members for insert to authenticated with check (auth.uid() = user_id);
+-- Los creadores pueden invitar únicamente a contactos que ya aceptaron la relación.
+drop policy if exists "group creators invite accepted contacts" on public.group_members;
+create policy "group creators invite accepted contacts" on public.group_members
+for insert to authenticated
+with check (
+  exists (
+    select 1 from public.groups g
+    where g.id = group_members.group_id and g.created_by = auth.uid()
+  )
+  and exists (
+    select 1 from public.contacts c
+    where c.status = 'accepted'
+      and (
+        (c.requester_id = auth.uid() and c.recipient_id = group_members.user_id)
+        or (c.recipient_id = auth.uid() and c.requester_id = group_members.user_id)
+      )
+  )
+);
 drop policy if exists "users leave as self" on public.group_members;
 create policy "users leave as self" on public.group_members for delete to authenticated using (auth.uid() = user_id);
 

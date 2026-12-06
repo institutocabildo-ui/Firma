@@ -134,6 +134,21 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px)!important;color:
 .feed-heading{margin-top:20px}
 @media(max-width:800px){.layout{padding-top:12px;padding-bottom:18px}}
  .post-title{margin:10px 0 5px;font-size:22px;line-height:1.2;letter-spacing:-.4px}.post-external-link{display:inline-flex;margin-top:5px;color:#72baff;font-weight:600;text-decoration:none}.post-external-link:hover{text-decoration:underline}#groupPostBody{min-height:76px}
+
+/* Comunidad destacada y asistentes automáticos, visibles exclusivamente en el muro */
+.firma-wall-tools{display:grid;gap:12px;margin:0 0 14px}
+.surf-community-card{background:linear-gradient(125deg,#fff8f1,#fff)!important;border-color:#f0dfd2!important}
+.wall-bot-card{background:#fff!important;border-color:#e9e3da!important}
+.wall-bot-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.wall-bot-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff0e7;font-size:22px;flex:none}
+.wall-bot-label{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#b95e31}
+.wall-bot-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.wall-bot-choices button{border:1px solid #eee0d4;background:#fff8f3;color:#98502e;border-radius:999px;padding:7px 11px;font-size:12px}
+.wall-bot-choices button.primary{background:#e87942!important;color:#fff!important;border-color:#e87942!important}
+.wall-bot-answer{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f8f6f2;color:#4d4a43;font-size:13px;line-height:1.55;min-height:38px}
+.surf-community-card .btn{white-space:nowrap}
+@media(min-width:700px){.firma-wall-tools{grid-template-columns:1fr 1.15fr;align-items:stretch}}
+
 </style></head><body>
 <header class="top"><div class="wrap topin"><div><div class="logo">FIRMA<b>!</b></div><div class="tag">BLOGS · FOTOS · VIDEOS · FIRMAS</div></div><button id="notificationBell" class="notification-bell hidden" type="button" aria-label="Notificaciones" title="Notificaciones"><span aria-hidden="true">🔔</span><span id="notificationBadge" class="notification-badge hidden">0</span></button><nav class="nav"><button data-view="home" class="active">Inicio</button><button data-view="groups">Grupos</button><button data-view="people">Explorar</button><button data-view="notifications">Notificaciones</button><button data-view="space">Perfil</button><button id="logout" class="hidden">Salir</button></nav></div></header>
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><p class="small muted" style="margin:-7px 0 10px">No distingue mayúsculas y minúsculas: Santi y santi son el mismo usuario.</p><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>
@@ -234,6 +249,71 @@ $('saveProfile').onclick=async()=>{
  finally{button.disabled=false;button.textContent='Guardar foto de perfil y cambios'}
 };
 
+
+function renderWallCommunityTools(){
+ return '<div class="firma-wall-tools">'+
+ '<section class="card wall-bot-card" aria-label="Asistentes automáticos del muro"><div class="wall-bot-header"><div class="wall-bot-avatar" aria-hidden="true">🌊</div><div><strong>Marea</strong><div class="wall-bot-label">BOT COMUNITARIO · SURF Y MAR</div><div class="small muted">Un asistente automático para conversar sobre olas, playas y cultura del mar.</div></div></div>'+
+ '<div class="wall-bot-choices"><button type="button" data-wall-bot-choice="marea">🌊 Marea · surf</button><button type="button" data-wall-bot-choice="riff">🎸 Riff · música y skate</button></div>'+
+ '<div class="row"><input class="field grow" data-wall-bot-input maxlength="240" placeholder="Preguntale algo a Marea…"><button class="btn primary" type="button" data-wall-bot-send>Preguntar</button></div>'+
+ '<p class="wall-bot-answer" data-wall-bot-answer aria-live="polite">Elegí un asistente y escribile. Son bots identificados, no usuarios reales.</p></section>'+
+ '<section class="card surf-community-card"><div class="eyebrow">COMUNIDAD DESTACADA</div><h2>Surf &amp; Mar</h2><p class="small muted">Surf, bodyboard, longboard, skate, escapadas a la costa, fotos y cuidado del océano. Un punto de encuentro abierto.</p><button class="btn primary" type="button" data-surf-community>Entrar / crear comunidad ↗</button></section></div>';
+}
+function wallBotReply(bot,question){
+ const q=question.toLowerCase();
+ if(bot==='marea'){
+  if(/basura|plast|limpiar|contamin|residuo|oceano|océano/.test(q))return 'Buena iniciativa. Una salida simple: llevá una bolsa reutilizable, separá residuos y organizá una limpieza corta con gente de la playa. ¿Qué costa tenés cerca?';
+  if(/tabla|equipo|traje|neopren|principiante|empezar|aprender/.test(q))return 'Para empezar, priorizá una tabla estable y adecuada a tu nivel, un leash en buen estado y aprender con alguien que conozca el spot. No tengo datos de condiciones en vivo.';
+  if(/ola|oleaje|surf|spot|playa|mar|costa/.test(q))return '¡Vamos con el surf! No consulto oleaje ni clima en tiempo real. Decime qué costa te interesa y tu nivel, y te ayudo a pensar qué mirar antes de entrar: viento, marea, corrientes y zonas habilitadas.';
+  return 'Estoy para hablar de surf, playas y cultura del mar. No doy pronósticos en vivo, pero puedo ayudarte a preparar una salida o pensar una primera tabla.';
+ }
+ if(/skate|patin|tabla|longboard/.test(q))return 'Planazo: cuidá el equipo, buscá un lugar habilitado y compartí una foto o video de tu sesión en el muro. ¿Sos más de calle, bowl o longboard?';
+ if(/musica|música|banda|disco|vinilo|cancion|canción/.test(q))return 'Riff al habla: armá una playlist para la próxima sesión y compartí un tema que te acompañe. ¿Vas por punk, funk, reggae, soul o algo distinto?';
+ return 'Soy Riff, bot cultural del muro. Puedo tirar ideas de música, skate, arte y cultura independiente. ¿Qué estás escuchando o haciendo últimamente?';
+}
+function bindWallCommunityTools(){
+ const host=$('feed');if(!host)return;
+ const input=host.querySelector('[data-wall-bot-input]'),send=host.querySelector('[data-wall-bot-send]'),answer=host.querySelector('[data-wall-bot-answer]');
+ let selectedBot='marea';
+ host.querySelectorAll('[data-wall-bot-choice]').forEach(button=>button.onclick=()=>{
+  selectedBot=button.dataset.wallBotChoice;
+  host.querySelectorAll('[data-wall-bot-choice]').forEach(choice=>choice.classList.toggle('primary',choice===button));
+  if(input)input.placeholder=selectedBot==='marea'?'Preguntale algo a Marea…':'Preguntale algo a Riff…';
+  if(answer)answer.textContent=selectedBot==='marea'?'Marea está lista para hablar de surf, olas y playas.':'Riff está listo para hablar de música, skate y cultura independiente.';
+ });
+ const ask=()=>{
+  const question=input?.value.trim();if(!question||!answer)return;
+  answer.textContent=(selectedBot==='marea'?'🌊 Marea · BOT: ':'🎸 Riff · BOT: ')+wallBotReply(selectedBot,question);
+  input.value='';
+ };
+ if(send)send.onclick=ask;
+ if(input)input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();ask()}});
+ host.querySelectorAll('[data-surf-community]').forEach(button=>button.onclick=()=>openSurfCommunity(button));
+}
+async function openSurfCommunity(button){
+ if(!user)return;
+ const original=button.textContent;button.disabled=true;button.textContent='Abriendo comunidad…';
+ try{
+  const lookup=await db.from('groups').select('id,name,description').eq('name','Surf & Mar').limit(1);
+  if(lookup.error)throw lookup.error;
+  let group=(lookup.data||[])[0];
+  if(!group){
+   const created=await db.from('groups').insert({name:'Surf & Mar',description:'Comunidad abierta para surf, bodyboard, longboard, skate, escapadas a la costa, fotografía y cuidado del océano.',created_by:user.id}).select('id,name,description').single();
+   if(created.error){
+    const retry=await db.from('groups').select('id,name,description').eq('name','Surf & Mar').limit(1);
+    if(retry.error||!(retry.data||[]).length)throw created.error;
+    group=retry.data[0];
+   }else group=created.data;
+  }
+  const membership=await db.from('group_members').upsert({group_id:group.id,user_id:user.id},{onConflict:'group_id,user_id',ignoreDuplicates:true});
+  if(membership.error)throw membership.error;
+  ['home','groups','people','space','publicProfile','notifications'].forEach(view=>$(view+'View').classList.toggle('hidden',view!=='groups'));
+  document.querySelectorAll('[data-view]').forEach(nav=>nav.classList.toggle('active',nav.dataset.view==='groups'));
+  await groups();
+  await openGroup(group.id,group.name,group.description);
+ }catch(error){alert('No pudimos abrir Surf & Mar: '+msg(error))}
+ finally{button.disabled=false;button.textContent=original}
+}
+
 let feedLoadedAt=0,feedPromise=null;
 async function feed(force=false){
  if(!user)return;
@@ -244,7 +324,7 @@ async function feed(force=false){
   const postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
   if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}
   const posts=postsResult.data||[];
-  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>';feedLoadedAt=Date.now();return}
+  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>'+renderWallCommunityTools();bindWallCommunityTools();feedLoadedAt=Date.now();return}
   const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
   const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
    groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
@@ -265,6 +345,8 @@ async function feed(force=false){
    const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(profiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
    return '<article class="card post-card" data-post-card="'+p.id+'"><div class="posthead"><div class="row"><button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt="" loading="lazy" decoding="async"><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.group_id?'<div class="eyebrow">COMUNIDAD · '+esc(groupNames[p.group_id]||'Grupo')+'</div>':'')+(p.post_type==='blog'?'<div class="eyebrow">ENTRADA DE BLOG</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body&&!((p.post_type==='photo'||p.media_type==='image')&&looksLikeSourceCode(p.body))?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'" data-signed="'+(signed?'1':'0')+'" data-count="'+postSigs.length+'">'+(signed?'✍ Ya firmaste · ':'✍ Firmar · ')+postSigs.length+'</button><span class="small muted" data-sign-note="'+p.id+'">'+(signed?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-post-add-contact="'+p.user_id+'">＋ Contacto</button><button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':'')+'</div>'+(commentHtml?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>':'')+'<div data-comments="'+p.id+'">'+commentHtml+'</div><div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
   }).join('');
+  $('feed').insertAdjacentHTML('afterbegin',renderWallCommunityTools());
+  bindWallCommunityTools();
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
   document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
   document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));

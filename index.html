@@ -333,6 +333,7 @@ async function feed(force=false){
  if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<12000&&$('feed').children.length)return;
  if(feedPromise)return feedPromise;
  const task=(async()=>{
+  try{
   if(!$('feed').children.length)$('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
   const postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
   if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p></div>';return}

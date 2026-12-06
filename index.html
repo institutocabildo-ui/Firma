@@ -298,52 +298,6 @@ $('saveProfile').onclick=async()=>{
 };
 
 
-function renderWallCommunityTools(){
- return '<div class="firma-wall-tools">'+
- '<section class="card wall-bot-card" aria-label="Asistentes automáticos del muro"><div class="wall-bot-header"><div class="wall-bot-avatar" aria-hidden="true">🌊</div><div><strong>Marea</strong><div class="wall-bot-label">BOT COMUNITARIO · SURF Y MAR</div><div class="small muted">Un asistente automático para conversar sobre olas, playas y cultura del mar.</div></div></div>'+
- '<div class="wall-bot-choices"><button type="button" data-wall-bot-choice="marea" class="primary">🌊 Marea · surf</button><button type="button" data-wall-bot-choice="riff">🎸 Riff · música y skate</button></div>'+
- '<div class="row"><input class="field grow" data-wall-bot-input maxlength="240" placeholder="Preguntale algo a Marea…"><button class="btn primary" type="button" data-wall-bot-send>Preguntar</button></div>'+
- '<p class="wall-bot-answer" data-wall-bot-answer aria-live="polite">Elegí un asistente y escribile. Son bots identificados, no usuarios reales.</p></section>'+
- '<section class="card surf-community-card"><div class="eyebrow">COMUNIDAD DESTACADA</div><h2>Surf &amp; Mar</h2><p class="small muted">Surf, bodyboard, longboard, skate, escapadas a la costa, fotos y cuidado del océano. Un punto de encuentro abierto.</p><button class="btn primary" type="button" data-surf-community>Entrar / crear comunidad ↗</button></section></div>';
-}
-function wallBotPostReply(post){
- const body=String((post.title||'')+' '+(post.body||'')).toLowerCase();
- if(looksLikeSourceCode(body))return '';
- if(/surf|ola|oleaje|playa|mar|tabla|bodyboard|neopren|longboard/.test(body))return '<div class="comment wall-bot-comment"><strong>🌊 Marea · BOT</strong> ¿Qué spot fue? Si compartís la costa y tu nivel, la comunidad puede sumar ideas. <span class="wall-bot-label">RESPUESTA AUTOMÁTICA</span></div>';
- if(/skate|patin|punk|funk|reggae|vinilo|musica|música|banda|concierto|arte/.test(body))return '<div class="comment wall-bot-comment"><strong>🎸 Riff · BOT</strong> ¡Eso merece una recomendación cruzada! ¿Qué tema, artista o lugar recomendarías? <span class="wall-bot-label">RESPUESTA AUTOMÁTICA</span></div>';
- return '';
-}
-function wallBotReply(bot,question){
- const q=question.toLowerCase();
- if(bot==='marea'){
-  if(/basura|plast|limpiar|contamin|residuo|oceano|océano/.test(q))return 'Buena iniciativa. Una salida simple: llevá una bolsa reutilizable, separá residuos y organizá una limpieza corta con gente de la playa. ¿Qué costa tenés cerca?';
-  if(/tabla|equipo|traje|neopren|principiante|empezar|aprender/.test(q))return 'Para empezar, priorizá una tabla estable y adecuada a tu nivel, un leash en buen estado y aprender con alguien que conozca el spot. No tengo datos de condiciones en vivo.';
-  if(/ola|oleaje|surf|spot|playa|mar|costa/.test(q))return '¡Vamos con el surf! No consulto oleaje ni clima en tiempo real. Decime qué costa te interesa y tu nivel, y te ayudo a pensar qué mirar antes de entrar: viento, marea, corrientes y zonas habilitadas.';
-  return 'Estoy para hablar de surf, playas y cultura del mar. No doy pronósticos en vivo, pero puedo ayudarte a preparar una salida o pensar una primera tabla.';
- }
- if(/skate|patin|tabla|longboard/.test(q))return 'Planazo: cuidá el equipo, buscá un lugar habilitado y compartí una foto o video de tu sesión en el muro. ¿Sos más de calle, bowl o longboard?';
- if(/musica|música|banda|disco|vinilo|cancion|canción/.test(q))return 'Riff al habla: armá una playlist para la próxima sesión y compartí un tema que te acompañe. ¿Vas por punk, funk, reggae, soul o algo distinto?';
- return 'Soy Riff, bot cultural del muro. Puedo tirar ideas de música, skate, arte y cultura independiente. ¿Qué estás escuchando o haciendo últimamente?';
-}
-function bindWallCommunityTools(){
- const host=$('feed');if(!host)return;
- const input=host.querySelector('[data-wall-bot-input]'),send=host.querySelector('[data-wall-bot-send]'),answer=host.querySelector('[data-wall-bot-answer]');
- let selectedBot='marea';
- host.querySelectorAll('[data-wall-bot-choice]').forEach(button=>button.onclick=()=>{
-  selectedBot=button.dataset.wallBotChoice;
-  host.querySelectorAll('[data-wall-bot-choice]').forEach(choice=>choice.classList.toggle('primary',choice===button));
-  if(input)input.placeholder=selectedBot==='marea'?'Preguntale algo a Marea…':'Preguntale algo a Riff…';
-  if(answer)answer.textContent=selectedBot==='marea'?'Marea está lista para hablar de surf, olas y playas.':'Riff está listo para hablar de música, skate y cultura independiente.';
- });
- const ask=()=>{
-  const question=input?.value.trim();if(!question||!answer)return;
-  answer.textContent=(selectedBot==='marea'?'🌊 Marea · BOT: ':'🎸 Riff · BOT: ')+wallBotReply(selectedBot,question);
-  input.value='';
- };
- if(send)send.onclick=ask;
- if(input)input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();ask()}});
- host.querySelectorAll('[data-surf-community]').forEach(button=>button.onclick=()=>openSurfCommunity(button));
-}
 async function openSurfCommunity(button){
  if(!user)return;
  const original=button.textContent;button.disabled=true;button.textContent='Abriendo comunidad…';

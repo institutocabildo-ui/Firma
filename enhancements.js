@@ -197,3 +197,52 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — segunda pasada de compactación móvil: más conversación por pantalla. */
+(()=>{'use strict';
+ const style=document.createElement('style');
+ style.id='firma-density-pass-2';
+ style.textContent=`
+ /* Los emotes experimentales no forman parte del publicador. */
+ #firmaEmotePicker,.firma-emote-picker,.emote-picker,[data-firma-emotes]{display:none!important}
+ /* Menos altura en cabecera y navegación sin tocar el acceso inicial. */
+ @media(max-width:800px){
+  body:has(#homeView:not(.hidden)){padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  body:has(#homeView:not(.hidden)) .topin{min-height:48px!important;padding-top:4px!important;padding-bottom:4px!important}
+  body:has(#homeView:not(.hidden)) .logo{font-size:25px!important;line-height:1!important}
+  body:has(#homeView:not(.hidden)) .topin .btn,
+  body:has(#homeView:not(.hidden)) .topin button{min-height:34px!important;padding:6px 9px!important;font-size:12px!important}
+  .mobile-dock{left:8px!important;right:8px!important;bottom:calc(5px + env(safe-area-inset-bottom))!important;padding:5px!important;border-radius:22px!important}
+  .mobile-dock button{min-height:54px!important;padding:6px 4px!important;font-size:10px!important;gap:3px!important}
+  .mobile-dock .dock-icon{font-size:18px!important;line-height:1!important}
+  #firmaFriendsLauncher{right:12px!important;bottom:calc(116px + env(safe-area-inset-bottom))!important;padding:8px 11px!important;font-size:12px!important;box-shadow:0 4px 15px #0002!important}
+  #firmaChatPanel{bottom:calc(164px + env(safe-area-inset-bottom))!important;height:min(430px,calc(100dvh - 195px))!important}
+  #firmaChatPanel.expanded{inset:7px 7px calc(7px + env(safe-area-inset-bottom))!important;height:auto!important}
+ }
+ /* Publicador y muro más apretados, pero cómodos para tocar. */
+ #homeView .composer-card{margin-bottom:9px!important}
+ #homeView .composer-kicker{margin-bottom:5px!important;font-size:10px!important}
+ #homeView #postText{min-height:54px!important;height:54px!important;margin-bottom:6px!important;font-size:14px!important}
+ #homeView .composer-toolbar{min-height:32px!important;gap:6px!important;flex-wrap:wrap!important}
+ #homeView .composer-toolbar .composer-hint{display:none!important}
+ #homeView .composer-toolbar button,#homeView .composer-toolbar .attach-media{min-height:32px!important;padding:6px 9px!important;font-size:11px!important}
+ #homeView .feed-heading{margin:9px 2px 6px!important}
+ #homeView .feed-heading p{font-size:12px!important;line-height:1.32!important}
+ #homeView #feed>.post-card{padding:9px!important;margin:0!important;border-radius:10px!important}
+ #homeView #feed>.post-card .posthead{margin-bottom:3px!important}
+ #homeView #feed>.post-card .posthead .avatar{width:34px!important;height:34px!important}
+ #homeView #feed>.post-card .post{font-size:14px!important;line-height:1.38!important;margin:4px 0!important}
+ #homeView #feed>.post-card .post-actions{margin-top:6px!important;padding-top:6px!important;gap:5px!important}
+ #homeView #feed>.post-card .post-actions .btn{min-height:29px!important;padding:5px 8px!important;font-size:11px!important}
+ #homeView #feed>.post-card .comment{padding:6px 2px!important;font-size:12px!important}
+ #homeView #feed>.post-card .post-media{max-height:360px!important;object-fit:contain!important;background:#f3f0eb!important}
+ #homeView #feed>.post-card .post-video{max-height:360px!important}
+ @media(min-width:801px){
+  #homeView #feed{gap:10px!important}
+  #homeView #feed>.post-card{padding:13px!important}
+  #firmaFriendsLauncher{bottom:20px!important}
+ }
+ `;
+ document.head.appendChild(style);
+})();

@@ -475,11 +475,11 @@ async function groups(){
  const list=$('groupsList'),detail=$('groupDetail');detail.classList.add('hidden');list.innerHTML='<p class="muted">Cargando comunidades…</p>';
  const r=await db.from('groups').select('id,name,description').order('created_at',{ascending:false});
  if(r.error){list.innerHTML='<p>No se pudieron cargar los grupos: '+esc(msg(r.error))+'</p>';return}
+ await loadGroupInviteOptions();
  if(!r.data.length){list.innerHTML='Todavía no hay grupos. Creá el primero.';return}
  const joined=await db.from('group_members').select('group_id').eq('user_id',user.id);
  if(joined.error){list.innerHTML='<p>No pudimos comprobar tus grupos: '+esc(msg(joined.error))+'</p>';return}
  const joinedIds=new Set((joined.data||[]).map(x=>x.group_id));
- await loadGroupInviteOptions();
  list.innerHTML=r.data.map(g=>'<div class="groupitem"><div class="row"><div class="grow"><strong>'+esc(g.name)+'</strong><div class="small muted">'+esc(g.description||'Comunidad abierta')+'</div></div><button class="btn '+(joinedIds.has(g.id)?'primary':'')+'" data-j="'+g.id+'" data-group-name="'+esc(g.name)+'" data-group-description="'+esc(g.description||'')+'">'+(joinedIds.has(g.id)?'Abrir grupo':'Entrar al grupo')+'</button></div></div>').join('');
  list.querySelectorAll('[data-j]').forEach(button=>button.onclick=async()=>{
   const groupId=button.dataset.j;

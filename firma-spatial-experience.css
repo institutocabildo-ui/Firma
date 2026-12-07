@@ -212,3 +212,47 @@ body.sx-zoom-open{overflow:hidden!important}
 .sx-zoom-stage:active{cursor:grabbing}
 .sx-zoom-content{user-select:none;-webkit-user-select:none}
 .sx-zoom-caption p{user-select:text;-webkit-user-select:text}
+
+
+/* FIRMA identity — mobile-first, immersive and deliberately non-chronological */
+.sx-profile-identity-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 9px}
+.sx-profile-immersive{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 100px;scrollbar-width:none}
+.sx-profile-immersive::-webkit-scrollbar{display:none}
+.sx-profile-portrait{position:relative;isolation:isolate;min-height:min(43vh,430px);height:min(48vh,470px);overflow:hidden;border-radius:25px;background:radial-gradient(circle at 70% 25%,#2b718c,#0b1a2b 60%,#060b13);box-shadow:0 22px 65px #0008}
+.sx-profile-portrait>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:saturate(.85)}
+.sx-portrait-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#02071105 20%,#02071130 48%,#020711ed 100%),linear-gradient(90deg,#02071155,transparent)}
+.sx-portrait-signature{position:absolute;left:clamp(18px,5vw,40px);right:18px;bottom:22px}
+.sx-portrait-signature>span,.sx-reveal-feature>span{font:8px 'DM Mono',monospace;letter-spacing:2px;color:#9df2ec}
+.sx-portrait-signature h1{font-size:clamp(34px,8vw,68px);letter-spacing:-2.5px;line-height:.95;margin:8px 0;text-shadow:0 4px 24px #0009}
+.sx-portrait-signature p{font-size:12px;line-height:1.45;color:#d7e6f1;max-width:38ch;margin:0}
+.sx-profile-identity-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 2px 20px;color:#a8c4d7;font:8px 'DM Mono',monospace;letter-spacing:.7px}
+.sx-profile-identity-meta .sx-action{margin-left:auto}
+.sx-reveal-heading{display:flex;align-items:center;justify-content:space-between;margin:7px 2px 10px}
+.sx-reveal-heading h2{font-size:clamp(20px,5vw,29px);letter-spacing:-1px;margin:4px 0}
+.sx-reroll{width:39px;height:39px;border-radius:50%;border:1px solid #9beaff45;background:#102538;color:#aaf8f0;font-size:22px}
+.sx-reveal-feature{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;width:100%;min-height:190px;padding:18px;border:1px solid #a8e8ff30;border-radius:21px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#183d55,#07101d);box-shadow:0 16px 42px #0006}
+.sx-reveal-feature>img,.sx-reveal-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.76}
+.sx-reveal-feature:after,.sx-reveal-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020711ed,transparent 85%);pointer-events:none}
+.sx-reveal-feature>*:not(img),.sx-reveal-card>*:not(img){position:relative;z-index:1}
+.sx-reveal-feature>strong{font-size:clamp(22px,5vw,32px);line-height:1.05;letter-spacing:-.8px;max-width:90%}
+.sx-reveal-feature>small{font-size:10px;color:#c2d7e8}
+.sx-reveal-abstract{position:absolute;inset:0;background:radial-gradient(circle at 75% 22%,#59f3e955,transparent 35%),radial-gradient(circle at 25% 80%,#438bd755,transparent 40%),linear-gradient(135deg,#152e4a,#060d19)}
+.sx-reveal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:145px;gap:9px;margin-top:9px}
+.sx-reveal-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-width:0;padding:13px;border:1px solid #a8e8ff26;border-radius:17px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#1a3854,#07101c)}
+.sx-reveal-card-0{grid-row:span 1}.sx-reveal-card-1{grid-row:span 1}.sx-reveal-card-2{grid-column:span 2;min-height:130px}
+.sx-reveal-card small{font:8px 'DM Mono',monospace;letter-spacing:1px;color:#9df2ec}
+.sx-reveal-card strong{font-size:15px;line-height:1.15}
+.sx-reveal-orbit{position:absolute;right:14px;top:10px;font-size:42px;color:#9df2ec77}
+@media(max-width:700px){
+ .sx-profile-identity-head{padding:0 2px 7px}
+ .sx-profile-immersive{padding:0 0 95px}
+ .sx-profile-portrait{height:43vh;min-height:270px;max-height:430px;border-radius:20px}
+ .sx-portrait-signature{left:17px;bottom:18px}
+ .sx-portrait-signature h1{font-size:clamp(34px,10vw,48px)}
+ .sx-profile-identity-meta{gap:7px;padding:10px 3px 17px;font-size:7px}
+ .sx-profile-identity-meta .sx-action{font-size:9px;padding:7px 9px}
+ .sx-reveal-grid{grid-auto-rows:130px;gap:7px}
+ .sx-reveal-card{padding:11px;border-radius:14px}
+ .sx-reveal-feature{min-height:175px;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){.sx-reveal-feature,.sx-reveal-card,.sx-reroll{transition:none!important}}

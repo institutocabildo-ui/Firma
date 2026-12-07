@@ -1,5 +1,8 @@
--- FIRMA! — habilitar videos y subidas reanudables de hasta 100 MB
--- Ejecutar una sola vez en Supabase > SQL Editor.
+-- FIRMA! — habilitar fotos y videos en el muro.
+-- Ejecutar UNA SOLA VEZ en Supabase > SQL Editor.
+-- El error "new row violates row-level security policy" al adjuntar
+-- archivos ocurre en storage.objects, antes de crear la publicación.
+
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values (
   'post-media',
@@ -17,5 +20,29 @@ set public = true,
     file_size_limit = 104857600,
     allowed_mime_types = excluded.allowed_mime_types;
 
--- Refrescar el esquema que expone Supabase.
+-- Cada usuario puede subir únicamente dentro de su propia carpeta:
+-- post-media/<auth.uid()>/<archivo>
+drop policy if exists "Post media owners upload" on storage.objects;
+create policy "Post media owners upload"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'post-media'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
+-- Lectura pública de los archivos del muro (el bucket es público).
+drop policy if exists "Post media public read" on storage.objects;
+create policy "Post media public read"
+on storage.objects for select to public
+using (bucket_id = 'post-media');
+
+-- Cada usuario puede borrar únicamente sus propios archivos.
+drop policy if exists "Post media owners delete" on storage.objects;
+create policy "Post media owners delete"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'post-media'
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
+
 notify pgrst, 'reload schema';

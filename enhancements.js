@@ -398,3 +398,118 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA 2.0 — color explosion: skate-zine, stickers, flyers and profile polish. */
+(()=>{'use strict';
+ if(document.getElementById('firma-20-color-layer'))return;
+ const style=document.createElement('style');style.id='firma-20-color-layer';
+ style.textContent=`
+ :root{
+  --firma-ink:#211d1b;--firma-paper:#fff9ed;--firma-pink:#ff3f91;
+  --firma-yellow:#ffe12f;--firma-blue:#315cff;--firma-orange:#ff7138;
+  --firma-teal:#21b9a7;--firma-purple:#9a63ff;
+ }
+ body:has(#homeView:not(.hidden)){
+  background-color:#e9dfd0!important;
+  background-image:
+   radial-gradient(ellipse at 8% 8%,#ffb4d4 0,transparent 22%),
+   radial-gradient(ellipse at 94% 19%,#ffe66b 0,transparent 20%),
+   radial-gradient(ellipse at 4% 78%,#9de8dc 0,transparent 23%),
+   radial-gradient(ellipse at 98% 88%,#b8c5ff 0,transparent 22%),
+   repeating-linear-gradient(0deg,#32261b08 0 1px,transparent 1px 4px),
+   linear-gradient(135deg,#f2e8d9,#ded2c3)!important;
+ }
+ body:has(#homeView:not(.hidden)) .top{
+  background:rgba(255,249,237,.94)!important;border-bottom:2px solid var(--firma-ink)!important;
+  box-shadow:0 4px 0 #ff3f91!important;
+ }
+ body:has(#homeView:not(.hidden)) .logo{color:var(--firma-ink)!important}
+ body:has(#homeView:not(.hidden)) .logo b{color:var(--firma-pink)!important}
+ body:has(#homeView:not(.hidden)) .card{
+  background-color:var(--firma-paper)!important;border:1.5px solid var(--firma-ink)!important;
+  box-shadow:4px 5px 0 #211d1b22!important;color:var(--firma-ink)!important;
+ }
+ body:has(#homeView:not(.hidden)) .card h1,
+ body:has(#homeView:not(.hidden)) .card h2{color:var(--firma-ink)!important}
+ body:has(#homeView:not(.hidden)) .field{
+  background:#fffefa!important;border:1.5px solid #332a24!important;color:#211d1b!important;
+  box-shadow:2px 2px 0 #211d1b14!important;
+ }
+ body:has(#homeView:not(.hidden)) .nav button,
+ body:has(#homeView:not(.hidden)) .btn{
+  border:1.5px solid var(--firma-ink)!important;border-radius:5px!important;
+  box-shadow:2px 3px 0 #211d1b24!important;font-weight:700;
+ }
+ body:has(#homeView:not(.hidden)) .nav button.active,
+ body:has(#homeView:not(.hidden)) .primary{
+  background:var(--firma-yellow)!important;color:var(--firma-ink)!important;
+  border-color:var(--firma-ink)!important;box-shadow:3px 3px 0 var(--firma-pink)!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView .composer-card{
+  background:linear-gradient(110deg,#fffdf4 0 76%,#ffe1ee 76% 100%)!important;
+  border:2px solid var(--firma-ink)!important;box-shadow:6px 7px 0 var(--firma-blue)!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView .composer-kicker{color:#a22c68!important}
+ body:has(#homeView:not(.hidden)) #homeView .firma-action-label{color:#a22c68!important}
+ body:has(#homeView:not(.hidden)) #homeView .firma-action-starters button{
+  background:#fff!important;border:1.5px solid var(--firma-ink)!important;
+  box-shadow:2px 2px 0 var(--firma-yellow)!important;color:var(--firma-ink)!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView .firma-action-starters button:nth-of-type(2n){
+  background:#e9eaff!important;box-shadow:2px 2px 0 var(--firma-pink)!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card{
+  background:#fffdf6!important;border:1.5px solid var(--firma-ink)!important;
+  border-left-width:7px!important;box-shadow:3px 4px 0 #211d1b1c!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n+1){border-left-color:var(--firma-pink)!important}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n+2){border-left-color:var(--firma-yellow)!important}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n+3){border-left-color:var(--firma-blue)!important}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n){border-left-color:var(--firma-teal)!important}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(odd){transform:rotate(-.12deg)}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(even){transform:rotate(.12deg)}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card .post-actions .btn{
+  background:#fff!important;border:1.5px solid var(--firma-ink)!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card .post-actions .btn:first-child{
+  background:#fff0f7!important;
+ }
+ body:has(#homeView:not(.hidden)) .mobile-dock{
+  background:#fff9ed!important;border:2px solid var(--firma-ink)!important;
+  box-shadow:4px 5px 0 var(--firma-pink)!important;
+ }
+ body:has(#homeView:not(.hidden)) .mobile-dock button.active{
+  background:var(--firma-yellow)!important;color:var(--firma-ink)!important;
+ }
+ body:has(#homeView:not(.hidden)) .mobile-dock button.active .dock-icon{color:var(--firma-pink)!important}
+ /* La misma identidad llega al perfil público y al editor. */
+ #publicProfileView .card,#spaceView .card{
+  background:#fff9ed!important;border:1.5px solid #211d1b!important;
+  box-shadow:4px 5px 0 #315cff30!important;color:#211d1b!important;
+ }
+ #publicProfileView .public-profile-cover{
+  background:
+   linear-gradient(130deg,transparent 0 22%,#ffe12f 22% 38%,transparent 38% 48%,#ff3f91 48% 66%,transparent 66%),
+   repeating-linear-gradient(135deg,#315cff 0 14px,#9a63ff 14px 28px,#21b9a7 28px 42px)!important;
+  border-bottom:2px solid #211d1b;
+ }
+ #publicProfileView .public-profile-hero{border:2px solid #211d1b!important;border-radius:5px!important;box-shadow:5px 6px 0 #ff3f91!important}
+ #publicProfileView .public-profile-avatar{border:4px solid #fff9ed!important;box-shadow:0 0 0 2px #211d1b!important}
+ #publicProfileView .public-post{
+  border:1.5px solid #211d1b!important;border-radius:5px!important;
+  box-shadow:3px 4px 0 #ffe12f!important;background:#fffdf6!important;
+ }
+ #publicProfileView .public-post:nth-child(3n){box-shadow:3px 4px 0 #21b9a7!important}
+ #publicProfileView .public-post:nth-child(3n+2){box-shadow:3px 4px 0 #ff3f91!important}
+ #publicProfileView .profile-back{background:#e9eaff!important}
+ #spaceView .field{background:#fff!important;color:#211d1b!important;border:1.5px solid #211d1b!important}
+ #spaceView .primary{background:#ffe12f!important;color:#211d1b!important}
+ @media(max-width:800px){
+  body:has(#homeView:not(.hidden)){background-attachment:scroll!important}
+  body:has(#homeView:not(.hidden)) #homeView #feed>.post-card{transform:none!important}
+  #publicProfileView .public-profile-cover{height:116px!important}
+ }
+ `;
+ document.head.appendChild(style);
+})();

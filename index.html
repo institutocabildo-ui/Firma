@@ -466,8 +466,13 @@ async function showPublicProfile(profileId,back='people'){
   const p=await db.from('profiles').select('id,display_name,bio,avatar_url,created_at').eq('id',profileId).maybeSingle();
   if(p.error)throw new Error('No pudimos cargar los datos del perfil: '+msg(p.error));
   if(!p.data){host.innerHTML='<div class="profile-empty"><h2>Este perfil no está disponible</h2><p class="muted">Puede que la cuenta ya no exista o que no tengas acceso.</p><button class="btn" id="profileBack">'+backLabel+'</button></div>';$('profileBack').onclick=()=>go(back);return}
-  const posts=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
-  if(posts.error)throw new Error('El perfil abrió, pero no pudimos cargar sus publicaciones: '+msg(posts.error));
+  let posts=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+  // Compatibilidad con bases que todavía no aplicaron la migración de blog/enlaces.
+  if(posts.error){
+   console.warn('FIRMA profile: consulta extendida no disponible; probando columnas base.',posts.error);
+   posts=await db.from('posts').select('id,user_id,body,image_url,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+  }
+  if(posts.error)throw new Error('No pudimos cargar las publicaciones: '+msg(posts.error));
   const items=posts.data||[];
   const signaturesResult=items.length?await db.from('post_signatures').select('post_id,user_id').in('post_id',items.map(x=>x.id)):{data:[],error:null};
   const signatures=signaturesResult.error?[]:(signaturesResult.data||[]);
@@ -503,8 +508,9 @@ async function showPublicProfile(profileId,back='people'){
    showPublicProfile(profileId,back);
   });
  }catch(error){
-  host.innerHTML='<div class="profile-empty"><div class="eyebrow">FIRMA! / PERFIL</div><h2>No pudimos abrir este espacio</h2><p class="muted">'+esc(msg(error))+'</p><div class="row profile-error-actions"><button class="btn primary" id="profileRetry">Reintentar</button><button class="btn" id="profileBack">← '+backLabel+'</button></div></div>';
+  host.innerHTML='<div class="profile-empty"><div class="eyebrow">FIRMA! / PERFIL</div><h2>No pudimos abrir este espacio</h2><p class="muted">'+esc(msg(error))+'</p><div class="row profile-error-actions"><button class="btn primary" id="profileRetry">Reintentar</button>'+(profileId===user.id?'<button class="btn" id="profileEditFallback">Editar mi perfil</button>':'')+'<button class="btn" id="profileBack">← '+backLabel+'</button></div></div>';
   $('profileRetry').onclick=()=>showPublicProfile(profileId,back);
+  if(profileId===user.id&&$('profileEditFallback'))$('profileEditFallback').onclick=()=>{ $('publicProfileView').classList.add('hidden');$('spaceView').classList.remove('hidden');profileLoad(); };
   $('profileBack').onclick=()=>go(back);
   console.error('FIRMA public profile:',error);
  }

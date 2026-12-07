@@ -477,3 +477,68 @@ body.firma-spatial-active{background:#3155a5!important;color:#fffaf1!important}
 @media(prefers-reduced-transparency:reduce){
  .sx-top-action,.sx-action,.sx-tab,.sx-create-panel,.sx-empty,.sx-loading,.sx-profile-hero,.sx-fact,.sx-archive-card,.sx-person,.sx-post{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(29,49,108,.94)}
 }
+
+
+/* FIRMA — composición de pigmento con punto de fuga central */
+#firmaSpatialExperience{
+ background:
+  radial-gradient(ellipse 24% 25% at 50% 48%,#17265c 0%,#1d3170 42%,rgba(31,55,119,.82) 68%,transparent 100%),
+  radial-gradient(ellipse 58% 62% at 50% 48%,#29458f 0%,#3d5fa9 48%,#6684c8 78%,#9bb1e7 100%),
+  linear-gradient(135deg,#a9bce9 0%,#5878c1 30%,#29458f 70%,#1b2d68 100%);
+}
+.sx-atmosphere{
+ background:
+  radial-gradient(ellipse 28% 30% at 50% 48%,rgba(13,27,77,.72),transparent 100%),
+  radial-gradient(ellipse 75% 72% at 50% 50%,rgba(122,151,220,.22),transparent 78%);
+}
+.sx-grid{
+ inset:-8%;
+ opacity:.24;
+ background-image:
+  linear-gradient(rgba(244,239,222,.25) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(244,239,222,.25) 1px,transparent 1px);
+ background-size:64px 64px;
+ transform:perspective(760px) rotateX(52deg) scale(1.85);
+ transform-origin:50% 50%;
+ mask-image:radial-gradient(ellipse at 50% 49%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.82) 28%,rgba(0,0,0,.28) 58%,transparent 82%);
+ -webkit-mask-image:radial-gradient(ellipse at 50% 49%,rgba(0,0,0,.92) 0%,rgba(0,0,0,.82) 28%,rgba(0,0,0,.28) 58%,transparent 82%);
+ animation:sx-grid-shift 30s linear infinite;
+}
+.sx-orb.one{background:#c0cff4;opacity:.12}
+.sx-orb.two{background:#d4a86d;opacity:.10}
+
+/* Las publicaciones escritas son notas compactas; las fotos conservan su formato visual */
+.sx-post.sx-post-text-only{
+ width:min(100%,720px);
+ min-height:0;
+ margin:0 auto 12px;
+ padding:16px 18px 14px;
+ border-radius:17px;
+ background:linear-gradient(135deg,rgba(83,111,180,.78),rgba(30,48,105,.94));
+ border:1px solid rgba(255,246,224,.34);
+ box-shadow:0 10px 28px rgba(10,20,62,.20),inset 0 1px rgba(255,255,255,.2);
+ scroll-snap-align:start;
+}
+.sx-post.sx-post-text-only:nth-child(2n){margin-left:auto;margin-right:auto}
+.sx-post-text-only .sx-post-no-media,
+.sx-post-text-only .sx-float-comments{display:none}
+.sx-post-text-only .sx-post-content{
+ position:relative;
+ inset:auto;
+ left:auto;
+ right:auto;
+ bottom:auto;
+ max-width:none;
+}
+.sx-post-text-only .sx-post-meta{margin-bottom:7px}
+.sx-post-text-only .sx-avatar{width:25px;height:25px}
+.sx-post-text-only .sx-post-title{font-size:17px;line-height:1.2;letter-spacing:-.25px;margin:0 0 5px}
+.sx-post-text-only .sx-post-body{font-size:13px;line-height:1.48;margin:0 0 9px;max-width:68ch}
+.sx-post-text-only .sx-post-actions{gap:6px}
+.sx-post-text-only .sx-action{padding:6px 9px;font-size:9px}
+.sx-post-text-only .sx-comment-row{margin-top:7px}
+@media(max-width:700px){
+ .sx-post.sx-post-text-only{width:100%;padding:13px 14px 12px;margin-bottom:9px;border-radius:15px}
+ .sx-post-text-only .sx-post-title{font-size:16px}
+ .sx-post-text-only .sx-post-body{font-size:12px}
+}

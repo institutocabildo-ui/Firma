@@ -10,3 +10,130 @@
 .profile-loading::before,.firma-world-loading::before{content:"";display:block;width:34px;height:34px;margin:0 0 16px;border-radius:50%;border:2px solid rgba(73,200,255,.16);border-top-color:#53d2ff;border-right-color:#b0efff;box-shadow:0 0 17px rgba(73,200,255,.26),inset 0 0 12px rgba(73,200,255,.08);animation:firmaNeonSpin .9s linear infinite}
 .profile-loading::after,.firma-world-loading::after{content:"";position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;box-shadow:0 0 22px rgba(73,200,255,.24);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.firma-loading-ring::before,.firma-loading-ring::after,.profile-loading::before,.firma-world-loading::before{animation:none}}
+
+
+/* FIRMA FEED GEOMETRY — strict card boundaries and anchored conversation */
+.post-card{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.post-card > *{min-width:0;max-width:100%}
+.post-card .posthead{align-items:center;min-width:0}
+.post-card .post-author{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;text-align:left}
+.post-card .post-author > span{display:block;min-width:0;overflow-wrap:anywhere}
+.post-card .post{margin:12px 0 0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.post-card .post-title{margin:12px 0 0;max-width:100%;overflow-wrap:anywhere;line-height:1.25}
+.post-card .post-media,
+.post-card .post-video{
+  display:block;
+  position:static;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  max-height:min(72vh,620px);
+  margin:12px 0 0;
+  border-radius:12px;
+  object-fit:contain;
+  box-sizing:border-box;
+  background:#061326;
+}
+.post-card .post-actions{
+  display:flex;
+  position:static;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  width:100%;
+  max-width:100%;
+  margin:14px 0 0;
+  padding:12px 0 0;
+  border-top:1px solid rgba(115,164,211,.2);
+}
+.post-card .post-comments-label{
+  display:block;
+  margin:14px 0 0;
+  padding-top:12px;
+  border-top:1px solid rgba(115,164,211,.2);
+  color:#78bfff;
+  font:600 10px 'DM Mono',monospace;
+  letter-spacing:1px;
+}
+.post-card .post-comments{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+}
+.post-card .comment{
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr);
+  align-items:start;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:11px 2px;
+  border:0;
+  border-bottom:1px solid rgba(115,164,211,.16);
+  background:transparent;
+  box-sizing:border-box;
+}
+.post-card .comment-avatar{
+  display:block;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1px solid rgba(115,164,211,.35);
+  background:#102945;
+}
+.post-card .comment-content{min-width:0;overflow-wrap:anywhere}
+.post-card .comment-author{
+  display:block;
+  margin:0;
+  color:#8bcaff;
+  font-size:12px;
+  line-height:1.35;
+}
+.post-card .comment-body{
+  margin:3px 0 0;
+  color:inherit;
+  font-size:13px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.post-card .post-comment-form{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  margin:12px 0 0;
+}
+.post-card .post-comment-form .field{
+  flex:1 1 0;
+  width:1%;
+  min-width:0;
+  margin:0;
+}
+.post-card .post-comment-form .btn{flex:0 0 auto;white-space:nowrap}
+@media(max-width:800px){
+  .post-card .post-media,.post-card .post-video{max-height:68vh;border-radius:10px}
+  .post-card .post-actions{gap:6px}
+  .post-card .post-actions .btn{max-width:100%;white-space:normal}
+  .post-card .post-comment-form{gap:6px}
+  .post-card .comment{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:10px 1px}
+  .post-card .comment-avatar{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  .post-card *{scroll-behavior:auto!important;transition:none!important}
+}

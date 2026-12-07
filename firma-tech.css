@@ -339,3 +339,10 @@ body{background:radial-gradient(ellipse at 50% -15%,#123b63 0,#071b31 48%,#06142
  #peopleResults .personCard>button[data-add-contact]{grid-column:1/2}
  #peopleResults .personCard>button[data-private]{grid-column:2/3;justify-self:start}
 }
+
+.people-search-bar{align-items:stretch;gap:9px}
+.people-search-bar .field{min-width:0}
+.people-search-bar .btn{min-width:104px}
+#peopleSearchHint{margin:7px 0 12px}
+#peopleQuery:focus-visible,#searchPeople:focus-visible,.personCard button:focus-visible{outline:2px solid #65c8ff;outline-offset:3px}
+@media(max-width:420px){.people-search-bar .btn{min-width:86px;padding-inline:14px}}

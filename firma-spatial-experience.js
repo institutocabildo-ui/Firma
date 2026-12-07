@@ -4,7 +4,7 @@
  const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fallback=(name)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#152944"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#66c9ff">'+esc(String(name||'F').trim().slice(0,1).toUpperCase())+'</text></svg>');
  const timeAgo=(value)=>{const d=Date.now()-new Date(value).getTime(),m=Math.max(1,Math.floor(d/60000));return m<60?m+' MIN':m<1440?Math.floor(m/60)+' H':Math.floor(m/1440)+' D'};
- let root,active=false,loading=false,currentView='feed',currentProfileId=null,feedData=[],profileCache={},myProfile=null,feedOffset=0,feedGroupIds=null,feedHasMore=true,feedLoadingMore=false,feedLegacyNoGroup=false;
+ let root,active=false,loading=false,currentView='feed',currentProfileId=null,profileRevealItems=[],feedData=[],profileCache={},myProfile=null,feedOffset=0,feedGroupIds=null,feedHasMore=true,feedLoadingMore=false,feedLegacyNoGroup=false;
  function runtime(){return window.FIRMA_RUNTIME||null}
  function db(){return runtime()?.db||null}
  function user(){return runtime()?.user||null}
@@ -34,6 +34,8 @@
    if(event.target.closest('[data-sx-zoom-out]')){setZoom(zoomScale/1.35);return}
    if(event.target.closest('[data-sx-zoom-reset]')){resetZoom();return}
    const zoomPost=event.target.closest('[data-sx-post]');if(zoomPost&&!event.target.closest('button,a,input,video,textarea')){openZoom(zoomPost.dataset.sxPost);return}
+   const profilePiece=event.target.closest('[data-sx-profile-piece]');if(profilePiece){openProfileReveal(Number(profilePiece.dataset.sxProfilePiece));return}
+   if(event.target.closest('[data-sx-profile-random]')){rerollProfileReveal();return}
    if(event.target.closest('[data-sx-refresh]')){loadFeed(true);return}
    const profileButton=event.target.closest('[data-sx-profile]');if(profileButton){openProfile(profileButton.dataset.sxProfile);return}
    const sign=event.target.closest('[data-sx-sign]');if(sign){toggleSignature(sign.dataset.sxSign,sign);return}
@@ -111,6 +113,24 @@
   host.innerHTML=(media?'<div class="sx-zoom-media">'+media+'</div>':'')+'<div class="sx-zoom-caption"><span>'+esc(name)+' · '+timeAgo(post.created_at)+'</span>'+(post.title?'<h2>'+esc(post.title)+'</h2>':'')+(post.body?'<p>'+esc(post.body)+'</p>':'')+'</div>';
   z.classList.add('is-open');z.setAttribute('aria-hidden','false');document.body.classList.add('sx-zoom-open');resetZoom();
  }
+ function openProfileReveal(index){
+  const item=profileRevealItems[index];if(!item)return;
+  const host=$('sxZoomContent'),z=$('sxZoom');if(!host||!z)return;
+  const media=item.post?.image_url?(item.video?'<video src="'+esc(item.post.image_url)+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(item.post.image_url)+'" alt="">'):'';
+  host.innerHTML=(media?'<div class="sx-zoom-media">'+media+'</div>':'')+'<div class="sx-zoom-caption"><span>'+esc(item.kicker||'FIRMA / IDENTIDAD')+'</span><h2>'+esc(item.title||'Una parte de esta identidad')+'</h2><p>'+esc(item.body||'')+'</p></div>';
+  z.classList.add('is-open');z.setAttribute('aria-hidden','false');document.body.classList.add('sx-zoom-open');resetZoom();
+ }
+ function rerollProfileReveal(){
+  const host=$('sxProfile');if(!host||!profileRevealItems.length)return;
+  const cards=[...host.querySelectorAll('[data-sx-profile-piece]')];
+  const order=profileRevealItems.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const chosen=order.slice(0,Math.min(6,order.length));
+  const feature=host.querySelector('[data-sx-profile-feature]');
+  if(feature){const index=chosen[0]??0;const item=profileRevealItems[index];feature.dataset.sxProfilePiece=String(index);feature.innerHTML=(item.post?.image_url?'<img src="'+esc(item.post.image_url)+'" alt="" loading="lazy">':'<div class="sx-reveal-abstract"></div>')+'<span>'+esc(item.kicker||'DESCUBRIMIENTO')+'</span><strong>'+esc(item.title||'Una parte de esta identidad')+'</strong><small>Tocá para descubrir ↗</small>'}
+  const grid=host.querySelector('[data-sx-profile-grid]');
+  if(grid){grid.innerHTML=chosen.slice(1).map((index,i)=>{const item=profileRevealItems[index];return '<button class="sx-reveal-card sx-reveal-card-'+(i%4)+'" data-sx-profile-piece="'+index+'">'+(item.post?.image_url?'<img src="'+esc(item.post.image_url)+'" alt="" loading="lazy">':'<span class="sx-reveal-orbit">✳</span>')+'<small>'+esc(item.kicker||'FIRMA')+'</small><strong>'+esc(item.title||'Descubrí')+'</strong></button>'}).join('')}
+ }
  function initZoomGestures(){
   const stage=$('sxZoomStage');if(!stage)return;
   stage.addEventListener('pointerdown',e=>{if(e.target.closest('video,button'))return;stage.setPointerCapture?.(e.pointerId);zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zoomPointers.size===1)zoomStart={x:e.clientX-zoomX,y:e.clientY-zoomY};if(zoomPointers.size===2){const pts=[...zoomPointers.values()];zoomPinch=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);zoomStart={scale:zoomScale}}});
@@ -140,8 +160,11 @@
    const signatureCount=sig.status==='fulfilled'&&!sig.value.error?(sig.value.count||0):0,contactCount=contacts.status==='fulfilled'&&!contacts.value.error?(contacts.value.count||0):0;
    const photo=person.avatar_url||fallback(person.display_name),own=profileId===me.id;
    const facts=[['AHORA',person.world_status],['ESCUCHANDO',person.world_listening],['MIRANDO',person.world_watching],['HACIENDO',person.world_doing],['ME GUSTA',person.world_liking]].filter(x=>x[1]);
-   if(currentProfileId!==profileId)return;
-   host.innerHTML='<div class="sx-section-head"><button class="sx-action" data-sx-tab="feed">← Volver al muro</button><span class="sx-eyebrow">IDENTIDAD / '+(own?'TU PERFIL':'PERFIL FIRMA')+'</span></div><section class="sx-profile-hero"><div class="sx-profile-layout"><div class="sx-profile-avatar-wrap"><img class="sx-profile-avatar" src="'+esc(photo)+'" alt=""><div class="sx-avatar-signature"><span>FIRMA / ID</span><strong>'+esc(person.display_name||'Usuario FIRMA')+'</strong></div></div><div class="sx-profile-info"><div class="sx-eyebrow">IDENTIDAD ACTIVA</div><p class="sx-profile-bio">'+esc(person.bio||'Todavía no escribió una descripción. Su mundo se va a revelar con lo que comparta.')+'</p><div class="sx-profile-stats"><span>'+posts.length+' PUBLICACIONES</span><span>'+signatureCount+' FIRMAS RECIBIDAS</span><span>'+contactCount+' CONEXIONES</span></div><div class="sx-profile-tools">'+(own?'<button class="sx-action primary" data-sx-edit>Editar mi perfil ↗</button>':'<button class="sx-action primary" data-sx-add-contact>＋ Agregar contacto</button><button class="sx-action" data-sx-private>Firma privada</button>')+'</div></div></div></section>'+(facts.length?'<section class="sx-profile-facts">'+facts.map(f=>'<div class="sx-fact"><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</section>':'')+'<div class="sx-section-head"><h2>El archivo personal</h2><span class="sx-eyebrow">CONTENIDO / '+posts.length+'</span></div><div class="sx-archive">'+(posts.length?posts.map(post=>{const isVideo=post.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||'');const media=post.image_url?(isVideo?'<video src="'+esc(post.image_url)+'" muted playsinline preload="metadata"></video>':'<img src="'+esc(post.image_url)+'" alt="" loading="lazy">'):'';return '<article class="sx-archive-card">'+media+'<strong>'+esc(post.title||post.body||'Publicación')+'</strong><small>'+timeAgo(post.created_at)+' · FIRMA</small></article>'}).join(''):'<div class="sx-empty"><div><h2>Este espacio todavía está tomando forma.</h2><p>Las publicaciones van a aparecer acá.</p></div></div>')+'</div>';
+   const shuffled=[...posts];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+   profileRevealItems=[...shuffled.map(post=>({post,video:post.media_type==='video'||/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),kicker:'ARCHIVO PERSONAL',title:post.title||post.body?.slice(0,70)||'Una publicación',body:post.body||'Una pieza de su identidad.'})),...facts.map(f=>({kicker:'IDENTIDAD / '+f[0],title:f[0],body:f[1]}))];
+   if(!profileRevealItems.length)profileRevealItems=[{kicker:'FIRMA / IDENTIDAD',title:'Un espacio por descubrir',body:'Esta identidad todavía está tomando forma.'}];
+   host.innerHTML='<div class="sx-profile-identity-head"><span class="sx-eyebrow">'+(own?'TU IDENTIDAD':'IDENTIDAD FIRMA')+'</span><button class="sx-action" data-sx-tab="feed">← Volver</button></div><section class="sx-profile-immersive"><div class="sx-profile-portrait"><img src="'+esc(photo)+'" alt=""><div class="sx-portrait-shade"></div><div class="sx-portrait-signature"><span>FIRMA / ID</span><h1>'+esc(person.display_name||'Usuario FIRMA')+'</h1><p>'+esc(person.bio||'Una identidad en constante construcción.')+'</p></div></div><div class="sx-profile-identity-meta"><span>'+posts.length+' PIEZAS</span><span>'+signatureCount+' FIRMAS</span><span>'+contactCount+' CONEXIONES</span>'+(own?'<button class="sx-action" data-sx-edit>Editar identidad</button>':'<button class="sx-action" data-sx-add-contact>＋ Conectar</button>')+'</div><div class="sx-reveal-heading"><div><span class="sx-eyebrow">DESCUBRIMIENTO ALEATORIO</span><h2>Conocé otra parte.</h2></div><button class="sx-reroll" data-sx-profile-random aria-label="Descubrir otra parte">↻</button></div><button class="sx-reveal-feature" data-sx-profile-feature data-sx-profile-piece="0"><div class="sx-reveal-abstract"></div><span>DESCUBRIMIENTO</span><strong>Una parte de esta identidad</strong><small>Tocá para descubrir ↗</small></button><div class="sx-reveal-grid" data-sx-profile-grid></div></section>';
+   rerollProfileReveal();
    host.querySelector('[data-sx-tab="feed"]')?.addEventListener('click',()=>navigate('feed'));
    host.querySelector('[data-sx-edit]')?.addEventListener('click',()=>{setActive(false);runtime()?.go?.('space')});
    host.querySelector('[data-sx-add-contact]')?.addEventListener('click',async()=>{try{const r=await client.from('contacts').insert({requester_id:me.id,recipient_id:profileId,status:'pending'});if(r.error)throw r.error;toast('Solicitud enviada')}catch(e){toast(e.message||'No se pudo enviar la solicitud')}});

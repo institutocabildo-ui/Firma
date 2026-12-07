@@ -449,3 +449,9 @@ end; $firma$;
 drop trigger if exists firma_guard_contact_update on public.contacts;
 create trigger firma_guard_contact_update before update on public.contacts for each row execute function public.firma_guard_contact_update();
 notify pgrst, 'reload schema';
+
+
+-- FIRMA: portadas personales y fondos de muro independientes
+alter table public.profiles add column if not exists cover_url text;
+alter table public.profiles add column if not exists wall_background_url text;
+notify pgrst, 'reload schema';

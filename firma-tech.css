@@ -1,7 +1,5 @@
 /* FIRMA TECH LAYER — neon loading ring + honest account origin, only inside profile */
 :root{--firma-neon:#49c8ff;--firma-neon-soft:rgba(73,200,255,.22)}
-.firma-account-origin{display:inline-flex;align-items:center;gap:8px;margin:8px 0 2px;padding:7px 11px;border:1px solid rgba(73,200,255,.34);border-radius:999px;background:linear-gradient(110deg,rgba(16,67,103,.58),rgba(8,27,48,.78));color:#a9e7ff;font:700 10px/1.2 'DM Mono',monospace;letter-spacing:.09em;box-shadow:0 0 18px rgba(48,177,255,.10),inset 0 0 14px rgba(48,177,255,.07)}
-.firma-account-origin-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#5bd5ff;box-shadow:0 0 9px #42c9ff,0 0 18px #42c9ff}
 @keyframes firmaNeonSpin{to{transform:rotate(1turn)}}
 @keyframes firmaNeonPulse{0%,100%{opacity:.72;filter:drop-shadow(0 0 5px rgba(57,192,255,.55))}50%{opacity:1;filter:drop-shadow(0 0 12px rgba(57,192,255,.95))}}
 .firma-loading-ring{position:relative;display:inline-grid;place-items:center;isolation:isolate}

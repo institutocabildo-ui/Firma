@@ -17,7 +17,7 @@
   root=document.createElement('div');root.id='firmaSpatialExperience';root.innerHTML=`
    <div class="sx-atmosphere"><div class="sx-orb one"></div><div class="sx-orb two"></div><div class="sx-grid"></div></div>
    <div class="sx-shell">
-    <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div></header>
+    <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div><button class="sx-top-action" data-sx-refresh aria-label="Actualizar muro">↻</button></header>
     <main class="sx-main">
      <section class="sx-view active" data-sx-view="feed"><div class="sx-feed" id="sxFeed"><div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Conectando tu mundo</h2><p>Cargando perfiles, publicaciones y comunidades…</p></div></div></div></section>
      <section class="sx-view" data-sx-view="explore"><div class="sx-intro"><div><div class="sx-eyebrow">OTRAS FRECUENCIAS</div><h1 class="sx-heading">Explorá personas.</h1><p class="sx-subtitle">Encontrá gente por lo que comparte.</p></div></div><div class="sx-people-grid" id="sxPeople"><div class="sx-loading">Cargando perfiles…</div></div></section>
@@ -97,7 +97,7 @@
  function renderFeed(){
   const host=$('sxFeed');if(!host)return;
   const visiblePosts=feedData.filter(post=>profileCache[post.user_id]?.is_bot!==true);
-  if(!visiblePosts.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2 Todavía no hay publicaciones</h2><p>Cuando alguien publique, va a aparecer acá.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
+  if(!visiblePosts.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2>Todavía no hay publicaciones</h2><p>Cuando alguien publique, va a aparecer acá.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
   host.innerHTML=visiblePosts.map((post,i)=>{
    const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',avatar=p.avatar_url||fallback(name),video=post.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),media=post.media_type==='video'&&!post.image_url?'<a class="sx-video-link-card" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><strong>VIDEO / CURADURÍA FIRMA</strong><small>Ver recomendación ↗</small></a>':post.image_url?(video?'<video class="sx-post-media" src="'+esc(post.image_url)+'" playsinline controls preload="metadata"></video>':'<img class="sx-post-media" src="'+esc(post.image_url)+'" alt="" loading="lazy" decoding="async">'):'<div class="sx-post-no-media"></div>';
    const count=post._signatures?.length||0,signed=post._signatures?.some(x=>x.user_id===user()?.id),comments=post._comments||[],title=post.title||((post.post_type==='blog')?'Entrada de blog':'');

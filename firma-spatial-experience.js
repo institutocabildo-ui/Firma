@@ -65,23 +65,26 @@
  }
  async function fetchFeedPage(){
   const client=db(),sessionUser=user(),host=$('sxFeed');if(!client||!sessionUser||!host||!feedHasMore)return;
-  if(feedGroupIds===null){const membership=await client.from('group_members').select('group_id').eq('user_id',sessionUser.id);feedGroupIds=membership.error?[]:[...new Set((membership.data||[]).map(x=>x.group_id).filter(Boolean))];if(membership.error)console.warn('FIRMA spatial memberships:',membership.error)}
-  if(feedFriendIds===null){const contacts=await client.from('contacts').select('requester_id,recipient_id').eq('status','accepted').or('requester_id.eq.'+sessionUser.id+',recipient_id.eq.'+sessionUser.id);feedFriendIds=contacts.error?[]:[...new Set((contacts.data||[]).map(x=>x.requester_id===sessionUser.id?x.recipient_id:x.requester_id).filter(Boolean))];if(contacts.error)console.warn('FIRMA spatial contacts:',contacts.error)}
-  const from=feedOffset,to=from+49,fields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-  // Muro abierto: traer publicaciones personales de toda la comunidad, no solo contactos.
-  let personal=await client.from('posts').select(fields).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
-  if(personal.error){personal=await client.from('posts').select('id,user_id,body,image_url,created_at').is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
-  if(personal.error)throw personal.error;
-  let groups=[];
-  if(feedGroupIds.length&&!feedLegacyNoGroup){let groupResult=await client.from('posts').select(fields).in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(groupResult.error)groupResult=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(!groupResult.error)groups=groupResult.data||[];else console.warn('FIRMA spatial group posts:',groupResult.error)}
-  const page=[...(personal.data||[]),...groups],known=new Set(feedData.map(x=>x.id)),fresh=page.filter(x=>x?.id&&!known.has(x.id));
+  const from=feedOffset,to=from+49;
+  // Muro comunitario: consulta simple a posts; RLS de Supabase decide qué publicaciones puede leer cada sesión.
+  // Evitamos depender de group_id, contactos o columnas opcionales para que el muro no quede vacío por el esquema.
+  const result=await client.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).range(from,to);
+  if(result.error)throw result.error;
+  const page=result.data||[],known=new Set(feedData.map(x=>x.id)),fresh=page.filter(x=>x?.id&&!known.has(x.id));
   feedData=[...feedData,...fresh].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-  feedHasMore=(personal.data||[]).length===50||groups.length===50;feedOffset+=50;
+  feedHasMore=page.length===50;feedOffset+=page.length;
   const ids=[...new Set(fresh.map(x=>x.user_id).filter(Boolean))];
-  if(ids.length){let profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking,is_bot').in('id',ids);if(profiles.error)profiles=await client.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p)}
+  if(ids.length){
+   let profiles=await client.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',ids);
+   if(profiles.error)console.warn('FIRMA spatial profiles:',profiles.error);
+   else (profiles.data||[]).forEach(p=>profileCache[p.id]=p);
+  }
   const postIds=fresh.map(x=>x.id);
   if(postIds.length){
-   const [sig,comments]=await Promise.all([client.from('post_signatures').select('post_id,user_id').in('post_id',postIds),client.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300)]);
+   const [sig,comments]=await Promise.all([
+    client.from('post_signatures').select('post_id,user_id').in('post_id',postIds),
+    client.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300)
+   ]);
    const signatures=sig.error?[]:(sig.data||[]),threads=comments.error?[]:(comments.data||[]);
    fresh.forEach(p=>{p._signatures=signatures.filter(x=>x.post_id===p.id);p._comments=threads.filter(x=>x.post_id===p.id)});
    if(sig.error||comments.error)console.warn('FIRMA spatial secondary feed data:',sig.error||comments.error);
@@ -101,7 +104,7 @@
   host.innerHTML=visiblePosts.map((post,i)=>{
    const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',avatar=p.avatar_url||fallback(name),video=post.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),media=post.media_type==='video'&&!post.image_url?'<a class="sx-video-link-card" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><strong>VIDEO / CURADURÍA FIRMA</strong><small>Ver recomendación ↗</small></a>':post.image_url?(video?'<video class="sx-post-media" src="'+esc(post.image_url)+'" playsinline controls preload="metadata"></video>':'<img class="sx-post-media" src="'+esc(post.image_url)+'" alt="" loading="lazy" decoding="async">'):'<div class="sx-post-no-media"></div>';
    const count=post._signatures?.length||0,signed=post._signatures?.some(x=>x.user_id===user()?.id),comments=post._comments||[],title=post.title||((post.post_type==='blog')?'Entrada de blog':'');
-   return '<article class="sx-post" data-sx-post="'+esc(post.id)+'" style="animation-delay:'+Math.min(i*35,280)+'ms">'+media+(post.media_type==='music'?'<a class="sx-music-post" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><span>♫</span><strong>SELECCIÓN MUSICAL</strong><small>Escuchar / descubrir ↗</small></a>':'')+renderFloatingComments(comments)+'<div class="sx-post-content"><div class="sx-post-meta"><img class="sx-avatar" src="'+esc(avatar)+'" alt="" loading="lazy"><button class="sx-post-name" data-sx-profile="'+esc(post.user_id)+'" style="border:0;background:none;padding:0;color:#fff">'+esc(name)+'</button><span class="sx-post-time">'+timeAgo(post.created_at)+'</span></div>'+(title?'<h2 class="sx-post-title">'+esc(title)+'</h2>':'')+(post.body?'<p class="sx-post-body">'+esc(post.body.slice(0,900))+'</p>':'')+(post.link_url?'<a class="sx-action" href="'+esc(post.link_url)+'" target="_blank" rel="noopener noreferrer">'+(post.media_type==='music'?'Abrir selección musical ↗':post.media_type==='video'?'Ver video ↗':'Abrir enlace ↗')+'</a>':'')+'<div class="sx-post-actions"><button class="sx-action '+(signed?'primary':'')+'" data-sx-sign="'+esc(post.id)+'">'+(signed?'✓ Firmaste':'✳ Firmar')+' · '+count+'</button><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Comentar · '+comments.length+'</button><button class="sx-action" data-sx-profile="'+esc(post.user_id)+'">Ver perfil ↗</button></div><div class="sx-comment-row"><input data-sx-comment-input="'+esc(post.id)+'" placeholder="Sumate a la conversación…" maxlength="500"><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Enviar</button></div></div></article>';
+   const textOnly=!post.image_url&&post.media_type!=='music'&&post.media_type!=='video'&&!post.link_url;return '<article class="sx-post'+(textOnly?' sx-post-text-only':'')+'" data-sx-post="'+esc(post.id)+'" style="animation-delay:'+Math.min(i*35,280)+'ms">'+media+(post.media_type==='music'?'<a class="sx-music-post" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><span>♫</span><strong>SELECCIÓN MUSICAL</strong><small>Escuchar / descubrir ↗</small></a>':'')+renderFloatingComments(comments)+'<div class="sx-post-content"><div class="sx-post-meta"><img class="sx-avatar" src="'+esc(avatar)+'" alt="" loading="lazy"><button class="sx-post-name" data-sx-profile="'+esc(post.user_id)+'" style="border:0;background:none;padding:0;color:#fff">'+esc(name)+'</button><span class="sx-post-time">'+timeAgo(post.created_at)+'</span></div>'+(title?'<h2 class="sx-post-title">'+esc(title)+'</h2>':'')+(post.body?'<p class="sx-post-body">'+esc(post.body.slice(0,900))+'</p>':'')+(post.link_url?'<a class="sx-action" href="'+esc(post.link_url)+'" target="_blank" rel="noopener noreferrer">'+(post.media_type==='music'?'Abrir selección musical ↗':post.media_type==='video'?'Ver video ↗':'Abrir enlace ↗')+'</a>':'')+'<div class="sx-post-actions"><button class="sx-action '+(signed?'primary':'')+'" data-sx-sign="'+esc(post.id)+'">'+(signed?'✓ Firmaste':'✳ Firmar')+' · '+count+'</button><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Comentar · '+comments.length+'</button><button class="sx-action" data-sx-profile="'+esc(post.user_id)+'">Ver perfil ↗</button></div><div class="sx-comment-row"><input data-sx-comment-input="'+esc(post.id)+'" placeholder="Sumate a la conversación…" maxlength="500"><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Enviar</button></div></div></article>';
   }).join('')+(feedHasMore?'<div class="sx-more-wrap"><button class="sx-action primary" id="sxLoadMore">Cargar más publicaciones ↓</button></div>':'<div class="sx-feed-end">ESTÁS AL DÍA · FIRMA SPATIAL</div>');
   $('sxLoadMore')?.addEventListener('click',loadMoreFeed);
  }

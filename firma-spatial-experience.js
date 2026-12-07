@@ -19,7 +19,7 @@
    <div class="sx-shell">
     <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div></header>
     <main class="sx-main">
-     <section class="sx-view active" data-sx-view="feed"><div class="sx-intro"><div><div class="sx-eyebrow">FIRMA 5.0 / ESPACIO EN MOVIMIENTO</div><h1 class="sx-heading">Explorá lo que te mueve.</h1><p class="sx-subtitle">Tocá una pieza para entrar en ella.</p></div><button class="sx-top-action" data-sx-refresh>↻ Actualizar</button></div><div class="sx-feed" id="sxFeed"><div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Conectando tu mundo</h2><p>Cargando perfiles, publicaciones y comunidades…</p></div></div></div></section>
+     <section class="sx-view active" data-sx-view="feed"><div class="sx-feed" id="sxFeed"><div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Conectando tu mundo</h2><p>Cargando perfiles, publicaciones y comunidades…</p></div></div></div></section>
      <section class="sx-view" data-sx-view="explore"><div class="sx-intro"><div><div class="sx-eyebrow">OTRAS FRECUENCIAS</div><h1 class="sx-heading">Explorá personas.</h1><p class="sx-subtitle">Encontrá gente por lo que comparte.</p></div></div><div class="sx-people-grid" id="sxPeople"><div class="sx-loading">Cargando perfiles…</div></div></section>
      <section class="sx-view" data-sx-view="profile"><div id="sxProfile"><div class="sx-loading">Abriendo tu perfil…</div></div></section>
       <section class="sx-view" data-sx-view="create"><div class="sx-intro"><div><div class="sx-eyebrow">DEJÁ TU HUELLA</div><h1 class="sx-heading">Publicá algo.</h1><p class="sx-subtitle">Una idea, una imagen, algo que quieras compartir.</p></div></div><div class="sx-create-panel"><h2>¿Qué está pasando?</h2><p>Tu publicación se guarda en el mismo muro de FIRMA y suma fotos a tu archivo personal.</p><textarea id="sxComposer" maxlength="5000" placeholder="Escribí algo que valga la pena compartir…"></textarea><label class="sx-photo-upload" for="sxPhotoInput">＋ Agregar foto o video <input id="sxPhotoInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden></label><input id="sxLinkUrl" class="sx-media-link" type="url" inputmode="url" placeholder="Enlace a música, video o inspiración (opcional)"><div id="sxPhotoPreview" class="sx-photo-preview" hidden></div><button class="sx-action primary" id="sxPublish">Publicar en FIRMA ↗</button><p id="sxPublishStatus" aria-live="polite"></p></div></section>
@@ -59,7 +59,7 @@
   const host=$('sxFeed'),client=db(),sessionUser=user();if(!host||!client||!sessionUser)return;
   if(!force&&feedData.length){renderFeed();return}
   if(force){feedData=[];feedOffset=0;feedGroupIds=null;feedFriendIds=null;feedHasMore=true;feedLegacyNoGroup=false}
-  host.innerHTML='<div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Cargando tu universo</h2><p>Buscando publicaciones y perfiles reales…</p></div></div>';
+  host.innerHTML='<div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Cargando el muro</h2><p>Publicaciones de la comunidad</p></div></div>';
   try{await fetchFeedPage();renderFeed()}
   catch(error){console.error('FIRMA spatial feed:',error);host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">!</div><h2>No pudimos cargar el muro</h2><p>'+esc(error.message||'Error de conexión')+'</p><button class="sx-action" data-sx-refresh>Reintentar</button></div></div>'}
  }
@@ -67,11 +67,10 @@
   const client=db(),sessionUser=user(),host=$('sxFeed');if(!client||!sessionUser||!host||!feedHasMore)return;
   if(feedGroupIds===null){const membership=await client.from('group_members').select('group_id').eq('user_id',sessionUser.id);feedGroupIds=membership.error?[]:[...new Set((membership.data||[]).map(x=>x.group_id).filter(Boolean))];if(membership.error)console.warn('FIRMA spatial memberships:',membership.error)}
   if(feedFriendIds===null){const contacts=await client.from('contacts').select('requester_id,recipient_id').eq('status','accepted').or('requester_id.eq.'+sessionUser.id+',recipient_id.eq.'+sessionUser.id);feedFriendIds=contacts.error?[]:[...new Set((contacts.data||[]).map(x=>x.requester_id===sessionUser.id?x.recipient_id:x.requester_id).filter(Boolean))];if(contacts.error)console.warn('FIRMA spatial contacts:',contacts.error)}
-  const personalUserIds=[sessionUser.id,...feedFriendIds];
   const from=feedOffset,to=from+49,fields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-  let personal=feedLegacyNoGroup?await client.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).range(from,to):await client.from('posts').select(fields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
-  if(personal.error&&!feedLegacyNoGroup){personal=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
-  if(personal.error&&!feedLegacyNoGroup){feedLegacyNoGroup=true;personal=await client.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).range(from,to)}
+  // Muro abierto: traer publicaciones personales de toda la comunidad, no solo contactos.
+  let personal=await client.from('posts').select(fields).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
+  if(personal.error){personal=await client.from('posts').select('id,user_id,body,image_url,created_at').is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
   if(personal.error)throw personal.error;
   let groups=[];
   if(feedGroupIds.length&&!feedLegacyNoGroup){let groupResult=await client.from('posts').select(fields).in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(groupResult.error)groupResult=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(!groupResult.error)groups=groupResult.data||[];else console.warn('FIRMA spatial group posts:',groupResult.error)}
@@ -97,8 +96,8 @@
  }
  function renderFeed(){
   const host=$('sxFeed');if(!host)return;
-  const visiblePosts=feedData.filter(post=>profileCache[post.user_id]&&profileCache[post.user_id].is_bot!==true);
-  if(!visiblePosts.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2>Tu universo empieza acá.</h2><p>Cuando vos y tu comunidad publiquen, las ideas van a aparecer en este espacio.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
+  const visiblePosts=feedData.filter(post=>profileCache[post.user_id]?.is_bot!==true);
+  if(!visiblePosts.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2 Todavía no hay publicaciones</h2><p>Cuando alguien publique, va a aparecer acá.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
   host.innerHTML=visiblePosts.map((post,i)=>{
    const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',avatar=p.avatar_url||fallback(name),video=post.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),media=post.media_type==='video'&&!post.image_url?'<a class="sx-video-link-card" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><strong>VIDEO / CURADURÍA FIRMA</strong><small>Ver recomendación ↗</small></a>':post.image_url?(video?'<video class="sx-post-media" src="'+esc(post.image_url)+'" playsinline controls preload="metadata"></video>':'<img class="sx-post-media" src="'+esc(post.image_url)+'" alt="" loading="lazy" decoding="async">'):'<div class="sx-post-no-media"></div>';
    const count=post._signatures?.length||0,signed=post._signatures?.some(x=>x.user_id===user()?.id),comments=post._comments||[],title=post.title||((post.post_type==='blog')?'Entrada de blog':'');

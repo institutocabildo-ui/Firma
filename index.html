@@ -464,37 +464,22 @@ async function feed(force=false){
   feedNode.setAttribute('aria-busy','true');
   if(!hadPosts)feedNode.innerHTML='<div class="feed-loading" role="status"><span class="feed-loading-mark">F!</span><div><strong>Preparando el muro</strong><small>Buscando publicaciones de tu comunidad…</small></div><span class="feed-loading-pulse"></span></div>';
   try{
-   // Primero resolvemos a qué comunidades pertenece la persona. Así no perdemos
-   // publicaciones abiertas por traer 50 posts de grupos ajenos y filtrarlos después.
-   const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
-   const memberGroupIds=[...new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id).filter(Boolean))];
-   if(membershipResult.error)console.warn('FIRMA feed memberships:',msg(membershipResult.error));
-   const contactResult=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
+   // Muro comunitario abierto temporalmente: traemos publicaciones de toda FIRMA.
+   // Las consultas de publicaciones y relaciones corren en paralelo para evitar esperas en cadena.
+   const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
+   const [postsResult,contactResult]=await Promise.all([
+    db.from('posts').select(fullFields).order('created_at',{ascending:false}).limit(60),
+    db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined')
+   ]);
    if(contactResult.error)console.warn('FIRMA feed contacts:',msg(contactResult.error));
    const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
-   const personalUserIds=[user.id,...acceptedFriendIds];
-   const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-   let personalResult=await db.from('posts').select(fullFields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
-   if(personalResult.error){
-    console.warn('FIRMA feed: esquema extendido no disponible; probando campos base.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
+   let postRows=postsResult;
+   if(postRows.error){
+    console.warn('FIRMA feed: esquema extendido no disponible; probando campos base.',msg(postRows.error));
+    postRows=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(60);
    }
-   if(personalResult.error){
-    console.warn('FIRMA feed: esquema sin group_id; usando compatibilidad anterior.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).limit(100);
-   }
-   if(personalResult.error)throw personalResult.error;
-   let groupPosts=[];
-   if(memberGroupIds.length){
-    let groupResult=await db.from('posts').select(fullFields).in('group_id',memberGroupIds).order('created_at',{ascending:false}).limit(50);
-    if(groupResult.error)groupResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('group_id',memberGroupIds).order('created_at',{ascending:false}).limit(50);
-    if(groupResult.error)console.warn('FIRMA feed group posts:',msg(groupResult.error));
-    else groupPosts=groupResult.data||[];
-   }
-   const uniquePosts=new Map();
-   [...(personalResult.data||[]),...groupPosts].forEach(post=>{if(post?.id)uniquePosts.set(post.id,post)});
-   const posts=[...uniquePosts.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,50)
-    .map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
+   if(postRows.error)throw postRows.error;
+   const posts=(postRows.data||[]).map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
    const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
    let [groupsResult,profilesResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
@@ -515,7 +500,7 @@ async function feed(force=false){
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
    // No mostramos publicaciones si no pudimos verificar el perfil del autor: evita que cuentas bot reaparezcan cuando falla la consulta de perfiles.
-   const visiblePosts=posts.filter(p=>(p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id))&&Boolean(profiles[p.user_id])&&profiles[p.user_id].is_bot!==true);
+   const visiblePosts=posts.filter(p=>Boolean(profiles[p.user_id])&&profiles[p.user_id].is_bot!==true);
    const friendIds=[...acceptedFriendIds];
    let circleProfiles=[];
    if(friendIds.length){

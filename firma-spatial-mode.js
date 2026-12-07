@@ -10,7 +10,7 @@
   toggles().forEach(button=>{
    const label=mode==='spatial'?'Modo clásico':'Modo espacial';
    const icon=button.querySelector('.dock-icon');
-   if(icon){let text=button.querySelector('[data-mode-label]');if(!text){text=document.createElement('span');text.dataset.modeLabel='true';button.appendChild(text)}text.textContent=label;}
+   if(icon){let text=button.querySelector('[data-mode-label]')||Array.from(button.children).find(child=>child!==icon&&child.tagName==='SPAN');if(!text){text=document.createElement('span');button.appendChild(text)}text.dataset.modeLabel='true';text.textContent=label;}
    else button.textContent=(mode==='spatial'?'◈ ':'✳ ')+label;
    button.setAttribute('aria-pressed',String(mode==='spatial'));
    button.setAttribute('aria-label',mode==='spatial'?'Volver al modo clásico':'Activar modo espacial');

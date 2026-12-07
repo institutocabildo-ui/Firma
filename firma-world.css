@@ -1,0 +1,25 @@
+/* FIRMA World — spatial experience, isolated from auth and social wall */
+#firmaWorldView{width:100%;min-width:0}
+.firma-world-shell{display:grid;gap:14px;padding:4px 0 28px;color:#25221e}
+.firma-world-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:4px 2px}
+.firma-world-heading h1{font-size:clamp(27px,5vw,42px);letter-spacing:-1.7px;margin:6px 0}
+.firma-world-heading p{margin:0;color:#777168;font-size:14px}
+.firma-world-live{border:1px solid #e8dfd4;border-radius:99px;padding:8px 11px;font:10px 'DM Mono',monospace;letter-spacing:1px;color:#b85f34;white-space:nowrap}
+.firma-world-stage{position:relative;min-height:310px;height:min(56vw,520px);max-height:520px;overflow:hidden;border:1px solid #28231f;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#31475c 0,#172536 48%,#101821 100%);box-shadow:0 16px 42px #1d26331f}
+#firmaWorldCanvas{display:block;width:100%;height:100%;touch-action:pan-y;outline:none}
+.firma-world-hud{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;gap:10px;color:#d6d9df;font:9px 'DM Mono',monospace;letter-spacing:1px;pointer-events:none}
+.firma-world-loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:11px 'DM Mono',monospace;letter-spacing:1.2px;background:#111d2b66;pointer-events:none}
+.firma-world-loading.hidden{display:none}
+.firma-world-portals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.firma-portal{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:105px;padding:13px;border:1px solid #e7dfd5;border-radius:14px;background:#fff;text-align:left;color:#27231f;transition:transform .16s,border-color .16s,box-shadow .16s}
+.firma-portal:hover{transform:translateY(-2px);box-shadow:0 8px 20px #30231510}
+.firma-portal.active{border-color:#df8759;box-shadow:inset 0 0 0 1px #df8759;background:#fff9f4}
+.firma-portal .portal-index{font:10px 'DM Mono',monospace;color:#d27543}
+.firma-portal strong{font-size:13px;letter-spacing:.4px}
+.firma-portal small{font-size:11px;color:#817a71;line-height:1.35}
+.firma-world-detail{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid #e9e2d9;border-radius:15px;background:#fff}
+.firma-world-detail h2{margin:5px 0;font-size:19px}
+.firma-world-detail p{margin:0;max-width:58ch;color:#777168;font-size:13px;line-height:1.55}
+.firma-world-detail .btn{flex:none}
+@media(max-width:620px){.firma-world-shell{gap:10px}.firma-world-heading h1{font-size:28px}.firma-world-stage{height:68vw;min-height:280px;max-height:390px;border-radius:14px}.firma-world-portals{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.firma-portal{min-height:88px;padding:11px}.firma-world-detail{align-items:flex-start;flex-direction:column;padding:14px}.firma-world-detail .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.firma-portal{transition:none}}

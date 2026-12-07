@@ -1,0 +1,20 @@
+/* FIRMA · onboarding: tres acciones reales para activar una comunidad */
+.firma-journey{margin:10px 0 16px!important;padding:14px!important;background:#fffdf8!important;border:1px solid #e8d9c9!important;box-shadow:3px 4px 0 #e9d7c6!important;color:#292722!important}
+.firma-journey.hidden{display:none!important}
+.firma-journey-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.firma-journey-top h2{margin:4px 0;font-size:17px;letter-spacing:-.3px}
+.firma-journey-top p{margin:4px 0 0}
+.firma-journey-hide{flex:none;width:30px;height:30px;border:1px solid #e7ded4;border-radius:50%;background:#fff;color:#71675d;font-size:19px;line-height:1}
+.firma-journey-progress{height:5px;margin:12px 0;background:#eee8df;border-radius:99px;overflow:hidden}
+.firma-journey-progress span{display:block;height:100%;background:#e87942;border-radius:99px;transition:width .25s ease}
+.firma-journey-steps{display:grid;gap:7px}
+.firma-journey-step{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #f0e9e1;min-width:0}
+.firma-journey-check{flex:none;width:23px;height:23px;display:grid;place-items:center;border:1px solid #e7d9ca;border-radius:50%;color:#a35d37;font-size:12px;font-weight:800}
+.firma-journey-step.is-done .firma-journey-check{background:#eaf2e6;border-color:#d4e2cb;color:#496a3d}
+.firma-journey-copy{flex:1;min-width:0}
+.firma-journey-copy strong{display:block;font-size:12px}
+.firma-journey-copy small{display:block;margin-top:2px;color:#82796f;font-size:10px;line-height:1.35}
+.firma-journey-complete{font-size:10px;color:#68805c;font-weight:700}
+.firma-journey-action{flex:none;border:1px solid #e9d3c2;border-radius:999px;background:#fff4eb;color:#a6532b;padding:7px 10px;font-size:10px;font-weight:700}
+@media(max-width:600px){.firma-journey{padding:11px!important;margin:8px 0 12px!important}.firma-journey-top h2{font-size:15px}.firma-journey-step{gap:7px}.firma-journey-action{padding:7px 8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.firma-journey-progress span{transition:none}}

@@ -1,48 +1,82 @@
-# FIRMA! — The Social Underground (v44)
+# FIRMA!
 
-Frontend web inicial de FIRMA!, con estética retro-internet y conexión a Supabase.
+FIRMA es una red social mobile-first centrada en perfiles, publicaciones y círculos de amigos. La interfaz actual usa una estética tecnológica azul, con muro social, búsqueda de personas, comunidades y una experiencia espacial opcional.
 
-## Qué incluye esta primera versión
+## Funciones actuales del frontend
+
 - Registro e inicio de sesión con Supabase Auth.
-- Perfil básico.
-- Muro compartido con publicaciones de texto o URL de imagen.
-- Comentarios ("firmas").
-- Creación y adhesión a grupos.
-- Mensajería privada básica entre IDs de usuario.
+- Perfiles públicos con foto, biografía y estado personal.
+- Editor de perfil con vista previa en vivo.
+- Muro con publicaciones de texto, fotos, videos, blogs y enlaces.
+- Círculo de amigos destacado al entrar al muro.
+- Búsqueda de personas por nombre visible o nombre de usuario.
+- Solicitudes y aceptación de contactos.
+- Comunidades y publicaciones asociadas a grupos.
+- Comentarios, firmas públicas y correspondencia privada.
+- Experiencia espacial con navegación y perfiles propios.
 
-**Importante:** es una primera versión funcional en construcción, no una red social lista para producción. El chat es básico y se actualiza periódicamente. Búsqueda de contactos por email, subida directa de fotos, moderación, reportes, bloqueo, notificaciones y presencia real todavía no están implementados. Para abrir un chat se necesita el UUID del otro usuario.
+## Estado del proyecto
 
-## 1. Crear Supabase
-1. Creá un proyecto en https://supabase.com/.
-2. Abrí **SQL Editor**.
-3. Abrí `supabase/schema.sql` de este repositorio, copiá todo y ejecutalo.
-4. En **Project Settings → API** (o **API Keys**), copiá **Project URL** y clave **anon/public**. Nunca uses `service_role`.
+El código de frontend está en evolución y **todavía no debe considerarse listo para producción**. La integración visual no demuestra por sí sola que los flujos funcionen contra una base real. Antes de abrirlo al público hay que aplicar y verificar las migraciones necesarias en Supabase, probar dos o más cuentas reales, validar las políticas RLS y comprobar cargas de imágenes y videos.
 
-## 2. Configurar la app
-Editá `config.js` en GitHub y reemplazá:
-- `PEGAR_SUPABASE_PROJECT_URL` por el Project URL.
-- `PEGAR_SUPABASE_ANON_PUBLIC_KEY` por la clave anon/public.
+No se deben presentar personajes automatizados ni interacciones de demostración como actividad de personas reales.
 
-La clave anon/public está pensada para el navegador; la seguridad depende de las políticas RLS del SQL. Nunca publiques una service_role key.
+## Supabase: instalación y migraciones
 
-En Supabase Auth, revisá **Authentication → Providers → Email**. Si la confirmación de email está activada, cada usuario deberá confirmar su correo antes de iniciar sesión.
+1. Creá o seleccioná el proyecto Supabase correcto.
+2. En **SQL Editor**, ejecutá primero `supabase/schema.sql`.
+3. Aplicá, en orden, las migraciones requeridas por las funciones que vayas a habilitar:
 
-## 3. Publicar en Vercel
-1. Entrá en https://vercel.com/ y elegí **Add New → Project**.
-2. Importá el repositorio `institutocabildo-ui/Firma` desde GitHub.
-3. Framework Preset: **Other**.
-4. Build Command: vacío.
-5. Output Directory: `.` (raíz del repositorio).
-6. Presioná **Deploy**.
+   - `20261205_blogger_social_core.sql` — publicaciones enriquecidas, grupos, contactos y notificaciones.
+   - `20261205_performance_indexes.sql` — índices para muro y consultas de interacción.
+   - `20261206_direct_messages.sql` — mensajes directos.
+   - `20261206_group_friend_invites.sql` — invitaciones de contactos aceptados a grupos.
+   - `20261206_my_world_profile.sql` — campos de estado e identidad del perfil.
+   - `20261207_friend_wall_privacy.sql` — política de lectura del muro limitada a publicaciones propias, contactos aceptados y grupos donde participa la persona.
 
-El enlace público aparecerá en el panel de Vercel. Los cambios en la rama principal pueden disparar deploys automáticos.
+4. Revisá cada SQL antes de ejecutarlo y hacelo primero en un proyecto de prueba. Tomá un respaldo antes de modificar una base con usuarios.
+5. No ejecutes `20261208_public_discovery_wall.sql` sin decidir expresamente el modelo de privacidad: esa migración cambia la política para que todas las publicaciones personales sean visibles para cualquier usuario autenticado, no solo para contactos aceptados. Es una decisión de producto y privacidad, no una simple optimización.
 
-## 4. Prueba inicial
-Abrí el enlace de Vercel en dos teléfonos/navegadores. Registrá dos cuentas distintas, confirmá los emails si corresponde y probá publicar y comentar.
+Las migraciones no se ejecutan automáticamente desde el navegador.
 
-Para probar mensajes, cada cuenta necesita el UUID de la otra. Se consulta en Supabase: **Table Editor → profiles**. No compartas contraseñas ni claves privadas.
+## Configuración
 
-## Archivos
-- `index.html`: aplicación web.
+Editá `config.js` y completá:
+
+- `PEGAR_SUPABASE_PROJECT_URL` con el Project URL.
+- `PEGAR_SUPABASE_ANON_PUBLIC_KEY` con la clave anon/public.
+
+La clave anon/public puede estar en el frontend; la protección de datos depende de políticas RLS correctas. **Nunca** publiques una clave `service_role`.
+
+En Supabase Auth, revisá la configuración de confirmación de correo según el flujo de registro que quieras ofrecer.
+
+## Publicación en Vercel
+
+El repositorio está preparado como sitio estático:
+
+- Framework preset: **Other**.
+- Build command: vacío.
+- Output directory: `.`.
+
+Conectá el repositorio `institutocabildo-ui/Firma` en Vercel y elegí la rama que quieras publicar. Verificá el estado del deployment antes de compartir el enlace.
+
+## Pruebas mínimas antes de producción
+
+- Crear dos cuentas independientes e iniciar sesión en dos dispositivos.
+- Completar y guardar perfiles; verificar que la vista pública coincide con lo guardado.
+- Buscar por nombre y por username; abrir perfiles y enviar/aceptar solicitudes.
+- Confirmar qué publicaciones puede ver cada cuenta según la política RLS elegida.
+- Publicar texto, foto y video; verificar almacenamiento, vista previa y reproducción.
+- Crear un grupo, unirse con otra cuenta y comprobar los permisos de lectura y publicación.
+- Comentar, dejar firmas y probar correspondencia privada.
+- Revisar el comportamiento en iPhone y Android, incluidos teclado, navegación y conexión lenta.
+
+## Archivos principales
+
+- `index.html`: interfaz principal y flujos sociales.
+- `firma-tech.css`: tema visual y ajustes responsive.
+- `firma-spatial-experience.js` / `firma-spatial-experience.css`: experiencia espacial.
+- `firma-world.js` / `firma-world.css`: escena 3D.
 - `config.js`: configuración pública de Supabase.
-- `supabase/schema.sql`: tablas, trigger de perfil y políticas RLS.
+- `supabase/schema.sql` y `supabase/migrations/`: esquema, políticas y migraciones.
+- `sw.js`: caché de la aplicación instalable.

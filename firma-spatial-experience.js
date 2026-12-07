@@ -225,7 +225,7 @@
   const body=input?.value?.trim(),client=db(),me=user();if(!body||!client||!me)return;button.disabled=true;
   try{const result=await client.from('comments').insert({post_id:postId,user_id:me.id,body});if(result.error)throw result.error;input.value='';const post=feedData.find(x=>x.id===postId);if(post){post._comments=post._comments||[];post._comments.push({user_id:me.id,body,created_at:new Date().toISOString()})}renderFeed();toast('Comentario publicado');}catch(error){toast(error.message||'No se pudo comentar')}finally{button.disabled=false}
  }
- async function openProfile(profileId){
+ async function openProfile(profileId,openEditor=false){
   if(!profileId)return;currentProfileId=profileId;navigateViewOnly('profile');const host=$('sxProfile');host.innerHTML='<div class="sx-profile-loading">Construyendo este perfil…</div>';
   try{
    const client=db(),me=user();let pr=await client.from('profiles').select('*').eq('id',profileId).maybeSingle();
@@ -247,6 +247,7 @@
    rerollProfileReveal();
    host.querySelector('[data-sx-tab="feed"]')?.addEventListener('click',()=>navigate('feed'));
    host.querySelector('[data-sx-edit]')?.addEventListener('click',()=>openSpatialEditor(person));
+    if(openEditor)openSpatialEditor(person);
    host.querySelector('[data-sx-add-contact]')?.addEventListener('click',async()=>{try{const r=await client.from('contacts').insert({requester_id:me.id,recipient_id:profileId,status:'pending'});if(r.error)throw r.error;toast('Solicitud enviada')}catch(e){toast(e.message||'No se pudo enviar la solicitud')}});
    host.querySelector('[data-sx-private]')?.addEventListener('click',()=>toast('Abrí FIRMA clásico para usar las firmas privadas'));
   }catch(error){if(currentProfileId!==profileId)return;host.innerHTML='<div class="sx-empty"><div><h2>No pudimos abrir este perfil</h2><p>'+esc(error.message||'Error inesperado')+'</p><button class="sx-action" data-sx-tab="feed">Volver al muro</button></div></div>';host.querySelector('[data-sx-tab="feed"]')?.addEventListener('click',()=>navigate('feed'))}
@@ -285,5 +286,5 @@
   window.addEventListener('pagehide',()=>{setActive(false)},{once:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
- window.FIRMA_SPATIAL={openProfile,navigate,refresh:()=>loadFeed(true),classic:()=>setActive(false),spatial:()=>setActive(true)};
+ window.FIRMA_SPATIAL={openProfile,navigate,editProfile:async()=>{const me=user();if(!me)return;setActive(true);navigateViewOnly('profile');await openProfile(me.id,true)},refresh:()=>loadFeed(true),classic:()=>setActive(false),spatial:()=>setActive(true)};
 })();

@@ -317,3 +317,18 @@ body.sx-zoom-open{overflow:hidden!important}
 .sx-create-panel textarea{display:block;width:100%;min-height:110px;margin:12px 0;padding:14px;border:1px solid #8bdfff35;border-radius:14px;background:#061426;color:#f4f8ff;font:14px/1.5 system-ui,sans-serif;resize:vertical}
 .sx-create-panel textarea::placeholder{color:#8199b5}
 .sx-create-panel #sxPublish{margin-top:5px}
+
+/* FIRMA 5.0 — identity without mandatory uploads + rich media */
+.sx-media-link{display:block;width:100%;margin:0 0 12px;padding:12px 14px;border:1px solid #8bdfff35;border-radius:12px;background:#061426;color:#f4f8ff;font:13px system-ui,sans-serif}
+.sx-media-link::placeholder{color:#8199b5}
+.sx-photo-preview video{display:block;width:100%;max-height:240px;object-fit:contain}
+.sx-music-post,.sx-video-link-card{position:relative;display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:150px;margin:0 0 10px;padding:22px;border:1px solid #9deee944;border-radius:20px;overflow:hidden;text-decoration:none;color:#f3ffff;background:radial-gradient(circle at 78% 18%,#397d88 0,transparent 35%),linear-gradient(135deg,#172e4b,#392c59 60%,#111d32)}
+.sx-music-post:before,.sx-video-link-card:before{content:"";position:absolute;width:190px;height:190px;right:-55px;top:-65px;border:1px solid #c8fff455;border-radius:50%;box-shadow:0 0 0 18px #c8fff411,0 0 0 42px #c8fff408}
+.sx-music-post span{font-size:34px;color:#b6fff2}
+.sx-music-post strong,.sx-video-link-card strong{font:10px 'DM Mono',monospace;letter-spacing:2px}
+.sx-music-post small,.sx-video-link-card small{font-size:12px;color:#c5e4e8}
+.sx-post-curated{border-color:#8ce8e64a}
+.sx-post-curated .sx-post-time{color:#aaf8f0}
+.sx-profile-photo-empty{padding:18px;border:1px dashed #91e8ef55;border-radius:16px;background:linear-gradient(135deg,#102b40,#151e36);color:#c7e2ee;font-size:12px;line-height:1.6}
+.sx-profile-portrait:has(.sx-profile-cover-image[src^="data:image/svg+xml"]){background:radial-gradient(circle at 70% 25%,#315c7a,#11192c 58%,#080d18)}
+@media(max-width:700px){.sx-music-post,.sx-video-link-card{min-height:128px;padding:17px}.sx-media-link{font-size:12px}}

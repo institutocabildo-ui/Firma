@@ -459,7 +459,8 @@ async function feed(force=false){
    const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
-   const visiblePosts=posts.filter(p=>(p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id))&&profiles[p.user_id]?.is_bot!==true);
+   // No mostramos publicaciones si no pudimos verificar el perfil del autor: evita que cuentas bot reaparezcan cuando falla la consulta de perfiles.
+   const visiblePosts=posts.filter(p=>(p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id))&&Boolean(profiles[p.user_id])&&profiles[p.user_id].is_bot!==true);
    const friendIds=[...acceptedFriendIds];
    let circleProfiles=[];
    if(friendIds.length){

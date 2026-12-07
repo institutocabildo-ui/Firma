@@ -565,58 +565,86 @@ $('publish').onclick=async()=>{
  const button=$('publish');
  if(button.disabled)return;
  const body=$('postText').value.trim(),title=$('postTitle').value.trim(),link=$('postLink').value.trim(),postType=$('postType').value,file=$('postMedia').files?.[0];
- if(!body&&!file&&!link){$('postUploadStatus').textContent='Escribí algo, adjuntá un archivo o agregá un enlace.';return}if((postType==='photo'||postType==='video')&&!file){$('postUploadStatus').textContent='Adjuntá una foto o un video para este tipo de publicación.';return}if(postType==='link'&&!link){$('postUploadStatus').textContent='Agregá el enlace que querés compartir.';return}if(postType==='blog'&&!title){$('postUploadStatus').textContent='Las entradas de blog necesitan un título.';return}if(link&&!/^https?:\/\//i.test(link)){$('postUploadStatus').textContent='El enlace debe comenzar con https:// o http://';return}
- if(file&&file.size>100*1024*1024){$('postUploadStatus').textContent='El archivo supera los 100 MB. Probá exportarlo en una calidad más liviana.';return}
- if(file&&!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(file.type)){$('postUploadStatus').textContent='Formato no compatible. Podés subir JPG, PNG, WEBP, GIF, MP4, WEBM o MOV.';return}
- button.disabled=true;const original=button.textContent;button.textContent='Publicando…';
- const uploadStatus=$('postUploadStatus');if(uploadStatus)uploadStatus.textContent='';
+ const status=$('postUploadStatus');
+ const say=text=>{if(status)status.textContent=text};
+ if(!body&&!file&&!link){say('Escribí algo, adjuntá un archivo o agregá un enlace.');return}
+ if((postType==='photo'||postType==='video')&&!file){say('Adjuntá una foto o un video para este tipo de publicación.');return}
+ if(postType==='link'&&!link){say('Agregá el enlace que querés compartir.');return}
+ if(postType==='blog'&&!title){say('Las entradas de blog necesitan un título.');return}
+ if(link&&!/^https?:\/\//i.test(link)){say('El enlace debe comenzar con https:// o http://');return}
+ if(file&&file.size>100*1024*1024){say('El archivo supera los 100 MB. Probá con uno más liviano.');return}
+ if(file&&!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(file.type)){say('Formato no compatible. Usá JPG, PNG, WEBP, GIF, MP4, WEBM o MOV.');return}
+ button.disabled=true;
+ const original=button.textContent;
+ button.textContent='Publicando…';
+ say('');
+ const timed=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
+ const friendlyError=error=>{
+  const raw=String(error?.message||error?.error_description||error?.details||'').toLowerCase();
+  const code=String(error?.code||'').toLowerCase();
+  console.error('FIRMA publish diagnostic:',{code,message:error?.message,details:error?.details,hint:error?.hint,status:error?.status});
+  if(/timeout|timed out/.test(raw))return 'La subida está tardando demasiado. Revisá tu conexión e intentá otra vez.';
+  if(/bucket.*not found|not found.*bucket/.test(raw))return 'Todavía no está habilitada la carga de fotos. Avisanos para activar el espacio de archivos.';
+  if(/row.level security|permission denied|unauthorized|forbidden|jwt|token.*expired/.test(raw)||code==='42501')return 'No tenés permiso para publicar o tu sesión venció. Volvé a entrar e intentá otra vez.';
+  if(/network|failed to fetch|load failed|fetch failed/.test(raw))return 'No pudimos conectar con FIRMA. Revisá internet e intentá otra vez.';
+  if(/file size|payload too large|entity too large/.test(raw))return 'El archivo es demasiado pesado. Probá con una foto o video más liviano.';
+  if(/mime|content.type|unsupported.*type/.test(raw))return 'Ese formato de archivo no es compatible.';
+  return 'No se pudo publicar. Probá otra vez en unos segundos.';
+ };
  try{
   let image_url=null,media_type=null;
   if(file){
    const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
    const path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
    if(file.size>6*1024*1024){
-    const session=await db.auth.getSession(),token=session.data.session?.access_token;
-    if(!token)throw new Error('Tu sesión venció. Volvé a entrar e intentá nuevamente.');
+    const session=await timed(db.auth.getSession(),20000,'timeout');
+    const token=session.data.session?.access_token;
+    if(!token)throw new Error('session expired');
     if(!window.tus?.Upload){
-     uploadStatus.textContent='Subiendo archivo…';
-     const fallback=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-     if(fallback.error)throw new Error('No se pudo subir el archivo: '+msg(fallback.error));
+     say('Subiendo foto…');
+     const fallback=await timed(db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false}),90000,'timeout');
+     if(fallback.error)throw fallback.error;
     }else{
-    uploadStatus.textContent='Preparando subida segura…';
-    await new Promise((resolve,reject)=>{
-     const upload=new window.tus.Upload(file,{
-      endpoint:cfg.url.replace(/\/$/,'')+'/storage/v1/upload/resumable',
-      retryDelays:[0,1000,3000,5000,10000,20000],
-      chunkSize:6*1024*1024,
-      headers:{authorization:'Bearer '+token,apikey:cfg.anonKey},
-      metadata:{bucketName:'post-media',objectName:path,contentType:file.type,cacheControl:'3600'},
-      onError:error=>reject(new Error('No se pudo completar la subida: '+error.message)),
-      onProgress:(sent,total)=>{const percent=Math.round(sent/total*100);uploadStatus.textContent='Subiendo '+(file.type.startsWith('video/')?'video':'foto')+'… '+percent+'%';button.textContent=percent+'%';},
-      onSuccess:()=>resolve()
-     });
-     upload.findPreviousUploads().then(previous=>{
-      if(previous.length)upload.resumeFromPreviousUpload(previous[0]);
-      upload.start();
-     }).catch(()=>upload.start());
-    });
+     say('Preparando la foto…');
+     await timed(new Promise((resolve,reject)=>{
+      const upload=new window.tus.Upload(file,{
+       endpoint:cfg.url.replace(/\/$/,'')+'/storage/v1/upload/resumable',
+       retryDelays:[0,1000,3000,5000,10000,20000],
+       chunkSize:6*1024*1024,
+       headers:{authorization:'Bearer '+token,apikey:cfg.anonKey},
+       metadata:{bucketName:'post-media',objectName:path,contentType:file.type,cacheControl:'3600'},
+       onError:()=>reject(new Error('upload failed')),
+       onProgress:(sent,total)=>say('Subiendo '+(file.type.startsWith('video/')?'video':'foto')+'… '+Math.round(sent/total*100)+'%'),
+       onSuccess:()=>resolve()
+      });
+      upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start()}).catch(()=>upload.start());
+     }),180000,'timeout');
     }
    }else{
-    uploadStatus.textContent='Subiendo archivo…';
-    const up=await db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
-    if(up.error)throw new Error('No se pudo subir el archivo: '+msg(up.error));
+    say('Subiendo '+(file.type.startsWith('video/')?'video':'foto')+'…');
+    const up=await timed(db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false}),90000,'timeout');
+    if(up.error)throw up.error;
    }
-   image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;media_type=file.type.startsWith('video/')?'video':'image';
-   if(!image_url)throw new Error('El archivo se subió, pero no pudimos obtener su dirección pública.');
-   uploadStatus.textContent='Archivo subido. Publicando en el muro…';
+   image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;
+   media_type=file.type.startsWith('video/')?'video':'image';
+   if(!image_url)throw new Error('public url unavailable');
+   say('Terminando publicación…');
   }
-  const result=await db.from('posts').insert({user_id:user.id,body,title:title||null,post_type:postType,link_url:link||null,image_url,media_type});
-  if(result.error)throw new Error('El archivo se subió, pero no se pudo crear la publicación: '+msg(result.error));
-  $('postText').value='';$('postTitle').value='';$('postLink').value='';$('postType').value='note';$('postMedia').value='';if(uploadStatus)uploadStatus.textContent='¡Publicado!';
-  const preview=document.getElementById('postMediaPreview');if(preview){preview.replaceChildren();preview.classList.add('hidden')}
-  await feed(true);await renderWelcomeJourney(true);
- }catch(error){if(uploadStatus)uploadStatus.textContent='No se pudo publicar: '+msg(error);console.error('FIRMA publish:',error)}
- finally{button.disabled=false;button.textContent=original}
+  const result=await timed(db.from('posts').insert({user_id:user.id,body,title:title||null,post_type:postType,link_url:link||null,image_url,media_type}),45000,'timeout');
+  if(result.error)throw result.error;
+  $('postText').value='';$('postTitle').value='';$('postLink').value='';$('postType').value='note';$('postMedia').value='';
+  const preview=document.getElementById('postMediaPreview');
+  if(preview){preview.replaceChildren();preview.classList.add('hidden');if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl}}
+  say('¡Publicado!');
+  // La publicación ya quedó guardada: actualizar el muro no debe bloquear el botón.
+  button.disabled=false;button.textContent=original;
+  Promise.allSettled([feed(true),renderWelcomeJourney(true)]).then(results=>results.forEach((item,index)=>{if(item.status==='rejected')console.warn(index?'FIRMA welcome refresh':'FIRMA feed refresh',item.reason)}));
+ }catch(error){
+  say(friendlyError(error));
+ }finally{
+  button.disabled=false;
+  button.textContent=original;
+ }
 };
 async function comment(id){
  const input=document.querySelector('[data-c="'+id+'"]'),body=input?.value.trim();if(!body||!user)return;

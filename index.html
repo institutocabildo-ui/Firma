@@ -952,7 +952,7 @@ async function searchPeople(){
 }
 $('searchPeople').onclick=searchPeople;
 let peopleSearchTimer=null;
-$('peopleQuery').addEventListener('input',()=>{clearTimeout(peopleSearchTimer);peopleSearchTimer=setTimeout(searchPeople,320)});
+$('peopleQuery').addEventListener('input',()=>{peopleSearchRequest++;clearTimeout(peopleSearchTimer);peopleSearchTimer=setTimeout(searchPeople,320)});
 $('peopleQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(peopleSearchTimer);searchPeople()}});
 $('notificationBell').onclick=()=>{if(user)go('notifications')};
 $('markNotificationsRead').onclick=async()=>{if(!user)return;const r=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).is('read_at',null);if(r.error){alert('No se pudieron marcar como leídas: '+msg(r.error));return}await loadNotifications()};

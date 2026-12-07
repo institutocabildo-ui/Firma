@@ -396,18 +396,34 @@ end; $$;
 drop trigger if exists firma_contact_notification on public.contacts;
 create trigger firma_contact_notification after insert or update of status on public.contacts for each row execute function public.firma_notify_contact_change();
 -- Group posts are visible and writable only to members. Main-wall posts remain shared.
+-- Muro personal: solo publicaciones propias, de contactos aceptados o de grupos propios.
 drop policy if exists "posts readable" on public.posts;
 create policy "posts readable" on public.posts for select to authenticated
- using (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()));
+ using (
+  (group_id is not null and exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()))
+  or
+  (group_id is null and (
+   user_id=auth.uid()
+   or exists (select 1 from public.contacts c where c.status='accepted' and
+     ((c.requester_id=auth.uid() and c.recipient_id=posts.user_id)
+      or (c.recipient_id=auth.uid() and c.requester_id=posts.user_id)))
+  ))
+ );
 drop policy if exists "users create own posts" on public.posts;
 create policy "users create own posts" on public.posts for insert to authenticated
  with check (auth.uid()=user_id and (group_id is null or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())));
 drop policy if exists "comments readable" on public.comments;
 create policy "comments readable" on public.comments for select to authenticated
- using (exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+ using (exists (select 1 from public.posts p where p.id=comments.post_id));
 drop policy if exists "users create own comments" on public.comments;
 create policy "users create own comments" on public.comments for insert to authenticated
- with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=comments.post_id and (p.group_id is null or exists (select 1 from public.group_members gm where gm.group_id=p.group_id and gm.user_id=auth.uid()))));
+ with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=comments.post_id));
+drop policy if exists "post signatures readable" on public.post_signatures;
+create policy "post signatures readable" on public.post_signatures for select to authenticated
+ using (exists (select 1 from public.posts p where p.id=post_signatures.post_id));
+drop policy if exists "users leave own post signatures" on public.post_signatures;
+create policy "users leave own post signatures" on public.post_signatures for insert to authenticated
+ with check (auth.uid()=user_id and exists (select 1 from public.posts p where p.id=post_signatures.post_id));
 
 drop policy if exists "owners update posts" on public.posts;
 create policy "owners update posts" on public.posts for update to authenticated

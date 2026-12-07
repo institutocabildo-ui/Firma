@@ -496,7 +496,7 @@ async function feed(force=false){
    const posts=[...uniquePosts.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,50)
     .map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
    const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
-   const [groupsResult,profilesResult,commentsResult,sigResult]=await Promise.all([
+   let [groupsResult,profilesResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
     userIds.length?db.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',userIds):Promise.resolve({data:[],error:null}),
     db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300),

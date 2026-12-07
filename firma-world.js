@@ -83,7 +83,7 @@
       }
       resizeObserver = new ResizeObserver(resize); resizeObserver.observe(canvas);
       canvas.addEventListener('pointerdown',e=>{pointerDown=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
-      canvas.addEventListener('pointermove',e=>{if(!pointerDown)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx*.006;pitch=Math.max(-.3,Math.min(.55,pitch+dy*.003);});
+      canvas.addEventListener('pointermove',e=>{if(!pointerDown)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw+=dx*.006;pitch=Math.max(-.3,Math.min(.55,pitch+dy*.003));});
       canvas.addEventListener('pointerup',()=>pointerDown=false);
       canvas.addEventListener('pointercancel',()=>pointerDown=false);
       const animate=()=>{

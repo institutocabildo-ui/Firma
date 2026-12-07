@@ -35,7 +35,7 @@
   root=document.createElement('div');root.id='firmaSpatialExperience';root.innerHTML=`
    <div class="sx-atmosphere"><div class="sx-orb one"></div><div class="sx-orb two"></div><div class="sx-grid"></div></div>
    <div class="sx-shell">
-    <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div><button class="sx-top-action" data-sx-classic>Modo clásico ↗</button></header>
+    <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div></header>
     <main class="sx-main">
      <section class="sx-view active" data-sx-view="feed"><div class="sx-intro"><div><div class="sx-eyebrow">FIRMA 5.0 / ESPACIO EN MOVIMIENTO</div><h1 class="sx-heading">Explorá lo que te mueve.</h1><p class="sx-subtitle">Tocá una pieza para entrar en ella.</p></div><button class="sx-top-action" data-sx-refresh>↻ Actualizar</button></div><div class="sx-feed" id="sxFeed"><div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Conectando tu mundo</h2><p>Cargando perfiles, publicaciones y comunidades…</p></div></div></div></section>
      <section class="sx-view" data-sx-view="explore"><div class="sx-intro"><div><div class="sx-eyebrow">OTRAS FRECUENCIAS</div><h1 class="sx-heading">Explorá personas.</h1><p class="sx-subtitle">Encontrá gente por lo que comparte.</p></div></div><div class="sx-people-grid" id="sxPeople"><div class="sx-loading">Cargando perfiles…</div></div></section>
@@ -46,7 +46,7 @@
    </div><div class="sx-toast" id="sxToast" role="status" aria-live="polite"></div><section class="sx-zoom" id="sxZoom" aria-hidden="true"><button class="sx-zoom-close" data-sx-zoom-close aria-label="Cerrar">×</button><div class="sx-zoom-hint">ARRASTRÁ · PINCH PARA ACERCAR</div><div class="sx-zoom-stage" id="sxZoomStage"><div class="sx-zoom-content" id="sxZoomContent"></div></div><div class="sx-zoom-tools"><button data-sx-zoom-out aria-label="Alejar">−</button><button data-sx-zoom-reset>ENCUADRE</button><button data-sx-zoom-in aria-label="Acercar">＋</button></div></section>`;
   document.body.appendChild(root);
   root.querySelectorAll('[data-sx-tab]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.sxTab)));
-  root.querySelector('[data-sx-classic]').addEventListener('click',()=>setActive(false));
+  
   root.querySelector('#sxPublish').addEventListener('click',publish);
   root.addEventListener('click',event=>{
    if(event.target.closest('[data-sx-zoom-close]')){closeZoom();return}

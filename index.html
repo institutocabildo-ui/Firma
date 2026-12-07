@@ -135,22 +135,6 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px)!important;color:
 @media(max-width:800px){.layout{padding-top:12px;padding-bottom:18px}}
  .post-title{margin:10px 0 5px;font-size:22px;line-height:1.2;letter-spacing:-.4px}.post-external-link{display:inline-flex;margin-top:5px;color:#72baff;font-weight:600;text-decoration:none}.post-external-link:hover{text-decoration:underline}#groupPostBody{min-height:76px}
 
-/* Comunidad destacada y asistentes automáticos, visibles exclusivamente en el muro */
-.firma-wall-tools{display:grid;gap:12px;margin:0 0 14px}
-.surf-community-card{background:linear-gradient(125deg,#fff8f1,#fff)!important;border-color:#f0dfd2!important}
-.wall-bot-card{background:#fff!important;border-color:#e9e3da!important}
-.wall-bot-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.wall-bot-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff0e7;font-size:22px;flex:none}
-.wall-bot-label{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#b95e31}
-.wall-bot-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.wall-bot-choices button{border:1px solid #eee0d4;background:#fff8f3;color:#98502e;border-radius:999px;padding:7px 11px;font-size:12px}
-.wall-bot-choices button.primary{background:#e87942!important;color:#fff!important;border-color:#e87942!important}
-.wall-bot-answer{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f8f6f2;color:#4d4a43;font-size:13px;line-height:1.55;min-height:38px}
-.surf-community-card .btn{white-space:nowrap}
-@media(min-width:700px){.firma-wall-tools{grid-template-columns:1fr 1.15fr;align-items:stretch}}
-
-.wall-bot-comment{background:#fff8f3;border:1px solid #f0e3d8;border-radius:10px;padding:9px 11px;margin-top:8px;color:#5d4b40}.wall-bot-comment strong{color:#b95e31!important}.wall-bot-comment .wall-bot-label{display:block;margin-top:4px;font-size:9px}
-
 /* Header account control: visible on desktop and mobile */
 .logout-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px!important;border-color:#efded2!important;background:#fff8f3!important;color:#a64e2d!important;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
 .logout-button.hidden{display:none!important}
@@ -463,7 +447,7 @@ async function feed(force=false){
    const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
    const [groupsResult,profilesResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
-    userIds.length?db.from('profiles').select('id,display_name,avatar_url').in('id',userIds):Promise.resolve({data:[],error:null}),
+    userIds.length?db.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',userIds):Promise.resolve({data:[],error:null}),
     db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300),
     db.from('post_signatures').select('post_id,user_id').in('post_id',postIds).limit(500)
    ]);
@@ -475,12 +459,12 @@ async function feed(force=false){
    const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
-   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id));
+   const visiblePosts=posts.filter(p=>(p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id))&&profiles[p.user_id]?.is_bot!==true);
    const friendIds=[...acceptedFriendIds];
    let circleProfiles=[];
    if(friendIds.length){
-    const circleResult=await db.from('profiles').select('id,display_name,avatar_url,world_status').in('id',friendIds).limit(60);
-    if(!circleResult.error)circleProfiles=circleResult.data||[];
+    const circleResult=await db.from('profiles').select('id,display_name,avatar_url,world_status,is_bot').in('id',friendIds).limit(60);
+    if(!circleResult.error)circleProfiles=(circleResult.data||[]).filter(person=>person.is_bot!==true);
     else console.warn('FIRMA friend circle:',msg(circleResult.error));
    }
    const circleHost=$('friendCircle');
@@ -953,7 +937,7 @@ async function searchPeople(){
  host.innerHTML='<div class="people-search-state" role="status">Buscando personas…</div>';
  button.disabled=true;
  try{
-  const result=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
+  const result=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).eq('is_bot',false).order('display_name').limit(20);
   if(request!==peopleSearchRequest)return;
   if(result.error)throw result.error;
   if(!result.data?.length){host.innerHTML='<div class="people-search-state"><strong>No encontramos a nadie todavía.</strong><span>Probá con el nombre o el usuario, revisando cómo se escribe.</span></div>';return}

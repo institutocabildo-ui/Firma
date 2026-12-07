@@ -88,3 +88,9 @@ body.firma-spatial-active #app,body.firma-spatial-active>.top,body.firma-spatial
 
 .sx-comment-row{display:flex;align-items:center;gap:8px;max-width:540px}.sx-comment-row input{flex:1;min-width:0}.sx-comment-row .sx-action{flex:none}
 @media(max-width:700px){.sx-comment-row{gap:6px}.sx-comment-row input{font-size:12px}}
+
+.sx-more-wrap{display:flex;justify-content:center;padding:12px 0 28px}
+.sx-feed-end{text-align:center;color:#7890ae;font:9px 'DM Mono',monospace;letter-spacing:2px;padding:22px 0 30px}
+.sx-comment-row input{font:12px system-ui, sans-serif}
+.sx-archive-card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.62}
+@media(prefers-reduced-motion:reduce){.sx-orb,.sx-grid{animation:none!important}}

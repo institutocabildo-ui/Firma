@@ -66,7 +66,7 @@
   feedData=[...feedData,...fresh].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
   feedHasMore=(personal.data||[]).length===50||groups.length===50;feedOffset+=50;
   const ids=[...new Set(fresh.map(x=>x.user_id).filter(Boolean))];
-  if(ids.length){const profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p)}
+  if(ids.length){let profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking').in('id',ids);if(profiles.error)profiles=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p)}
   const postIds=fresh.map(x=>x.id);
   if(postIds.length){
    const [sig,comments]=await Promise.all([client.from('post_signatures').select('post_id,user_id').in('post_id',postIds),client.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300)]);
@@ -103,7 +103,7 @@
  async function openProfile(profileId){
   if(!profileId)return;currentProfileId=profileId;navigateViewOnly('profile');const host=$('sxProfile');host.innerHTML='<div class="sx-profile-loading">Construyendo este perfil…</div>';
   try{
-   const client=db(),me=user();let pr=profileCache[profileId]?{data:profileCache[profileId],error:null}:await client.from('profiles').select('*').eq('id',profileId).maybeSingle();
+   const client=db(),me=user();let pr=await client.from('profiles').select('*').eq('id',profileId).maybeSingle();
    if(pr.error)pr=await client.from('profiles').select('id,display_name,created_at').eq('id',profileId).maybeSingle();
    if(pr.error)throw pr.error;
    if(!pr.data&&profileId===me.id){const display=me.user_metadata?.display_name||me.user_metadata?.username||me.email?.split('@')[0]||'Usuario FIRMA';pr=await client.from('profiles').upsert({id:me.id,display_name:display}).select('*').single()}

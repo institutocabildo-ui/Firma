@@ -269,3 +269,46 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — acciones que convierten publicaciones en encuentros y colaboraciones. */
+(()=>{
+ const init=()=>{
+  const templates={
+   plan:{text:'Quiero armar un plan.\n\nQué propongo:\nCuándo y dónde:\nQuiénes se suman:',placeholder:'Contá tu plan y dejá que otros se sumen…'},
+   team:{text:'Estoy buscando equipo para una idea.\n\nQué quiero hacer:\nQué perfiles necesito:\nCómo participar:',placeholder:'Contá qué estás armando y a quién te gustaría encontrar…'},
+   exchange:{text:'Propongo un intercambio de habilidades.\n\nPuedo aportar:\nMe gustaría aprender:',placeholder:'Compartí lo que sabés y lo que te gustaría aprender…'},
+   project:{text:'Quiero mostrar algo en lo que estoy trabajando.\n\nMi proyecto:\nEn qué etapa está:\nQué devolución o ayuda busco:',placeholder:'Mostrá tu proyecto y contá qué tipo de aporte te serviría…'}
+  };
+  const input=document.getElementById('postText');
+  if(!input||input.dataset.firmaActionsReady)return;
+  input.dataset.firmaActionsReady='1';
+  document.querySelectorAll('[data-firma-template]').forEach(button=>button.addEventListener('click',()=>{
+   const item=templates[button.dataset.firmaTemplate];if(!item)return;
+   const current=input.value.trim();
+   if(current&&!window.confirm('¿Reemplazar el texto actual por esta estructura?'))return;
+   input.value=item.text;input.placeholder=item.placeholder;
+   const type=document.getElementById('postType');if(type)type.value='note';
+   input.focus();input.setSelectionRange(input.value.length,input.value.length);
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   document.getElementById('postUploadStatus')?.replaceChildren();
+   document.querySelectorAll('[data-firma-template]').forEach(x=>x.classList.toggle('selected',x===button));
+  }));
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+
+/* FIRMA! — atajos de participación, sin convertir el muro en un formulario. */
+(()=>{'use strict';
+ const style=document.createElement('style');style.id='firma-action-starters-style';
+ style.textContent=`
+ #homeView .firma-action-starters{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:1px 0 7px;margin:0 0 5px;scrollbar-width:none}
+ #homeView .firma-action-starters::-webkit-scrollbar{display:none}
+ #homeView .firma-action-label{flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:1px;color:#a17c67;margin-right:2px}
+ #homeView .firma-action-starters button{flex:0 0 auto;border:1px solid #e7d8ce;background:#fffaf5;color:#674b3b;border-radius:16px;padding:5px 8px;font-size:10px;line-height:1.2}
+ #homeView .firma-action-starters button.selected{background:#272321;color:#fff;border-color:#272321}
+ @media(max-width:800px){#homeView .firma-action-starters{margin-bottom:3px;padding-bottom:5px}#homeView .firma-action-starters button{font-size:10px;padding:6px 9px}}
+ `;
+ document.head.appendChild(style);
+})();

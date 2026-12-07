@@ -455,11 +455,6 @@ async function feed(force=false){
    [...(personalResult.data||[]),...groupPosts].forEach(post=>{if(post?.id)uniquePosts.set(post.id,post)});
    const posts=[...uniquePosts.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,50)
     .map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
-   if(!posts.length){
-    feedNode.innerHTML='<div class="feed-empty-state"><span class="feed-empty-mark">F!</span><div class="eyebrow">EL MURO ESTÁ ABIERTO</div><h2>Tu lugar empieza acá.</h2><p>Cuando alguien comparta algo, lo vas a encontrar acá. También podés descubrir personas y comunidades para empezar a conectar.</p><button class="btn primary" id="wallFindPeople" type="button">Descubrir personas</button></div>';
-    $('wallFindPeople').onclick=()=>go('people');
-    feedLoadedAt=Date.now();return;
-   }
    const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
    const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
@@ -476,10 +471,37 @@ async function feed(force=false){
    const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
+   const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
+   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id));
+   const friendIds=[...acceptedFriendIds];
+   let circleProfiles=[];
+   if(friendIds.length){
+    const circleResult=await db.from('profiles').select('id,display_name,avatar_url,world_status').in('id',friendIds).limit(60);
+    if(!circleResult.error)circleProfiles=circleResult.data||[];
+    else console.warn('FIRMA friend circle:',msg(circleResult.error));
+   }
+   const circleHost=$('friendCircle');
+   if(circleHost){
+    const friendTiles=circleProfiles.slice(0,4).map(friend=>{
+     const latest=posts.find(post=>post.user_id===friend.id&&post.image_url&&post.media_type!=='video');
+     const picture=latest?.image_url||friend.avatar_url||avatarFallback(friend.display_name);
+     const preview=latest?(latest.body||latest.title||'Compartió una foto'):(friend.world_status||'Está en FIRMA');
+     return '<button class="friend-circle-tile" type="button" data-circle-profile="'+esc(friend.id)+'"><img src="'+esc(picture)+'" alt="" loading="lazy"><span class="friend-circle-copy"><strong>'+esc(friend.display_name||'Amigo')+'</strong><small>'+esc(preview)+'</small></span></button>';
+    }).join('');
+    circleHost.innerHTML='<div class="friend-circle-heading"><div><div class="eyebrow">TU CÍRCULO</div><h2>Tus amigos</h2></div><button class="friend-circle-all" id="circleSeeAll" type="button">'+friendIds.length+' · Ver todos ↗</button></div>'+(friendTiles?'<div class="friend-circle-grid">'+friendTiles+'</div>':'<div class="friend-circle-empty"><span>✳</span><div><strong>Tu gente, en un solo lugar</strong><small>Agregá amigos para ver sus fotos y novedades acá.</small></div><button class="btn primary" id="circleFindPeople" type="button">Encontrar amigos</button></div>');
+    circleHost.querySelectorAll('[data-circle-profile]').forEach(button=>button.onclick=()=>showPublicProfile(button.dataset.circleProfile,'home'));
+    $('circleSeeAll')?.addEventListener('click',()=>go('people'));
+    $('circleFindPeople')?.addEventListener('click',()=>go('people'));
+   }
+   if(!visiblePosts.length){
+    feedNode.innerHTML='<div class="feed-empty-state"><span class="feed-empty-mark">F!</span><div class="eyebrow">EL MURO ESTÁ ABIERTO</div><h2>Tu círculo está listo para empezar.</h2><p>Cuando vos o tus amigos compartan algo, va a aparecer acá. Sumate a una comunidad o invitá a alguien.</p><button class="btn primary" id="wallFindPeople" type="button">Encontrar amigos</button></div>';
+    $('wallFindPeople').onclick=()=>go('people');
+    feedLoadedAt=Date.now();return;
+   }
    const commentsByPost={},signaturesByPost={};
    comments.forEach(x=>(commentsByPost[x.post_id]||(commentsByPost[x.post_id]=[])).push(x));
    signatures.forEach(x=>{const bucket=signaturesByPost[x.post_id]||(signaturesByPost[x.post_id]={count:0,signed:false});bucket.count++;if(x.user_id===user.id)bucket.signed=true});
-   feedNode.innerHTML=posts.map(p=>{
+   feedNode.innerHTML=visiblePosts.map(p=>{
     const profile=profiles[p.user_id]||{},postSigs=signaturesByPost[p.id]||{count:0,signed:false},postComments=commentsByPost[p.id]||[];
     const signed=postSigs.signed,isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
     const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';

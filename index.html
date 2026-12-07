@@ -210,11 +210,11 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px)!important;color:
 @media(max-width:420px){#homeView .composer-card{padding:9px!important}#homeView #postText.composer-input{height:42px!important;min-height:42px!important}#homeView .composer-toolbar{gap:6px!important}}
  .world-editor{margin:18px 0 4px;padding:15px;border:1px solid #f0e6dc;border-radius:14px;background:#fffaf6}.world-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.world-editor-grid label{display:block}.world-editor-grid .field{margin:5px 0 10px}.world-hero{margin:15px 0;padding:17px;border:1px solid #f0e3d8;border-radius:17px;background:linear-gradient(135deg,#fff8f2,#fff)}.world-status{font-size:17px;font-weight:700;line-height:1.4;margin:7px 0 13px}.world-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.world-fact{padding:10px;border-radius:11px;background:#fff;border:1px solid #f0e8e0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.world-fact strong{display:block;color:#a65b35;font-size:10px;letter-spacing:.5px;margin-bottom:3px}.world-progress{margin:14px 0;padding:15px;border:1px solid #eee5dc;border-radius:15px;background:#fff}.world-progress-track{height:9px;border-radius:99px;background:#f0ebe5;overflow:hidden;margin:9px 0}.world-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e87942,#f2b36f)}.world-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.world-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:99px;background:#fff3e9;border:1px solid #f2ddcb;color:#96502d;font-size:11px;font-weight:700}.world-badge.locked{background:#f7f5f1;border-color:#eee9e2;color:#aaa39a}@media(max-width:520px){.world-editor-grid,.world-facts{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="./firma-world.css">
-<link rel="stylesheet" href="./firma-media-lab.css"><link rel="stylesheet" href="./firma-spatial-mode.css"><link rel="stylesheet" href="./firma-retention.css"></head><body>
+<link rel="stylesheet" href="./firma-media-lab.css"><link rel="stylesheet" href="./firma-spatial-mode.css"><link rel="stylesheet" href="./firma-retention.css"><link rel="stylesheet" href="./firma-wall-refresh.css"></head><body>
 <header class="top"><div class="wrap topin"><div><div class="logo">FIRMA<b>!</b></div></div><button id="installApp" class="btn install-app-button" type="button">＋ Instalar app</button><button id="notificationBell" class="notification-bell hidden" type="button" aria-label="Notificaciones" title="Notificaciones"><span aria-hidden="true">✳</span><span id="notificationBadge" class="notification-badge hidden">0</span></button><button id="logout" class="btn logout-button hidden" type="button">Salir ↗</button><nav class="nav hidden"><button data-view="home" class="active">Inicio</button><button data-view="groups">Grupos</button><button data-view="people">Explorar</button><button data-view="notifications">Notificaciones</button><button data-view="space">Perfil</button><button type="button" class="firma-mode-toggle" data-firma-mode-toggle aria-pressed="false">✳ Modo espacial</button></nav></div></header>
 <section id="auth" class="auth"><div class="card"><div class="authBrand">FIRMA! <span class="muted">/ FOTOS · AMIGOS · FIRMAS</span></div><h1 id="authTitle">Tu lugar en internet.</h1><p id="authLead" class="muted authLead">Conectá por lo que te gusta. Compartí lo que te mueve. Descubrí tu gente. Sin pose, sin presión.</p><p id="authError" class="small" style="color:#ff9a75" role="alert"></p><div id="authStatus" class="authStatus hidden" role="status"></div><label class="small muted" for="email">Nombre de usuario</label><input id="email" class="field" type="text" autocomplete="username" placeholder="Ej. santi (sin espacios)"><p class="small muted" style="margin:-7px 0 10px">No distingue mayúsculas y minúsculas: Santi y santi son el mismo usuario.</p><label class="small muted" for="password">Contraseña</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres"><button id="authSubmit" class="btn primary">Crear cuenta gratis</button><div class="small muted" style="text-align:center;margin-top:16px"><span id="authSwitchPrompt">¿Ya tenés cuenta?</span> <button id="authSwitch" class="authSwitch">Entrar</button></div><p class="authNote">Creá tu cuenta con un nombre de usuario y una contraseña. No necesitás correo electrónico.</p></div></section>
 <main id="app" class="wrap layout hidden"><aside class="left side"><div class="card"><div class="eyebrow">TU ESQUINA</div><h2 id="sideName">Hola</h2><p class="small muted">Tu perfil, tus fotos y tus publicaciones. Mostrate como sos.</p><a href="#" data-view="home">✳ El muro</a><a href="#" data-view="groups">◎ Comunidades</a><a href="#" data-view="people">✍ Personas</a><a href="#" data-view="space">▣ Mi espacio</a></div></aside>
-<section><div id="homeView"><div class="card composer-card"><div class="composer-kicker">FIRMA / NUEVA PUBLICACIÓN</div><textarea id="postText" class="field composer-input" placeholder="¿Qué está pasando? Compartí una idea…"></textarea><div id="postMediaPreview" class="composer-preview hidden"></div><p id="postUploadStatus" class="small muted" role="status" aria-live="polite"></p><div class="composer-toolbar"><label class="attach-media" for="postMedia" title="Agregar foto o video"><span aria-hidden="true">＋</span> Foto / video</label><input id="postMedia" class="visually-hidden-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"><button id="publish" class="btn primary publish-btn">Publicar</button></div><div class="composer-advanced"><select id="postType" class="field" aria-label="Tipo de publicación"><option value="note">Nota breve</option><option value="blog">Entrada de blog</option><option value="photo">Foto</option><option value="video">Video</option><option value="link">Enlace</option></select><input id="postTitle" class="field" maxlength="160" placeholder="Título (para entradas de blog)"><input id="postLink" class="field" type="url" placeholder="Enlace externo (opcional)"></div></div><div class="feed-heading"><div><h1>Lo que está pasando</h1><p class="small muted" style="margin:5px 0 0">Dejá tu firma: una marca pública en una publicación para participar de la conversación.</p></div><button id="refreshFeed" class="btn" type="button" aria-label="Actualizar muro">↻</button></div><div id="feed"></div></div>
+<section><div id="homeView"><div class="card composer-card"><div class="composer-kicker">FIRMA / NUEVA PUBLICACIÓN</div><textarea id="postText" class="field composer-input" placeholder="¿Qué está pasando? Compartí una idea…"></textarea><div id="postMediaPreview" class="composer-preview hidden"></div><p id="postUploadStatus" class="small muted" role="status" aria-live="polite"></p><div class="composer-toolbar"><label class="attach-media" for="postMedia" title="Agregar foto o video"><span aria-hidden="true">＋</span> Foto / video</label><input id="postMedia" class="visually-hidden-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"><button id="composerOptions" class="composer-options" type="button" aria-expanded="false">Más opciones</button><button id="publish" class="btn primary publish-btn">Publicar</button></div><div class="composer-advanced"><select id="postType" class="field" aria-label="Tipo de publicación"><option value="note">Nota breve</option><option value="blog">Entrada de blog</option><option value="photo">Foto</option><option value="video">Video</option><option value="link">Enlace</option></select><input id="postTitle" class="field" maxlength="160" placeholder="Título (para entradas de blog)"><input id="postLink" class="field" type="url" placeholder="Enlace externo (opcional)"></div></div><div class="feed-heading"><div><h1>Lo que está pasando</h1><p class="small muted" style="margin:5px 0 0">Dejá tu firma: una marca pública en una publicación para participar de la conversación.</p></div><button id="refreshFeed" class="btn" type="button" aria-label="Actualizar muro">↻</button></div><div id="feed"></div></div>
 <div id="groupsView" class="hidden"><div class="card"><div class="eyebrow">ENCONTRÁ TU GENTE</div><h1>Comunidades</h1><p class="small muted">Entrá a un grupo para ver quiénes están y compartir intereses. Una <strong>firma</strong> es tu marca: una respuesta, una idea o un gesto que deja constancia de que pasaste por acá.</p><input id="groupName" class="field" maxlength="80" placeholder="Nombre del grupo"><input id="groupDescription" class="field" maxlength="240" placeholder="¿De qué se trata esta comunidad? (opcional)"><div class="small muted" style="margin:8px 0">Invitá a tus contactos aceptados</div><div id="groupInviteFriends" class="group-invite-list"><p class="small muted">Cargando tus contactos…</p></div><div class="row"><button id="createGroup" class="btn primary">Crear comunidad</button></div></div><div class="group-discovery-tools"><div class="row group-discovery-search"><input id="groupDiscoveryQuery" class="field" type="search" placeholder="Buscar comunidades e intereses…" aria-label="Buscar comunidades"><span id="groupDiscoveryCount" class="small muted" aria-live="polite"></span></div><div class="group-discovery-filters" role="group" aria-label="Filtrar comunidades"><button type="button" class="active" data-group-filter="todo">Todo</button><button type="button" data-group-filter="surf">Surf</button><button type="button" data-group-filter="skate">Skate</button><button type="button" data-group-filter="música">Música</button><button type="button" data-group-filter="arte">Arte</button><button type="button" data-group-filter="tech">Tecnología</button><button type="button" data-group-filter="encuentros">Encuentros</button></div></div><div id="groupsList" class="card"></div><div id="groupDetail" class="card hidden"></div></div>
 <div id="peopleView" class="hidden"><div class="card"><div class="eyebrow">TU CÍRCULO</div><h1>Personas</h1><p class="small muted">Agregá personas a tu círculo dentro de FIRMA. No pedimos teléfonos ni acceso a tu agenda: la otra persona acepta y queda en tus contactos.</p><div class="row"><input id="peopleQuery" class="field grow" placeholder="Buscar por nombre…"><button id="searchPeople" class="btn primary">Buscar</button></div><div id="peopleResults" class="small muted">Escribí al menos 2 letras para buscar.</div></div><div class="card"><div class="eyebrow">MIS CONTACTOS</div><h2>Tu gente</h2><div id="contactsList"><p class="small muted">Cargando contactos…</p></div></div><div class="card"><div class="eyebrow">FIRMAS PRIVADAS</div><h2>Tu correspondencia</h2><p class="small muted">Mensajes personales que se responden con otra firma. No es un chat.</p><div id="privateInbox">Cargando…</div></div></div>
 <div id="notificationsView" class="hidden"><div class="social-page-heading"><div><div class="eyebrow">TU ACTIVIDAD</div><h1>Notificaciones</h1><p class="muted small">Firmas, comentarios y mensajes que llegan a tu espacio.</p></div><button class="btn" id="markNotificationsRead" type="button">Marcar leídas</button></div><div id="notificationsList" class="card"><p class="muted">Cargando novedades…</p></div></div>
@@ -390,69 +390,97 @@ async function openSurfCommunity(button){
 let feedLoadedAt=0,feedPromise=null;
 async function feed(force=false){
  if(!user)return;
- if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<12000&&$('feed').children.length)return;
+ const feedNode=$('feed');
+ if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<12000&&feedNode.querySelector('[data-post-card],.feed-empty-state'))return;
  if(feedPromise)return feedPromise;
  const task=(async()=>{
+  const metricStarted=performance.now(),hadPosts=!!feedNode.querySelector('[data-post-card]');
+  feedNode.setAttribute('aria-busy','true');
+  if(!hadPosts)feedNode.innerHTML='<div class="feed-loading" role="status"><span class="feed-loading-mark">F!</span><div><strong>Preparando el muro</strong><small>Buscando publicaciones de tu comunidad…</small></div><span class="feed-loading-pulse"></span></div>';
   try{
-  if(!$('feed').children.length)$('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
-  let postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
-  if(postsResult.error){console.warn('FIRMA: consultando el muro con esquema compatible',msg(postsResult.error));postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50)}
-  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>';$('feedRetry')?.addEventListener('click',()=>feed(true));return}
-  const posts=(postsResult.data||[]).map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
-  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones. Cuando alguien comparta algo en FIRMA, vas a poder descubrirlo acá.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';$('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return}
-  const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
-  const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
-   groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
-   db.from('profiles').select('id,display_name,avatar_url').in('id',userIds),
-   db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined'),
-   db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
-   db.from('post_signatures').select('post_id,user_id').in('post_id',postIds)
-  ]);
-  // El muro descubre todas las publicaciones personales.
-  // Las publicaciones de grupos solo se muestran a sus miembros.
-  const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
-  const memberGroupIds=new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id));
-  const visiblePosts=posts.filter(p=>!p.group_id||memberGroupIds.has(p.group_id));
-  if(!visiblePosts.length){
-   $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';
-   $('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return;
+   // Primero resolvemos a qué comunidades pertenece la persona. Así no perdemos
+   // publicaciones abiertas por traer 50 posts de grupos ajenos y filtrarlos después.
+   const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
+   const memberGroupIds=[...new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id).filter(Boolean))];
+   if(membershipResult.error)console.warn('FIRMA feed memberships:',msg(membershipResult.error));
+   const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
+   let personalResult=await db.from('posts').select(fullFields).is('group_id',null).order('created_at',{ascending:false}).limit(50);
+   if(personalResult.error){
+    console.warn('FIRMA feed: esquema extendido no disponible; probando campos base.',msg(personalResult.error));
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').is('group_id',null).order('created_at',{ascending:false}).limit(50);
+   }
+   if(personalResult.error){
+    console.warn('FIRMA feed: esquema sin group_id; usando compatibilidad anterior.',msg(personalResult.error));
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+   }
+   if(personalResult.error)throw personalResult.error;
+   let groupPosts=[];
+   if(memberGroupIds.length){
+    let groupResult=await db.from('posts').select(fullFields).in('group_id',memberGroupIds).order('created_at',{ascending:false}).limit(50);
+    if(groupResult.error)groupResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('group_id',memberGroupIds).order('created_at',{ascending:false}).limit(50);
+    if(groupResult.error)console.warn('FIRMA feed group posts:',msg(groupResult.error));
+    else groupPosts=groupResult.data||[];
+   }
+   const uniquePosts=new Map();
+   [...(personalResult.data||[]),...groupPosts].forEach(post=>{if(post?.id)uniquePosts.set(post.id,post)});
+   const posts=[...uniquePosts.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,50)
+    .map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
+   if(!posts.length){
+    feedNode.innerHTML='<div class="feed-empty-state"><span class="feed-empty-mark">F!</span><div class="eyebrow">EL MURO ESTÁ ABIERTO</div><h2>Tu lugar empieza acá.</h2><p>Cuando alguien comparta algo, lo vas a encontrar acá. También podés descubrir personas y comunidades para empezar a conectar.</p><button class="btn primary" id="wallFindPeople" type="button">Descubrir personas</button></div>';
+    $('wallFindPeople').onclick=()=>go('people');
+    feedLoadedAt=Date.now();return;
+   }
+   const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
+   const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
+    groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
+    userIds.length?db.from('profiles').select('id,display_name,avatar_url').in('id',userIds):Promise.resolve({data:[],error:null}),
+    db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined'),
+    db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300),
+    db.from('post_signatures').select('post_id,user_id').in('post_id',postIds).limit(500)
+   ]);
+   const groupNames={};if(!groupsResult.error)(groupsResult.data||[]).forEach(g=>groupNames[g.id]=g.name);
+   const profiles={};if(!profilesResult.error)(profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
+   const comments=commentsResult.error?[]:(commentsResult.data||[]);
+   const signatures=sigResult.error?[]:(sigResult.data||[]);
+   if(groupsResult.error||profilesResult.error||commentsResult.error||sigResult.error||contactResult.error)console.warn('FIRMA feed: algunos datos secundarios no pudieron cargarse.',{groups:groupsResult.error,profiles:profilesResult.error,comments:commentsResult.error,signatures:sigResult.error,contacts:contactResult.error});
+   const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
+   if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
+   const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
+   const commentsByPost={},signaturesByPost={};
+   comments.forEach(x=>(commentsByPost[x.post_id]||(commentsByPost[x.post_id]=[])).push(x));
+   signatures.forEach(x=>{const bucket=signaturesByPost[x.post_id]||(signaturesByPost[x.post_id]={count:0,signed:false});bucket.count++;if(x.user_id===user.id)bucket.signed=true});
+   feedNode.innerHTML=posts.map(p=>{
+    const profile=profiles[p.user_id]||{},postSigs=signaturesByPost[p.id]||{count:0,signed:false},postComments=commentsByPost[p.id]||[];
+    const signed=postSigs.signed,isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
+    const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';
+    const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(profiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
+    const time= p.created_at?new Date(p.created_at).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    return '<article class="card post-card" data-post-card="'+esc(p.id)+'"><div class="posthead"><div class="row post-author-row"><button class="post-author" data-profile="'+esc(p.user_id)+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'"><img class="avatar" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt="" loading="lazy" decoding="async"><span><strong>'+esc(profile.display_name||'Alguien')+'</strong>'+(p.group_id?'<small>'+esc(groupNames[p.group_id]||'Comunidad')+'</small>':'<small>En FIRMA</small>')+'</span></button></div><time class="meta" datetime="'+esc(p.created_at||'')+'">'+esc(time)+'</time></div>'+(p.post_type==='blog'?'<div class="eyebrow post-kind">CUADERNO · ENTRADA</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body&&!((p.post_type==='photo'||p.media_type==='image')&&looksLikeSourceCode(p.body))?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions" role="group" aria-label="Acciones de la publicación"><button class="btn post-action-sign" data-sign="'+esc(p.id)+'" data-signed="'+(signed?'1':'0')+'" data-count="'+postSigs.count+'">'+(signed?'✍ Firmaste':'✍ Firmar')+' <span>'+postSigs.count+'</span></button>'+(p.user_id!==user.id?'<button class="btn post-action-contact" data-post-add-contact="'+esc(p.user_id)+'">＋ Contacto</button><button class="btn post-action-private" data-private-post="'+esc(p.user_id)+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Mensaje</button>':'')+'</div>'+(commentHtml?'<div class="post-comments-label">CONVERSACIÓN · '+postComments.length+'</div>':'')+'<div class="post-comments" data-comments="'+esc(p.id)+'">'+commentHtml+'</div><form class="post-comment-form" data-comment-form="'+esc(p.id)+'"><input class="field" data-c="'+esc(p.id)+'" aria-label="Comentario" placeholder="Dejá una respuesta…"><button class="btn" type="button" data-s="'+esc(p.id)+'">Responder</button></form></article>';
+   }).join('');
+   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
+   document.querySelectorAll('[data-c]').forEach(input=>input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();comment(input.dataset.c)}}));
+   document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
+   document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));
+   document.querySelectorAll('[data-post-add-contact]').forEach(b=>{setContactButtonState(b,contactRelations[b.dataset.postAddContact]);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
+   document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
+   feedLoadedAt=Date.now();
+  }catch(error){
+   console.error('FIRMA feed load:',error);feedLoadedAt=0;
+   const message='<div class="feed-inline-error" role="alert"><strong>No pudimos actualizar el muro.</strong><span>'+esc(msg(error))+'</span><button class="btn primary" id="feedRetry" type="button">Reintentar</button></div>';
+   if(feedNode.querySelector('[data-post-card]'))feedNode.insertAdjacentHTML('afterbegin',message);
+   else feedNode.innerHTML='<div class="feed-empty-state"><h2>No pudimos cargar el muro</h2><p>'+esc(msg(error))+'</p><button class="btn primary" id="feedRetry" type="button">Reintentar</button></div>';
+   $('feedRetry')?.addEventListener('click',()=>feed(true));
+  }finally{
+   feedNode.removeAttribute('aria-busy');
+   firmaMetric('feed-load',metricStarted,{posts:feedNode.querySelectorAll('[data-post-card]').length});
   }
-  const visiblePostIds=visiblePosts.map(p=>p.id);
-  const groupNames={};(groupsResult.data||[]).forEach(g=>groupNames[g.id]=g.name);
-  const contactRelations={};(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
-  const profiles={};(profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
-  const comments=commentsResult.data||[];
-  const missingCommenterIds=[...new Set(comments.filter(x=>visiblePostIds.includes(x.post_id)).map(x=>x.user_id))].filter(id=>!profiles[id]);
-  if(missingCommenterIds.length){const extraProfiles=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extraProfiles.error)(extraProfiles.data||[]).forEach(p=>profiles[p.id]=p)}
-  const signatures=sigResult.error?[]:(sigResult.data||[]);
-  $('feed').innerHTML=visiblePosts.map(p=>{
-   const profile=profiles[p.user_id]||{},postSigs=signatures.filter(x=>x.post_id===p.id),postComments=comments.filter(x=>x.post_id===p.id),signed=postSigs.some(x=>x.user_id===user.id);
-   const isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
-   const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="none"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';
-   const commentHtml=postComments.map(x=>'<div class="comment"><strong>'+esc(profiles[x.user_id]?.display_name||'Alguien')+':</strong> '+esc(x.body)+'</div>').join('');
-   const commentThread=commentHtml;
-   return '<article class="card post-card" data-post-card="'+p.id+'"><div class="posthead"><div class="row"><button data-profile="'+p.user_id+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'" style="display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--paper);padding:0;text-align:left"><img class="avatar" style="width:44px;height:44px" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt="" loading="lazy" decoding="async"><strong>'+esc(profile.display_name||'Alguien')+'</strong></button></div><span class="meta">'+new Date(p.created_at).toLocaleString('es-AR')+'</span></div>'+(p.group_id?'<div class="eyebrow">COMUNIDAD · '+esc(groupNames[p.group_id]||'Grupo')+'</div>':'')+(p.post_type==='blog'?'<div class="eyebrow">ENTRADA DE BLOG</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body&&!((p.post_type==='photo'||p.media_type==='image')&&looksLikeSourceCode(p.body))?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions"><button class="btn" data-sign="'+p.id+'" data-signed="'+(signed?'1':'0')+'" data-count="'+postSigs.length+'">'+(signed?'✍ Ya firmaste · ':'✍ Firmar · ')+postSigs.length+'</button><span class="small muted" data-sign-note="'+p.id+'">'+(signed?'Tu firma está acá':'Sumate a la conversación')+'</span>'+(p.user_id!==user.id?'<button class="btn" data-post-add-contact="'+p.user_id+'">＋ Contacto</button><button class="btn" data-private-post="'+p.user_id+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Firma privada</button>':'')+'</div>'+(commentThread?'<div class="eyebrow" style="margin-top:14px">COMENTARIOS</div>':'')+'<div data-comments="'+p.id+'">'+commentThread+'</div><div class="row" style="margin-top:12px"><input class="field grow" data-c="'+p.id+'" placeholder="Escribí un comentario…"><button class="btn" data-s="'+p.id+'">Comentar</button></div></article>';
-  }).join('');
-  
-  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>comment(b.dataset.s));
-  document.querySelectorAll('[data-c]').forEach(input=>input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();comment(input.dataset.c)}}));
-  document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>togglePostSignature(b.dataset.sign));
-  document.querySelectorAll('[data-private-post]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.privatePost,b.dataset.privateName));
-  document.querySelectorAll('[data-post-add-contact]').forEach(b=>{setContactButtonState(b,contactRelations[b.dataset.postAddContact]);b.onclick=()=>addContact(b.dataset.postAddContact,b)});
-  document.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'home'));
-  feedLoadedAt=Date.now();
- }catch(error){
-  console.error('FIRMA feed load:',error);
-  $('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>';
-  $('feedRetry')?.addEventListener('click',()=>feed(true));
- }
  })();
- const metricStarted=performance.now();
  feedPromise=task;
- try{return await task}finally{firmaMetric('feed-load',metricStarted,{posts:document.querySelectorAll('#feed [data-post-card]').length});feedPromise=null}
+ try{return await task}finally{feedPromise=null}
 }
 $('postMedia').addEventListener('change',()=>{const host=$('postMediaPreview');host.replaceChildren();const file=$('postMedia').files?.[0];if(!file){host.classList.add('hidden');return}if($('postType').value!=='blog'&&$('postType').value!=='link')$('postType').value=file.type.startsWith('video/')?'video':'photo';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';host.append(media);host.classList.remove('hidden')});
 $('refreshFeed').onclick=()=>feed(true);
+$('composerOptions').onclick=()=>{const card=$('composerOptions').closest('.composer-card'),open=!card.classList.contains('is-expanded');card.classList.toggle('is-expanded',open);$('composerOptions').setAttribute('aria-expanded',String(open));$('composerOptions').textContent=open?'Menos opciones':'Más opciones';};
 $('publish').onclick=async()=>{
  const button=$('publish');
  if(button.disabled)return;

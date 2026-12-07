@@ -31,9 +31,15 @@
   
   root.querySelector('#sxPublish').addEventListener('click',publish);
   root.querySelector('[data-sx-open-create]').addEventListener('click',()=>navigate('create'));
-  let swipeStart=null;const swipeSurface=root.querySelector('.sx-main');
-  swipeSurface.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,textarea,a,video,.sx-create-panel'))return;swipeStart={x:e.clientX,y:e.clientY};},{passive:true});
-  swipeSurface.addEventListener('pointerup',e=>{if(!swipeStart)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.35)return;const pages=['feed','explore','profile'];if(currentView==='create'){navigate('feed');return}const index=pages.indexOf(currentView);if(index<0)return;const next=dx>0?Math.min(pages.length-1,index+1):Math.max(0,index-1);if(next!==index)navigate(pages[next]);});
+  let swipeStart=null;const swipeSurface=root;
+  const beginSwipe=(x,y,target)=>{if(target?.closest?.('button,input,textarea,a,video,select,[contenteditable="true"],.sx-create-panel,.sx-zoom')){swipeStart=null;return}swipeStart={x,y};};
+  const finishSwipe=(x,y)=>{if(!swipeStart)return;const dx=x-swipeStart.x,dy=y-swipeStart.y;swipeStart=null;if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.15)return;const pages=['feed','explore','profile'];if(currentView==='create'){navigate('feed');return}const index=pages.indexOf(currentView);if(index<0)return;const next=dx<0?Math.min(pages.length-1,index+1):Math.max(0,index-1);if(next!==index)navigate(pages[next]);};
+  // iOS Safari can cancel PointerEvents during native scrolling; touch events are more reliable here.
+  swipeSurface.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(t)beginSwipe(t.clientX,t.clientY,e.target);},{passive:true});
+  swipeSurface.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t)finishSwipe(t.clientX,t.clientY);},{passive:true});
+  swipeSurface.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
+  swipeSurface.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')beginSwipe(e.clientX,e.clientY,e.target);},{passive:true});
+  swipeSurface.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')finishSwipe(e.clientX,e.clientY);});
   swipeSurface.addEventListener('pointercancel',()=>{swipeStart=null;});
   root.addEventListener('click',event=>{
    if(event.target.closest('[data-sx-zoom-close]')){closeZoom();return}

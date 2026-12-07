@@ -1,0 +1,133 @@
+/* FIRMA Spatial Experience — uses the authenticated FIRMA session and existing Supabase records */
+(()=>{'use strict';
+ const $=(id)=>document.getElementById(id);
+ const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fallback=(name)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#152944"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#66c9ff">'+esc(String(name||'F').trim().slice(0,1).toUpperCase())+'</text></svg>');
+ const timeAgo=(value)=>{const d=Date.now()-new Date(value).getTime(),m=Math.max(1,Math.floor(d/60000));return m<60?m+' MIN':m<1440?Math.floor(m/60)+' H':Math.floor(m/1440)+' D'};
+ let root,active=false,loading=false,currentView='feed',currentProfileId=null,feedData=[],profileCache={},myProfile=null;
+ function runtime(){return window.FIRMA_RUNTIME||null}
+ function db(){return runtime()?.db||null}
+ function user(){return runtime()?.user||null}
+ function toast(message){const node=$('sxToast');if(!node)return;node.textContent=message;node.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('visible'),2400)}
+ function setActive(value){active=!!value;document.body.classList.toggle('firma-spatial-active',active);root?.classList.toggle('is-active',active);if(active){loadInitial();}else{document.body.classList.remove('firma-spatial-active')}}
+ function build(){
+  if(root)return;
+  root=document.createElement('div');root.id='firmaSpatialExperience';root.innerHTML=`
+   <div class="sx-atmosphere"><div class="sx-orb one"></div><div class="sx-orb two"></div><div class="sx-grid"></div></div>
+   <div class="sx-shell">
+    <header class="sx-topbar"><div class="sx-brand">FIRMA<span>!</span></div><div class="sx-live">SPATIAL SOCIAL / ONLINE</div><div class="sx-top-spacer"></div><button class="sx-top-action" data-sx-classic>Modo clásico ↗</button></header>
+    <main class="sx-main">
+     <section class="sx-view active" data-sx-view="feed"><div class="sx-intro"><div><div class="sx-eyebrow">TU UNIVERSO SOCIAL</div><h1 class="sx-heading">Lo que está pasando.</h1><p class="sx-subtitle">Personas, ideas y mundos que se cruzan.</p></div><button class="sx-top-action" data-sx-refresh>↻ Actualizar</button></div><div class="sx-feed" id="sxFeed"><div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Conectando tu mundo</h2><p>Cargando perfiles, publicaciones y comunidades…</p></div></div></div></section>
+     <section class="sx-view" data-sx-view="explore"><div class="sx-intro"><div><div class="sx-eyebrow">OTRAS FRECUENCIAS</div><h1 class="sx-heading">Explorá personas.</h1><p class="sx-subtitle">Encontrá gente por lo que comparte.</p></div></div><div class="sx-people-grid" id="sxPeople"><div class="sx-loading">Cargando perfiles…</div></div></section>
+     <section class="sx-view" data-sx-view="profile"><div id="sxProfile"><div class="sx-loading">Abriendo tu perfil…</div></div></section>
+     <section class="sx-view" data-sx-view="create"><div class="sx-intro"><div><div class="sx-eyebrow">DEJÁ TU HUELLA</div><h1 class="sx-heading">Publicá algo.</h1><p class="sx-subtitle">Una idea, una imagen, algo que quieras compartir.</p></div></div><div class="sx-create-panel"><h2>¿Qué está pasando?</h2><p>Tu publicación se guarda en el mismo muro de FIRMA.</p><textarea id="sxComposer" maxlength="5000" placeholder="Escribí algo que valga la pena compartir…"></textarea><button class="sx-action primary" id="sxPublish">Publicar en FIRMA ↗</button><p id="sxPublishStatus" aria-live="polite"></p></div></section>
+    </main>
+    <nav class="sx-bottom" aria-label="Navegación espacial"><button class="sx-tab active" data-sx-tab="feed"><span class="sx-tab-icon">◉</span><span>Muro</span></button><button class="sx-tab" data-sx-tab="explore"><span class="sx-tab-icon">⌕</span><span>Explorar</span></button><button class="sx-tab" data-sx-tab="create"><span class="sx-tab-icon">＋</span><span>Publicar</span></button><button class="sx-tab" data-sx-tab="profile"><span class="sx-tab-icon">◈</span><span>Mi perfil</span></button></nav>
+   </div><div class="sx-toast" id="sxToast" role="status" aria-live="polite"></div>`;
+  document.body.appendChild(root);
+  root.querySelectorAll('[data-sx-tab]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.sxTab)));
+  root.querySelector('[data-sx-classic]').addEventListener('click',()=>setActive(false));
+  root.querySelector('[data-sx-refresh]').addEventListener('click',()=>loadFeed(true));
+  root.querySelector('#sxPublish').addEventListener('click',publish);
+  root.addEventListener('click',event=>{
+   const profileButton=event.target.closest('[data-sx-profile]');if(profileButton){openProfile(profileButton.dataset.sxProfile);return}
+   const sign=event.target.closest('[data-sx-sign]');if(sign){toggleSignature(sign.dataset.sxSign,sign);return}
+   const comment=event.target.closest('[data-sx-comment]');if(comment){const id=comment.dataset.sxComment,input=root.querySelector('[data-sx-comment-input="'+id+'"]');if(input)sendComment(id,input,comment)}
+  });
+  const topClassic=document.querySelectorAll('.firma-mode-toggle');topClassic.forEach(button=>{button.addEventListener('click',()=>setActive(true))});
+ }
+ function navigate(view){
+  currentView=view;root.querySelectorAll('[data-sx-view]').forEach(el=>el.classList.toggle('active',el.dataset.sxView===view));root.querySelectorAll('[data-sx-tab]').forEach(el=>el.classList.toggle('active',el.dataset.sxTab===view));
+  if(view==='profile')openProfile(user()?.id);
+  if(view==='explore')loadPeople();
+  if(view==='feed')loadFeed();
+  if(view==='create')setTimeout(()=>$('sxComposer')?.focus({preventScroll:true}),80);
+ }
+ async function loadInitial(){if(loading||!user()||!db())return;loading=true;try{await Promise.allSettled([loadFeed(),loadPeople(),loadMyProfile()]);}finally{loading=false}}
+ async function loadFeed(force=false){
+  const host=$('sxFeed'),client=db(),sessionUser=user();if(!host||!client||!sessionUser)return;
+  if(!force&&feedData.length){renderFeed();return}
+  host.innerHTML='<div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Cargando tu universo</h2><p>Buscando publicaciones y perfiles reales…</p></div></div>';
+  try{
+   const memberships=await client.from('group_members').select('group_id').eq('user_id',sessionUser.id);
+   const groupIds=[...new Set((memberships.data||[]).map(x=>x.group_id).filter(Boolean))];
+   const fields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
+   let personal=await client.from('posts').select(fields).is('group_id',null).order('created_at',{ascending:false}).limit(50);
+   if(personal.error)personal=await client.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+   if(personal.error)throw personal.error;
+   let groups=[];
+   if(groupIds.length){let q=await client.from('posts').select(fields).in('group_id',groupIds).order('created_at',{ascending:false}).limit(50);if(q.error)q=await client.from('posts').select('id,user_id,body,image_url,created_at').in('group_id',groupIds).order('created_at',{ascending:false}).limit(50);if(!q.error)groups=q.data||[];}
+   const merged=[...(personal.data||[]),...groups],seen=new Set();feedData=merged.filter(x=>!seen.has(x.id)&&seen.add(x.id)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,50);
+   const ids=[...new Set(feedData.map(x=>x.user_id).filter(Boolean))];
+   if(ids.length){const profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p);}
+   const postIds=feedData.map(x=>x.id);
+   const [sig,comments]=postIds.length?await Promise.all([client.from('post_signatures').select('post_id,user_id').in('post_id',postIds),client.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true})]):[{data:[]},{data:[]}];
+   feedData.forEach(p=>{p._signatures=(sig.data||[]).filter(x=>x.post_id===p.id);p._comments=(comments.data||[]).filter(x=>x.post_id===p.id)});
+   const commenterIds=[...new Set((comments.data||[]).map(x=>x.user_id).filter(Boolean))];
+   if(commenterIds.length){const c=await client.from('profiles').select('id,display_name,avatar_url').in('id',commenterIds);if(!c.error)(c.data||[]).forEach(p=>profileCache[p.id]=profileCache[p.id]||p);}
+   renderFeed();
+  }catch(error){console.error('FIRMA spatial feed:',error);host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">!</div><h2>No pudimos cargar el muro</h2><p>'+esc(error.message||'Error de conexión')+'</p><button class="sx-action" data-sx-refresh>Reintentar</button></div></div>'}
+ }
+ function renderFeed(){
+  const host=$('sxFeed');if(!host)return;
+  if(!feedData.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2>Tu universo empieza acá.</h2><p>Cuando vos y tu comunidad publiquen, las ideas van a aparecer en este espacio.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
+  host.innerHTML=feedData.map((post,i)=>{
+   const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',avatar=p.avatar_url||fallback(name),video=post.media_type==='video'||/\.(mp4|webm|mov|m4v|ogv)(?:[?#]|$)/i.test(post.image_url||''),media=post.image_url?(video?'<video class="sx-post-media" src="'+esc(post.image_url)+'" playsinline controls preload="metadata"></video>':'<img class="sx-post-media" src="'+esc(post.image_url)+'" alt="" loading="lazy">'):'<div class="sx-post-no-media"></div>';
+   const count=post._signatures?.length||0,signed=post._signatures?.some(x=>x.user_id===user()?.id),comments=post._comments||[];
+   const title=post.title||((post.post_type==='blog')?'Entrada de blog':name+' dejó una firma');
+   return '<article class="sx-post" style="animation-delay:'+Math.min(i*55,330)+'ms">'+media+'<div class="sx-post-content"><div class="sx-post-meta"><img class="sx-avatar" src="'+esc(avatar)+'" alt=""><button class="sx-post-name" data-sx-profile="'+esc(post.user_id)+'" style="border:0;background:none;padding:0;color:#fff">'+esc(name)+'</button><span class="sx-post-time">'+timeAgo(post.created_at)+'</span></div>'+(post.title?'<h2 class="sx-post-title">'+esc(title)+'</h2>':'')+(post.body?'<p class="sx-post-body">'+esc(post.body.slice(0,700))+'</p>':'')+'<div class="sx-post-actions"><button class="sx-action '+(signed?'primary':'')+'" data-sx-sign="'+esc(post.id)+'">'+(signed?'✓ Firmaste':'✳ Firmar')+' · '+count+'</button><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Comentar · '+comments.length+'</button><button class="sx-action" data-sx-profile="'+esc(post.user_id)+'">Ver perfil ↗</button></div><div class="sx-comment-row"><input data-sx-comment-input="'+esc(post.id)+'" placeholder="Sumate a la conversación…" maxlength="500" style="margin-top:10px;width:min(100%,430px);padding:10px 13px;border:1px solid #ffffff30;border-radius:999px;background:#071426aa;color:white"><button class="sx-action" data-sx-comment="'+esc(post.id)+'">Enviar</button></div></div></article>';
+  }).join('');
+ }
+ async function toggleSignature(postId,button){
+  const client=db(),me=user();if(!client||!me)return;button.disabled=true;
+  try{const found=await client.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',me.id).maybeSingle();if(found.error)throw found.error;const result=found.data?await client.from('post_signatures').delete().eq('post_id',postId).eq('user_id',me.id):await client.from('post_signatures').insert({post_id:postId,user_id:me.id});if(result.error)throw result.error;const post=feedData.find(x=>x.id===postId);if(post){post._signatures=post._signatures||[];post._signatures=post._signatures.filter(x=>x.user_id!==me.id);if(!found.data)post._signatures.push({post_id:postId,user_id:me.id})}renderFeed();toast(found.data?'Firma retirada':'Dejaste tu firma');}catch(error){toast(error.message||'No se pudo firmar')}finally{button.disabled=false}
+ }
+ async function sendComment(postId,input,button){
+  const body=input?.value?.trim(),client=db(),me=user();if(!body||!client||!me)return;button.disabled=true;
+  try{const result=await client.from('comments').insert({post_id:postId,user_id:me.id,body});if(result.error)throw result.error;input.value='';const post=feedData.find(x=>x.id===postId);if(post){post._comments=post._comments||[];post._comments.push({user_id:me.id,body,created_at:new Date().toISOString()})}renderFeed();toast('Comentario publicado');}catch(error){toast(error.message||'No se pudo comentar')}finally{button.disabled=false}
+ }
+ async function openProfile(profileId){
+  if(!profileId)return;currentProfileId=profileId;navigateViewOnly('profile');const host=$('sxProfile');host.innerHTML='<div class="sx-profile-loading">Construyendo este perfil…</div>';
+  try{
+   const client=db(),me=user();let pr=await client.from('profiles').select('id,display_name,bio,avatar_url,created_at,world_status,world_listening,world_watching,world_doing,world_liking').eq('id',profileId).maybeSingle();
+   if(pr.error)pr=await client.from('profiles').select('id,display_name,created_at').eq('id',profileId).maybeSingle();
+   if(pr.error)throw pr.error;if(!pr.data)throw new Error('Este perfil no está disponible.');
+   const person=pr.data,postsResult=await client.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,created_at').eq('user_id',profileId).order('created_at',{ascending:false}).limit(50);
+   if(postsResult.error)throw postsResult.error;const posts=postsResult.data||[];
+   const [sig,contacts]=await Promise.all([client.from('post_signatures').select('id',{count:'exact',head:true}).eq('user_id',profileId),client.from('contacts').select('id',{count:'exact',head:true}).or('requester_id.eq.'+profileId+',recipient_id.eq.'+profileId).eq('status','accepted')]);
+   const photo=person.avatar_url||fallback(person.display_name),own=profileId===me.id;
+   const facts=[['AHORA',person.world_status],['ESCUCHANDO',person.world_listening],['MIRANDO',person.world_watching],['HACIENDO',person.world_doing],['ME GUSTA',person.world_liking]].filter(x=>x[1]);
+   host.innerHTML='<div class="sx-section-head"><button class="sx-action" data-sx-tab="feed">← Volver al muro</button><span class="sx-eyebrow">IDENTIDAD / '+(own?'TU PERFIL':'PERFIL FIRMA')+'</span></div><section class="sx-profile-hero"><div class="sx-profile-layout"><div class="sx-profile-avatar-wrap"><img class="sx-profile-avatar" src="'+esc(photo)+'" alt=""></div><div class="sx-profile-info"><div class="sx-eyebrow">ESTE ES TU ESPACIO</div><h1 class="sx-profile-name">'+esc(person.display_name||'Usuario FIRMA')+'</h1><p class="sx-profile-bio">'+esc(person.bio||'Todavía no escribió una descripción. Su mundo se va a revelar con lo que comparta.')+'</p><div class="sx-profile-stats"><span>'+posts.length+' PUBLICACIONES</span><span>'+(sig.count||0)+' FIRMAS RECIBIDAS</span><span>'+(contacts.count||0)+' CONEXIONES</span></div><div class="sx-profile-tools">'+(own?'<button class="sx-action primary" data-sx-edit>Editar mi perfil ↗</button>':'<button class="sx-action primary" data-sx-add-contact>＋ Agregar contacto</button><button class="sx-action" data-sx-private>Firma privada</button>')+'</div></div></div></section>'+(facts.length?'<section class="sx-profile-facts">'+facts.map(f=>'<div class="sx-fact"><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</section>':'')+'<div class="sx-section-head"><h2>El archivo personal</h2><span class="sx-eyebrow">CONTENIDO / '+posts.length+'</span></div><div class="sx-archive">'+(posts.length?posts.map(post=>{const media=post.image_url?'<img src="'+esc(post.image_url)+'" alt="" loading="lazy">':'';return '<article class="sx-archive-card">'+media+'<strong>'+esc(post.title||post.body||'Publicación')+'</strong><small>'+timeAgo(post.created_at)+' · FIRMA</small></article>'}).join(''):'<div class="sx-empty"><div><h2>Este espacio todavía está tomando forma.</h2><p>Las publicaciones van a aparecer acá.</p></div></div>')+'</div>';
+   host.querySelector('[data-sx-tab="feed"]')?.addEventListener('click',()=>navigate('feed'));
+   host.querySelector('[data-sx-edit]')?.addEventListener('click',()=>{setActive(false);runtime()?.go?.('space')});
+   host.querySelector('[data-sx-add-contact]')?.addEventListener('click',async()=>{try{const r=await client.from('contacts').insert({requester_id:me.id,recipient_id:profileId,status:'pending'});if(r.error)throw r.error;toast('Solicitud enviada')}catch(e){toast(e.message||'No se pudo enviar la solicitud')}});
+   host.querySelector('[data-sx-private]')?.addEventListener('click',()=>toast('Abrí FIRMA clásico para usar las firmas privadas'));
+  }catch(error){host.innerHTML='<div class="sx-empty"><div><h2>No pudimos abrir este perfil</h2><p>'+esc(error.message||'Error inesperado')+'</p><button class="sx-action" data-sx-tab="feed">Volver al muro</button></div></div>';host.querySelector('[data-sx-tab="feed"]')?.addEventListener('click',()=>navigate('feed'))}
+ }
+ function navigateViewOnly(view){currentView=view;root.querySelectorAll('[data-sx-view]').forEach(el=>el.classList.toggle('active',el.dataset.sxView===view));root.querySelectorAll('[data-sx-tab]').forEach(el=>el.classList.toggle('active',el.dataset.sxTab===view))}
+ async function loadMyProfile(){const me=user(),client=db();if(!me||!client)return;let r=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking').eq('id',me.id).maybeSingle();if(!r.error&&r.data){myProfile=r.data;profileCache[me.id]=r.data}}
+ async function loadPeople(){
+  const host=$('sxPeople'),client=db();if(!host||!client)return;host.innerHTML='<div class="sx-loading">Cargando perfiles…</div>';
+  try{let r=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status').order('created_at',{ascending:false}).limit(60);if(r.error)r=await client.from('profiles').select('id,display_name,bio,avatar_url').limit(60);if(r.error)throw r.error;const people=(r.data||[]).filter(p=>p.id!==user()?.id);people.forEach(p=>profileCache[p.id]=profileCache[p.id]||p);host.innerHTML=people.length?people.map(p=>'<button class="sx-person" data-sx-profile="'+esc(p.id)+'"><img src="'+esc(p.avatar_url||fallback(p.display_name))+'" alt=""><strong>'+esc(p.display_name||'Usuario FIRMA')+'</strong><small>'+esc(p.world_status||p.bio||'Descubrí su espacio personal')+'</small></button>').join(''):'<div class="sx-empty"><div><h2>Tu próxima conexión todavía no llegó.</h2><p>Cuando se sumen más personas, sus perfiles van a aparecer acá.</p></div></div>'}
+  catch(error){host.innerHTML='<div class="sx-empty"><div><h2>No pudimos cargar personas</h2><p>'+esc(error.message||'Error')+'</p></div></div>'}
+ }
+ async function publish(){
+  const client=db(),me=user(),input=$('sxComposer'),status=$('sxPublishStatus'),button=$('sxPublish'),body=input.value.trim();if(!body||!client||!me){status.textContent='Escribí algo antes de publicar.';return}
+  button.disabled=true;status.textContent='Publicando…';
+  try{const result=await client.from('posts').insert({user_id:me.id,body}).select('id').single();if(result.error)throw result.error;input.value='';status.textContent='Tu publicación ya está en FIRMA.';feedData=[];navigate('feed');toast('Publicación creada')}
+  catch(error){status.textContent='No se pudo publicar: '+(error.message||'Error')}
+  finally{button.disabled=false}
+ }
+ function boot(){
+  build();
+  document.querySelectorAll('.firma-mode-toggle').forEach(button=>{button.addEventListener('click',()=>setActive(true))});
+  const app=$('app');if(!app)return;
+  const check=()=>{if(!app.classList.contains('hidden')&&user()){setActive(true)}else if(!user()){setActive(false)}};
+  new MutationObserver(check).observe(app,{attributes:true,attributeFilter:['class']});
+  check();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&active){loadFeed(true)}});
+  window.addEventListener('pagehide',()=>{setActive(false)},{once:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+ window.FIRMA_SPATIAL={openProfile,navigate,refresh:()=>loadFeed(true),classic:()=>setActive(false),spatial:()=>setActive(true)};
+})();

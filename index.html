@@ -909,23 +909,50 @@ async function respondContact(id,status){
  if(r.error||!r.data){alert('No se pudo actualizar la solicitud: '+msg(r.error||'La solicitud ya no está pendiente o no te corresponde responderla.'));return}
  await loadContacts();
 }
+let peopleSearchRequest=0;
 async function searchPeople(){
- const q=$('peopleQuery').value.trim();if(q.length<2){$('peopleResults').textContent='Escribí al menos 2 letras para buscar.';return}
- $('peopleResults').textContent='Buscando…';const safe=q.replace(/[^a-z0-9áéíóúüñ _-]/gi,' ').trim();if(safe.length<2){$('peopleResults').textContent='Buscá con al menos 2 letras o números.';return}
- const r=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
- if(r.error){$('peopleResults').textContent='No se pudo buscar: '+msg(r.error);return}
- if(!r.data.length){$('peopleResults').textContent='Todavía no encontramos a nadie con ese nombre.';return}
- const rel=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
- const relation={};(rel.data||[]).forEach(x=>relation[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
- $('peopleResults').innerHTML=r.data.map(p=>{const x=relation[p.id],label=x?(x.status==='accepted'?'✓ En tus contactos':x.requester_id===user.id?'Solicitud enviada':'Aceptar solicitud'):'＋ Agregar contacto';const disabled=!!x&&(x.status==='accepted'||x.requester_id===user.id);return '<div class="personCard"><img class="avatar" src="'+esc(p.avatar_url||avatarFallback(p.display_name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+p.id+'" style="border:0;background:none;color:var(--paper);padding:0;font-weight:700;text-align:left">'+esc(p.display_name)+'</button></strong><div class="personBio">'+esc(p.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+p.id+'" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(x?'':'primary')+'" data-add-contact="'+p.id+'" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+p.id+'" data-name="'+esc(p.display_name)+'">Firma privada</button></div>'}).join('');
- document.querySelectorAll('[data-open-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.openProfile,'people'));
- document.querySelectorAll('.profile-link').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'people'));
- document.querySelectorAll('[data-private]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.private,b.dataset.name));
- document.querySelectorAll('[data-add-contact]').forEach(b=>b.onclick=()=>addContact(b.dataset.addContact,b));
+ const request=++peopleSearchRequest;
+ const query=$('peopleQuery').value.trim();
+ const host=$('peopleResults'),button=$('searchPeople');
+ if(query.length<2){
+  host.textContent='Escribí al menos 2 letras para buscar.';
+  button.disabled=false;
+  return;
+ }
+ const safe=query.replace(/[^a-z0-9áéíóúüñ _-]/gi,' ').trim();
+ if(safe.length<2){host.textContent='Buscá con al menos 2 letras o números.';return}
+ if(!db||!user){host.textContent='Iniciá sesión para buscar personas.';return}
+ host.innerHTML='<div class="people-search-state" role="status">Buscando personas…</div>';
+ button.disabled=true;
+ try{
+  const result=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).order('display_name').limit(20);
+  if(request!==peopleSearchRequest)return;
+  if(result.error)throw result.error;
+  if(!result.data?.length){host.innerHTML='<div class="people-search-state"><strong>No encontramos a nadie todavía.</strong><span>Probá con el nombre o el usuario, revisando cómo se escribe.</span></div>';return}
+  const rel=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
+  if(request!==peopleSearchRequest)return;
+  if(rel.error)throw rel.error;
+  const relation={};(rel.data||[]).forEach(item=>relation[item.requester_id===user.id?item.recipient_id:item.requester_id]=item);
+  host.innerHTML=result.data.map(profile=>{
+   const contact=relation[profile.id];
+   const label=contact?(contact.status==='accepted'?'✓ En tus contactos':contact.requester_id===user.id?'Solicitud enviada':'Aceptar solicitud'):'＋ Agregar contacto';
+   const disabled=!!contact&&(contact.status==='accepted'||contact.requester_id===user.id);
+   const name=profile.display_name||profile.username||'Persona de FIRMA';
+   return '<article class="personCard"><img class="avatar" src="'+esc(profile.avatar_url||avatarFallback(name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+esc(profile.id)+'" type="button">'+esc(name)+'</button></strong><div class="personBio">'+esc(profile.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+esc(profile.id)+'" type="button" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(contact?'':'primary')+'" data-add-contact="'+esc(profile.id)+'" type="button" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+esc(profile.id)+'" data-name="'+esc(name)+'" type="button">Firma privada</button></article>';
+  }).join('');
+  host.querySelectorAll('[data-open-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.openProfile,'people'));
+  host.querySelectorAll('.profile-link').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'people'));
+  host.querySelectorAll('[data-private]').forEach(b=>b.onclick=()=>composePrivateSignature(b.dataset.private,b.dataset.name));
+  host.querySelectorAll('[data-add-contact]').forEach(b=>b.onclick=()=>addContact(b.dataset.addContact,b));
+ }catch(error){
+  if(request===peopleSearchRequest)host.innerHTML='<div class="people-search-state" role="alert">No se pudo completar la búsqueda: '+esc(msg(error))+'</div>';
+ }finally{
+  if(request===peopleSearchRequest)button.disabled=false;
+ }
 }
 $('searchPeople').onclick=searchPeople;
 let peopleSearchTimer=null;
-$('peopleQuery').addEventListener('input',()=>{clearTimeout(peopleSearchTimer);peopleSearchTimer=setTimeout(searchPeople,280)});
+$('peopleQuery').addEventListener('input',()=>{clearTimeout(peopleSearchTimer);peopleSearchTimer=setTimeout(searchPeople,320)});
 $('peopleQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(peopleSearchTimer);searchPeople()}});
 $('notificationBell').onclick=()=>{if(user)go('notifications')};
 $('markNotificationsRead').onclick=async()=>{if(!user)return;const r=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).is('read_at',null);if(r.error){alert('No se pudieron marcar como leídas: '+msg(r.error));return}await loadNotifications()};

@@ -400,14 +400,8 @@ create trigger firma_contact_notification after insert or update of status on pu
 drop policy if exists "posts readable" on public.posts;
 create policy "posts readable" on public.posts for select to authenticated
  using (
-  (group_id is not null and exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid()))
-  or
-  (group_id is null and (
-   user_id=auth.uid()
-   or exists (select 1 from public.contacts c where c.status='accepted' and
-     ((c.requester_id=auth.uid() and c.recipient_id=posts.user_id)
-      or (c.recipient_id=auth.uid() and c.requester_id=posts.user_id)))
-  ))
+  group_id is null
+  or exists (select 1 from public.group_members gm where gm.group_id=posts.group_id and gm.user_id=auth.uid())
  );
 drop policy if exists "users create own posts" on public.posts;
 create policy "users create own posts" on public.posts for insert to authenticated

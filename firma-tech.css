@@ -214,3 +214,80 @@
  .post-card .comment{grid-template-columns:25px minmax(0,1fr);gap:7px;padding:8px 1px}
  .post-card .comment-avatar{width:25px;height:25px}
 }
+
+
+/* FIRMA NEXT — one current product language; override every legacy/vintage layer */
+:root{--bg:#06172b;--panel:#0b2038;--line:#1b4167;--paper:#edf6ff;--muted:#8da9c7;--orange:#278cff;--blue:#278cff;color-scheme:dark}
+html,body{background:#06172b!important;color:#edf6ff!important}
+body{background:radial-gradient(ellipse at 50% -15%,#123b63 0,#071b31 48%,#061426 100%)!important}
+.top{background:rgba(5,19,36,.94)!important;border-color:#1a3d60!important;backdrop-filter:blur(18px)}
+.logo,.logo b{color:#f0f7ff!important}.logo b{color:#54baff!important}
+.tag,.eyebrow,.meta,.small.muted{color:#91abc8!important}
+.card,.composer-card,.world-hero,.world-progress{background:linear-gradient(150deg,#0d2744,#091b31)!important;border:1px solid #1b4167!important;color:#eaf5ff!important;box-shadow:0 12px 34px #0003!important}
+.card h1,.card h2,.card h3{color:#f1f8ff!important}
+.nav button,.btn{background:#102b49!important;border-color:#285078!important;color:#dceeff!important}
+.nav button.active,.btn.primary,.primary{background:linear-gradient(110deg,#1675d3,#279fff)!important;border-color:#268ee9!important;color:#fff!important;box-shadow:0 5px 18px #1679e833}
+.field,#postText.composer-input{background:#07182b!important;border:1px solid #25496d!important;color:#eff7ff!important}
+.field::placeholder,#postText.composer-input::placeholder{color:#7995b3!important}
+.composer-card{padding:15px!important;border-radius:16px!important}
+.composer-kicker{color:#79bfff!important}
+.composer-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.attach-media{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 12px!important;border:1px solid #2c6da5!important;border-radius:10px!important;background:#10365a!important;color:#bfe5ff!important;font-size:12px!important;font-weight:700!important;cursor:pointer}
+.attach-media span{font-size:15px}
+.attach-media:active{transform:scale(.98)}
+.publish-btn{min-height:38px!important;padding:8px 16px!important;border-radius:10px!important;font-size:12px!important}
+.composer-options{color:#8fcaff!important}
+.composer-advanced{background:transparent!important;border-color:#1c3e61!important}
+#postUploadStatus{color:#9fd6ff!important;font-size:12px!important}
+.composer-preview{margin:10px 0 4px;max-width:100%;overflow:hidden;border:1px solid #23496e;border-radius:12px;background:#061426}
+.composer-preview img,.composer-preview video{display:block;width:100%;max-height:300px;object-fit:contain;background:#061426}
+#friendCircle{margin:14px 0 18px;padding:13px;border:1px solid #1b4167;border-radius:16px;background:linear-gradient(145deg,#0d2744,#091b31)}
+.friend-circle-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.friend-circle-heading h2{margin:2px 0 0;font-size:18px;color:#f2f8ff}
+.friend-circle-all{border:0;background:transparent;color:#81c6ff;font-size:11px;font-weight:700;white-space:nowrap}
+.friend-circle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.friend-circle-tile{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #1b4167;border-radius:12px;background:#0a1c31;color:#eaf5ff;text-align:left;cursor:pointer}
+.friend-circle-tile img{width:44px;height:44px;flex:none;object-fit:cover;border-radius:9px;background:#14385c}
+.friend-circle-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.friend-circle-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.friend-circle-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8da9c7;font-size:9px}
+.friend-circle-empty{display:flex;align-items:center;gap:10px;padding:9px;border:1px dashed #285078;border-radius:12px;background:#0a1d33}
+.friend-circle-empty>span{font-size:23px;color:#65bdff}
+.friend-circle-empty>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.friend-circle-empty strong{font-size:12px;color:#eaf5ff}
+.friend-circle-empty small{font-size:10px;color:#91abc8}
+.friend-circle-empty .btn{flex:none;padding:7px 9px!important;font-size:10px}
+#feed{display:flex!important;flex-direction:column;gap:12px!important;border:0!important}
+#feed>.post-card{width:100%;margin:0!important;padding:14px!important;border:1px solid #1b4167!important;border-radius:16px!important;background:linear-gradient(150deg,#0d2744,#091b31)!important}
+.post-card .post{color:#e5f1ff!important}
+.post-card .post-media,.post-card .post-video{display:block;width:100%!important;max-width:100%!important;height:auto!important;max-height:620px!important;margin:12px 0 0!important;border-radius:12px!important;object-fit:contain!important;background:#061426!important}
+.post-card .post-actions{border-color:#1d4165!important}
+.post-card .post-actions .btn{background:#102e4d!important;color:#bfe4ff!important;border-color:#285078!important}
+.post-card .comment{border-color:#183a5c!important}
+.post-card .comment-author,.comment strong{color:#80c5ff!important}
+.post-card .comment-body{color:#b8cde2!important}
+.post-card .post-comment-form{display:flex;gap:7px;margin-top:8px}
+.post-card .post-comment-form .field{min-width:0;flex:1}
+.post-card .post-comment-form .btn{flex:none}
+.post-title{color:#f1f8ff!important}
+.post-external-link{color:#82c8ff!important}
+.feed-heading h1{color:#f1f8ff!important}
+.feed-heading .small{color:#8da9c7!important}
+.mobile-dock{background:rgba(5,19,36,.97)!important;border-color:#1a3d60!important;box-shadow:0 -8px 30px #0004!important}
+.mobile-dock button{color:#8da9c7!important}
+.mobile-dock button.active{background:#123c63!important;color:#cceaff!important}
+.mobile-dock button.active .dock-icon{color:#69bfff!important}
+.notification-bell,.logout-button,.install-app-button{background:#102b49!important;border-color:#285078!important;color:#dceeff!important}
+.wall-bot-label{display:none!important}
+@media(max-width:800px){
+ #friendCircle{padding:10px;margin:10px 0 14px}
+ .friend-circle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .friend-circle-tile{padding:7px;gap:7px}
+ .friend-circle-tile img{width:40px;height:40px}
+ .composer-toolbar{gap:6px}
+ .attach-media{flex:1;min-width:0}
+ .publish-btn{flex:1}
+ #postText.composer-input{height:64px;min-height:64px}
+ .post-card .post-media,.post-card .post-video{max-height:480px!important}
+}
+@media(prefers-reduced-motion:reduce){.friend-circle-tile,.attach-media{transition:none}}

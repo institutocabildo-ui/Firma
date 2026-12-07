@@ -544,8 +544,9 @@ $('postMedia').addEventListener('change',()=>{
  const file=$('postMedia').files?.[0];
  if(!file){host.classList.add('hidden');return}
  const isVideo=file.type.startsWith('video/');
- if((inputKind=$('postMedia').dataset.expectedMedia)&&((inputKind==='video')!==isVideo)){
-  status.textContent=inputKind==='video'?'Elegí un archivo de video MP4, WEBM o MOV.':'Elegí una imagen JPG, PNG, WEBP o GIF.';
+ const expectedKind=$('postMedia').dataset.expectedMedia;
+ if(expectedKind&&((expectedKind==='video')!==isVideo)){
+  status.textContent=expectedKind==='video'?'Elegí un archivo de video MP4, WEBM o MOV.':'Elegí una imagen JPG, PNG, WEBP o GIF.';
   $('postMedia').value='';host.classList.add('hidden');return;
  }
  $('postType').value=isVideo?'video':'photo';

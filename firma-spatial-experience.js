@@ -3,6 +3,25 @@
  const $=(id)=>document.getElementById(id);
  const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fallback=(name)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#152944"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="Arial" font-size="58" fill="#66c9ff">'+esc(String(name||'F').trim().slice(0,1).toUpperCase())+'</text></svg>');
+
+ const botProfiles=[
+ {id:'bot:rueda',display_name:'Rueda Libre',tag:'SKATE / CULTURA URBANA',bio:'Calles, tablas, spots y cultura que se mueve. Curaduría digital de la escena.',avatar_url:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=480&q=82',world_status:'Buscando un spot nuevo',world_listening:'Punk y garage',world_liking:'Skate, streetwear, fotografía',posts:[
+ {id:'br1',title:'La ciudad también es una pista',body:'Cada esquina puede convertirse en un lugar para crear. Mirá distinto, encontrá tu línea.',image_url:'https://images.unsplash.com/photo-1520045892732-304bc3ac5d8e?auto=format&fit=crop&w=1200&q=82'},
+ {id:'br2',title:'Encontrá tu propio estilo',body:'No se trata de copiar un truco. Se trata de encontrar tu manera de moverte.',image_url:'https://images.unsplash.com/photo-1547448415-e9f5b28e570d?auto=format&fit=crop&w=1200&q=82'},
+ {id:'br3',title:'Un spot, mil historias',body:'La cultura urbana vive en los lugares que compartimos.',image_url:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=82'}]},
+ {id:'bot:marea',display_name:'Marea Club',tag:'SURF / COSTA',bio:'Mar, longboard, viento y vida al aire libre. Ideas para salir y volver con otra energía.',avatar_url:'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=480&q=82',world_status:'Siguiendo el viento',world_listening:'Indie y reggae',world_liking:'Surf, playa, naturaleza',posts:[
+ {id:'bm1',title:'Seguí el ritmo del agua',body:'A veces el mejor plan es dejar el teléfono un rato y mirar el horizonte.',image_url:'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bm2',title:'La costa no se repite',body:'La luz cambia, el viento cambia. Cada día tiene su propia postal.',image_url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bm3',title:'Un rato afuera',body:'Ideas simples para compartir la costa y conocer gente.',image_url:'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=82'}]},
+ {id:'bot:pixel',display_name:'Pixel Callejero',tag:'FOTO / ARTE VISUAL',bio:'La ciudad como archivo vivo: texturas, luces, arquitectura y escenas mínimas.',avatar_url:'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=480&q=82',world_status:'Coleccionando detalles',world_listening:'Electrónica downtempo',world_liking:'Fotografía, diseño, arte',posts:[
+ {id:'bp1',title:'Lo cotidiano merece foco',body:'Una sombra, una pared, un reflejo. La ciudad está llena de imágenes por descubrir.',image_url:'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bp2',title:'Texturas que cuentan cosas',body:'Guardá lo que te llama la atención. Tu archivo habla de vos.',image_url:'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bp3',title:'La noche tiene otra paleta',body:'Luces, movimiento y una ciudad distinta después del atardecer.',image_url:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=82'}]},
+ {id:'bot:ritmo',display_name:'Ritmo Libre',tag:'MÚSICA / ESCENA',bio:'Descubrimientos musicales, salas pequeñas, arte independiente y cultura en movimiento.',avatar_url:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=480&q=82',world_status:'Armando una playlist',world_listening:'Indie, funk y electrónica',world_liking:'Música en vivo, vinilos, diseño',posts:[
+ {id:'bt1',title:'La música también reúne',body:'Una fecha chica puede terminar siendo una gran historia. Apoyá la escena local.',image_url:'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bt2',title:'Descubrí algo nuevo',body:'No hace falta que todo sea tendencia. A veces lo mejor está a la vuelta.',image_url:'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=82'},
+ {id:'bt3',title:'Coleccioná momentos',body:'Una canción, una foto, una noche. Todo eso también forma parte de tu identidad.',image_url:'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=82'}]}
+ ];
  const timeAgo=(value)=>{const d=Date.now()-new Date(value).getTime(),m=Math.max(1,Math.floor(d/60000));return m<60?m+' MIN':m<1440?Math.floor(m/60)+' H':Math.floor(m/1440)+' D'};
  let root,active=false,loading=false,currentView='feed',currentProfileId=null,profileRevealItems=[],feedData=[],profileCache={},myProfile=null,feedOffset=0,feedGroupIds=null,feedHasMore=true,feedLoadingMore=false,feedLegacyNoGroup=false;
  function runtime(){return window.FIRMA_RUNTIME||null}
@@ -38,9 +57,11 @@
    if(event.target.closest('[data-sx-profile-random]')){rerollProfileReveal();return}
    if(event.target.closest('[data-sx-refresh]')){loadFeed(true);return}
    const profileButton=event.target.closest('[data-sx-profile]');if(profileButton){openProfile(profileButton.dataset.sxProfile);return}
+    const avatarButton=event.target.closest('[data-sx-avatar-upload]');if(avatarButton){root.querySelector('[data-sx-avatar-input]')?.click();return}
    const sign=event.target.closest('[data-sx-sign]');if(sign){toggleSignature(sign.dataset.sxSign,sign);return}
    const comment=event.target.closest('[data-sx-comment]');if(comment){const id=comment.dataset.sxComment,input=root.querySelector('[data-sx-comment-input="'+id+'"]');if(input)sendComment(id,input,comment)}
   });
+   root.addEventListener('change',event=>{const input=event.target.closest('[data-sx-avatar-input]');if(input)uploadSpatialAvatar(input)});
   const topClassic=document.querySelectorAll('.firma-mode-toggle');topClassic.forEach(button=>{button.addEventListener('click',()=>setActive(true))});
  }
  function navigate(view){

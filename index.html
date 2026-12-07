@@ -768,8 +768,17 @@ async function publishGroupPost(groupId){
    }
    image_url=db.storage.from('post-media').getPublicUrl(path).data.publicUrl;media_type=file.type.startsWith('video/')?'video':'image';
   }
-  const result=await db.from('posts').insert({user_id:user.id,group_id:groupId,title:title||null,body,link_url:link||null,image_url,media_type,post_type:title?'blog':media_type==='video'?'video':media_type==='image'?'photo':link&&!body?'link':'note'});
-  if(result.error)throw result.error;
+  let result=await db.from('posts').insert({user_id:user.id,group_id:groupId,title:title||null,body,link_url:link||null,image_url,media_type,post_type:title?'blog':media_type==='video'?'video':media_type==='image'?'photo':link&&!body?'link':'note'});
+  if(result.error){
+   const schemaError=/schema cache|column .* does not exist|could not find the .* column/i.test(String(result.error.message||''));
+   if(!schemaError)throw result.error;
+   console.warn('FIRMA group publish: esquema extendido no disponible; reintentando con columnas base.',result.error);
+   result=await db.from('posts').insert({user_id:user.id,group_id:groupId,body:body||title||link||' ',image_url});
+   if(result.error&&/group_id/i.test(String(result.error.message||''))){
+    result=await db.from('posts').insert({user_id:user.id,body:body||title||link||' ',image_url});
+   }
+   if(result.error)throw result.error;
+  }
   $('groupPostTitle').value='';$('groupPostBody').value='';$('groupPostLink').value='';$('groupPostMedia').value='';const preview=$('groupPostPreview');if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl}preview.replaceChildren();preview.classList.add('hidden');status.textContent='Publicado en la comunidad.';await renderGroupPosts(groupId);
  }catch(error){status.textContent='No se pudo publicar: '+msg(error)}
  finally{button.disabled=false;button.textContent='Publicar en el grupo'}

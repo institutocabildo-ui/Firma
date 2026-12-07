@@ -435,7 +435,6 @@ async function feed(force=false){
    if(membershipResult.error)console.warn('FIRMA feed memberships:',msg(membershipResult.error));
    const contactResult=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
    if(contactResult.error)console.warn('FIRMA feed contacts:',msg(contactResult.error));
-   const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
    const personalUserIds=[user.id,...acceptedFriendIds];
    const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
    let personalResult=await db.from('posts').select(fullFields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
@@ -460,10 +459,9 @@ async function feed(force=false){
    const posts=[...uniquePosts.values()].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,50)
     .map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
    const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id).filter(Boolean))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
-   const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
+   const [groupsResult,profilesResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
     userIds.length?db.from('profiles').select('id,display_name,avatar_url').in('id',userIds):Promise.resolve({data:[],error:null}),
-    Promise.resolve({data:contactResult.data||[],error:contactResult.error||null}),
     db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300),
     db.from('post_signatures').select('post_id,user_id').in('post_id',postIds).limit(500)
    ]);

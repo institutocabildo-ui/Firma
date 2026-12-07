@@ -433,15 +433,19 @@ async function feed(force=false){
    const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
    const memberGroupIds=[...new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id).filter(Boolean))];
    if(membershipResult.error)console.warn('FIRMA feed memberships:',msg(membershipResult.error));
+   const contactResult=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
+   if(contactResult.error)console.warn('FIRMA feed contacts:',msg(contactResult.error));
+   const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
+   const personalUserIds=[user.id,...acceptedFriendIds];
    const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-   let personalResult=await db.from('posts').select(fullFields).is('group_id',null).order('created_at',{ascending:false}).limit(50);
+   let personalResult=await db.from('posts').select(fullFields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
    if(personalResult.error){
     console.warn('FIRMA feed: esquema extendido no disponible; probando campos base.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').is('group_id',null).order('created_at',{ascending:false}).limit(50);
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
    }
    if(personalResult.error){
     console.warn('FIRMA feed: esquema sin group_id; usando compatibilidad anterior.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).limit(100);
    }
    if(personalResult.error)throw personalResult.error;
    let groupPosts=[];
@@ -459,7 +463,7 @@ async function feed(force=false){
    const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
     groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
     userIds.length?db.from('profiles').select('id,display_name,avatar_url').in('id',userIds):Promise.resolve({data:[],error:null}),
-    db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined'),
+    Promise.resolve({data:contactResult.data||[],error:contactResult.error||null}),
     db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300),
     db.from('post_signatures').select('post_id,user_id').in('post_id',postIds).limit(500)
    ]);

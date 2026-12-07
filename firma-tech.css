@@ -1,0 +1,14 @@
+/* FIRMA TECH LAYER — neon loading ring + honest account origin, only inside profile */
+:root{--firma-neon:#49c8ff;--firma-neon-soft:rgba(73,200,255,.22)}
+.firma-account-origin{display:inline-flex;align-items:center;gap:8px;margin:8px 0 2px;padding:7px 11px;border:1px solid rgba(73,200,255,.34);border-radius:999px;background:linear-gradient(110deg,rgba(16,67,103,.58),rgba(8,27,48,.78));color:#a9e7ff;font:700 10px/1.2 'DM Mono',monospace;letter-spacing:.09em;box-shadow:0 0 18px rgba(48,177,255,.10),inset 0 0 14px rgba(48,177,255,.07)}
+.firma-account-origin-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#5bd5ff;box-shadow:0 0 9px #42c9ff,0 0 18px #42c9ff}
+@keyframes firmaNeonSpin{to{transform:rotate(1turn)}}
+@keyframes firmaNeonPulse{0%,100%{opacity:.72;filter:drop-shadow(0 0 5px rgba(57,192,255,.55))}50%{opacity:1;filter:drop-shadow(0 0 12px rgba(57,192,255,.95))}}
+.firma-loading-ring{position:relative;display:inline-grid;place-items:center;isolation:isolate}
+.firma-loading-ring::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,rgba(65,198,255,.12) 26%,#39c6ff 47%,#a8efff 53%,rgba(65,198,255,.12) 69%,transparent 82% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.2px));animation:firmaNeonSpin 1.35s linear infinite;filter:drop-shadow(0 0 7px rgba(52,190,255,.8))}
+.firma-loading-ring::after{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px solid rgba(65,198,255,.14);box-shadow:0 0 16px rgba(52,190,255,.13),inset 0 0 12px rgba(52,190,255,.08);animation:firmaNeonPulse 2s ease-in-out infinite;pointer-events:none}
+.feed-loading-mark.firma-loading-ring{width:42px;height:42px;border-radius:50%;background:rgba(16,53,82,.78);color:#dff8ff}
+.profile-loading,.firma-world-loading{position:relative}
+.profile-loading::before,.firma-world-loading::before{content:"";display:block;width:34px;height:34px;margin:0 0 16px;border-radius:50%;border:2px solid rgba(73,200,255,.16);border-top-color:#53d2ff;border-right-color:#b0efff;box-shadow:0 0 17px rgba(73,200,255,.26),inset 0 0 12px rgba(73,200,255,.08);animation:firmaNeonSpin .9s linear infinite}
+.profile-loading::after,.firma-world-loading::after{content:"";position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;box-shadow:0 0 22px rgba(73,200,255,.24);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.firma-loading-ring::before,.firma-loading-ring::after,.profile-loading::before,.firma-world-loading::before{animation:none}}

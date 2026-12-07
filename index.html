@@ -333,9 +333,9 @@ async function feed(force=false){
   if(!$('feed').children.length)$('feed').innerHTML='<div class="card"><p class="muted">Cargando el muro…</p></div>';
   let postsResult=await db.from('posts').select('id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at').order('created_at',{ascending:false}).limit(50);
   if(postsResult.error){console.warn('FIRMA: consultando el muro con esquema compatible',msg(postsResult.error));postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50)}
-  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>'+renderWallCommunityTools();bindWallCommunityTools();$('feedRetry')?.addEventListener('click',()=>feed(true));return}
+  if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>';$('feedRetry')?.addEventListener('click',()=>feed(true));return}
   const posts=(postsResult.data||[]).map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
-  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>El muro está esperando.</h2><p class="muted">Todavía no hay publicaciones. Publicá una foto, un video o unas palabras y vas a inaugurar FIRMA.</p></div>'+renderWallCommunityTools();bindWallCommunityTools();feedLoadedAt=Date.now();return}
+  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';$('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return}
   const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
   const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
    groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
@@ -353,8 +353,8 @@ async function feed(force=false){
   const memberGroupIds=new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id));
   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedContactIds.has(p.user_id)||(p.group_id&&memberGroupIds.has(p.group_id)));
   if(!visiblePosts.length){
-   $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" type="button" onclick="go(\'people\')">Buscar personas</button></div>'+renderWallCommunityTools();
-   bindWallCommunityTools();feedLoadedAt=Date.now();return;
+   $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';
+   $('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return;
   }
   const visiblePostIds=visiblePosts.map(p=>p.id);
   const groupNames={};(groupsResult.data||[]).forEach(g=>groupNames[g.id]=g.name);
@@ -382,8 +382,7 @@ async function feed(force=false){
   feedLoadedAt=Date.now();
  }catch(error){
   console.error('FIRMA feed load:',error);
-  $('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>'+renderWallCommunityTools();
-  bindWallCommunityTools();
+  $('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>';
   $('feedRetry')?.addEventListener('click',()=>feed(true));
  }
  })();

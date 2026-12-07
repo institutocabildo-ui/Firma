@@ -23,12 +23,17 @@
      <section class="sx-view" data-sx-view="create"><div class="sx-intro"><div><div class="sx-eyebrow">DEJÁ TU HUELLA</div><h1 class="sx-heading">Publicá algo.</h1><p class="sx-subtitle">Una idea, una imagen, algo que quieras compartir.</p></div></div><div class="sx-create-panel"><h2>¿Qué está pasando?</h2><p>Tu publicación se guarda en el mismo muro de FIRMA.</p><textarea id="sxComposer" maxlength="5000" placeholder="Escribí algo que valga la pena compartir…"></textarea><button class="sx-action primary" id="sxPublish">Publicar en FIRMA ↗</button><p id="sxPublishStatus" aria-live="polite"></p></div></section>
     </main>
     <nav class="sx-bottom" aria-label="Navegación espacial"><button class="sx-tab active" data-sx-tab="feed"><span class="sx-tab-icon">◉</span><span>Muro</span></button><button class="sx-tab" data-sx-tab="explore"><span class="sx-tab-icon">⌕</span><span>Explorar</span></button><button class="sx-tab" data-sx-tab="create"><span class="sx-tab-icon">＋</span><span>Publicar</span></button><button class="sx-tab" data-sx-tab="profile"><span class="sx-tab-icon">◈</span><span>Mi perfil</span></button></nav>
-   </div><div class="sx-toast" id="sxToast" role="status" aria-live="polite"></div>`;
+   </div><div class="sx-toast" id="sxToast" role="status" aria-live="polite"></div><section class="sx-zoom" id="sxZoom" aria-hidden="true"><button class="sx-zoom-close" data-sx-zoom-close aria-label="Cerrar">×</button><div class="sx-zoom-hint">ARRASTRÁ · PINCH PARA ACERCAR</div><div class="sx-zoom-stage" id="sxZoomStage"><div class="sx-zoom-content" id="sxZoomContent"></div></div><div class="sx-zoom-tools"><button data-sx-zoom-out aria-label="Alejar">−</button><button data-sx-zoom-reset>ENCUADRE</button><button data-sx-zoom-in aria-label="Acercar">＋</button></div></section>`;
   document.body.appendChild(root);
   root.querySelectorAll('[data-sx-tab]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.sxTab)));
   root.querySelector('[data-sx-classic]').addEventListener('click',()=>setActive(false));
   root.querySelector('#sxPublish').addEventListener('click',publish);
   root.addEventListener('click',event=>{
+   if(event.target.closest('[data-sx-zoom-close]')){closeZoom();return}
+   if(event.target.closest('[data-sx-zoom-in]')){setZoom(zoomScale*1.35);return}
+   if(event.target.closest('[data-sx-zoom-out]')){setZoom(zoomScale/1.35);return}
+   if(event.target.closest('[data-sx-zoom-reset]')){resetZoom();return}
+   const zoomPost=event.target.closest('[data-sx-post]');if(zoomPost&&!event.target.closest('button,a,input,video,textarea')){openZoom(zoomPost.dataset.sxPost);return}
    if(event.target.closest('[data-sx-refresh]')){loadFeed(true);return}
    const profileButton=event.target.closest('[data-sx-profile]');if(profileButton){openProfile(profileButton.dataset.sxProfile);return}
    const sign=event.target.closest('[data-sx-sign]');if(sign){toggleSignature(sign.dataset.sxSign,sign);return}
@@ -92,6 +97,27 @@
   }).join('')+(feedHasMore?'<div class="sx-more-wrap"><button class="sx-action primary" id="sxLoadMore">Cargar más publicaciones ↓</button></div>':'<div class="sx-feed-end">ESTÁS AL DÍA · FIRMA SPATIAL</div>');
   $('sxLoadMore')?.addEventListener('click',loadMoreFeed);
  }
+
+ let zoomScale=1,zoomX=0,zoomY=0,zoomPointers=new Map(),zoomStart=null,zoomPinch=0;
+ function setZoom(scale){zoomScale=Math.max(1,Math.min(6,scale));applyZoom()}
+ function applyZoom(){const el=$('sxZoomContent');if(el)el.style.transform='translate3d('+zoomX+'px,'+zoomY+'px,0) scale('+zoomScale+')'}
+ function resetZoom(){zoomScale=1;zoomX=0;zoomY=0;applyZoom()}
+ function closeZoom(){const z=$('sxZoom');if(!z)return;z.classList.remove('is-open');z.setAttribute('aria-hidden','true');document.body.classList.remove('sx-zoom-open');zoomPointers.clear();resetZoom();const v=z.querySelector('video');if(v)v.pause()}
+ function openZoom(id){
+  const post=feedData.find(p=>String(p.id)===String(id));if(!post)return;
+  const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',host=$('sxZoomContent'),z=$('sxZoom');if(!host||!z)return;
+  const video=post.media_type==='video'||/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||'');
+  const media=post.image_url?(video?'<video src="'+esc(post.image_url)+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(post.image_url)+'" alt="">'):'';
+  host.innerHTML=(media?'<div class="sx-zoom-media">'+media+'</div>':'')+'<div class="sx-zoom-caption"><span>'+esc(name)+' · '+timeAgo(post.created_at)+'</span>'+(post.title?'<h2>'+esc(post.title)+'</h2>':'')+(post.body?'<p>'+esc(post.body)+'</p>':'')+'</div>';
+  z.classList.add('is-open');z.setAttribute('aria-hidden','false');document.body.classList.add('sx-zoom-open');resetZoom();
+ }
+ function initZoomGestures(){
+  const stage=$('sxZoomStage');if(!stage)return;
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('video,button'))return;stage.setPointerCapture?.(e.pointerId);zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zoomPointers.size===1)zoomStart={x:e.clientX-zoomX,y:e.clientY-zoomY};if(zoomPointers.size===2){const pts=[...zoomPointers.values()];zoomPinch=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);zoomStart={scale:zoomScale}}});
+  stage.addEventListener('pointermove',e=>{if(!zoomPointers.has(e.pointerId))return;zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(zoomPointers.size===1&&zoomStart&&zoomScale>1){zoomX=e.clientX-zoomStart.x;zoomY=e.clientY-zoomStart.y;applyZoom()}else if(zoomPointers.size===2&&zoomStart?.scale){const pts=[...zoomPointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);setZoom(zoomStart.scale*d/Math.max(1,zoomPinch))}});
+  const end=e=>{zoomPointers.delete(e.pointerId);if(!zoomPointers.size)zoomStart=null;else if(zoomPointers.size===1){const p=[...zoomPointers.values()][0];zoomStart={x:p.x-zoomX,y:p.y-zoomY}}};
+  stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomScale*(e.deltaY<0?1.12:.89))},{passive:false});
+ }
  async function toggleSignature(postId,button){
   const client=db(),me=user();if(!client||!me)return;button.disabled=true;
   try{const found=await client.from('post_signatures').select('post_id').eq('post_id',postId).eq('user_id',me.id).maybeSingle();if(found.error)throw found.error;const result=found.data?await client.from('post_signatures').delete().eq('post_id',postId).eq('user_id',me.id):await client.from('post_signatures').insert({post_id:postId,user_id:me.id});if(result.error)throw result.error;const post=feedData.find(x=>x.id===postId);if(post){post._signatures=post._signatures||[];post._signatures=post._signatures.filter(x=>x.user_id!==me.id);if(!found.data)post._signatures.push({post_id:postId,user_id:me.id})}renderFeed();toast(found.data?'Firma retirada':'Dejaste tu firma');}catch(error){toast(error.message||'No se pudo firmar')}finally{button.disabled=false}
@@ -146,7 +172,7 @@
   finally{button.disabled=false}
  }
  function boot(){
-  build();
+  build();initZoomGestures();
   document.querySelectorAll('.firma-mode-toggle').forEach(button=>{button.addEventListener('click',()=>setActive(true))});
   const app=$('app');if(!app)return;
   const check=()=>{if(!app.classList.contains('hidden')&&user()){setActive(true)}else if(!user()){setActive(false)}};

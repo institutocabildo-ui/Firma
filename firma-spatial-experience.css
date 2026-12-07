@@ -206,3 +206,9 @@ body.sx-zoom-open{overflow:hidden!important}
 }
 @media(max-width:370px){.sx-tab{padding:7px 5px;font-size:7px}.sx-post-actions .sx-action{padding:4px 5px}}
 @media(prefers-reduced-motion:reduce){.sx-zoom,.sx-post,.sx-post-media{transition:none!important}}
+
+/* Empty/loading states stay full-width in the spatial canvas */
+.sx-feed>.sx-empty,.sx-feed>.sx-loading{grid-column:1/-1;min-height:42vh}
+.sx-zoom-stage:active{cursor:grabbing}
+.sx-zoom-content{user-select:none;-webkit-user-select:none}
+.sx-zoom-caption p{user-select:text;-webkit-user-select:text}

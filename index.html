@@ -409,7 +409,7 @@ $('publish').onclick=async()=>{
  const body=$('postText').value.trim(),title=$('postTitle').value.trim(),link=$('postLink').value.trim(),postType=$('postType').value,file=$('postMedia').files?.[0];
  if(!body&&!file&&!link){$('postUploadStatus').textContent='Escribí algo, adjuntá un archivo o agregá un enlace.';return}if((postType==='photo'||postType==='video')&&!file){$('postUploadStatus').textContent='Adjuntá una foto o un video para este tipo de publicación.';return}if(postType==='link'&&!link){$('postUploadStatus').textContent='Agregá el enlace que querés compartir.';return}if(postType==='blog'&&!title){$('postUploadStatus').textContent='Las entradas de blog necesitan un título.';return}if(link&&!/^https?:\/\//i.test(link)){$('postUploadStatus').textContent='El enlace debe comenzar con https:// o http://';return}
  if(file&&file.size>100*1024*1024){alert('El archivo supera los 100 MB. Probá exportarlo en una calidad más liviana.');return}
- if(file&&!file.type.startsWith('image/')&&!file.type.startsWith('video/')){alert('Formato no compatible. Elegí JPG, PNG, WEBP, GIF, MP4, WEBM o MOV.');return}
+ if(file&&!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Por ahora podés subir JPG, PNG, WEBP, MP4, WEBM o MOV.');return}
  button.disabled=true;const original=button.textContent;button.textContent='Publicando…';
  const uploadStatus=$('postUploadStatus');if(uploadStatus)uploadStatus.textContent='';
  try{

@@ -199,3 +199,18 @@
  #publicProfileContent .profile-tile-reply{padding:4px 5px 6px}
 }
 @media(prefers-reduced-motion:reduce){#publicProfileContent .profile-publish-tile{transition:none}}
+
+
+/* FEED THREAD SCALE — comments stay secondary to the photo */
+.post-card .post-comments{margin-top:2px}
+.post-card .comment{grid-template-columns:26px minmax(0,1fr);gap:7px;padding:8px 2px}
+.post-card .comment-avatar{width:26px;height:26px}
+.post-card .comment-author{font-size:11px;line-height:1.25}
+.post-card .comment-body{font-size:12px;line-height:1.35;margin-top:2px}
+.post-card .post-comment-form{margin-top:9px}
+.post-card .post-comment-form .field{padding:9px 11px;font-size:12px}
+.post-card .post-comment-form .btn{padding:8px 10px;font-size:11px}
+@media(max-width:800px){
+ .post-card .comment{grid-template-columns:25px minmax(0,1fr);gap:7px;padding:8px 1px}
+ .post-card .comment-avatar{width:25px;height:25px}
+}

@@ -409,3 +409,71 @@ body.firma-spatial-active{background:#c9eaff!important;color:#173b5c!important}
 @media(prefers-reduced-transparency:reduce){
  .sx-top-action,.sx-action,.sx-tab,.sx-create-panel,.sx-empty,.sx-loading,.sx-profile-hero,.sx-fact,.sx-archive-card,.sx-person,.sx-post{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.88)}
 }
+
+
+/* FIRMA — azul Francia de pintura, con contraste de pigmento */
+:root{
+ --sx-bg:#3155a5;
+ --sx-panel:rgba(255,255,255,.20);
+ --sx-line:rgba(255,255,255,.48);
+ --sx-text:#fffaf1;
+ --sx-muted:#e0e7fa;
+ --sx-blue:#3155a5;
+ --sx-cyan:#f0c98a;
+}
+body.firma-spatial-active{background:#3155a5!important;color:#fffaf1!important}
+#firmaSpatialExperience{
+ background:
+  radial-gradient(ellipse at 14% 12%,rgba(111,139,218,.88) 0,transparent 34%),
+  radial-gradient(ellipse at 84% 24%,rgba(35,62,137,.82) 0,transparent 38%),
+  radial-gradient(ellipse at 62% 92%,rgba(67,91,170,.9) 0,transparent 42%),
+  linear-gradient(132deg,#263f89 0%,#345bb0 38%,#294b98 72%,#203b80 100%);
+ color:#fffaf1;
+}
+.sx-atmosphere{
+ background:
+  radial-gradient(ellipse at 22% 26%,rgba(255,255,255,.15),transparent 30%),
+  radial-gradient(ellipse at 78% 72%,rgba(244,197,129,.13),transparent 34%);
+}
+.sx-orb.one{background:#8299e2;opacity:.18}
+.sx-orb.two{background:#e6b979;opacity:.12}
+.sx-grid{opacity:.09;background-image:linear-gradient(#fff7e8 1px,transparent 1px),linear-gradient(90deg,#fff7e8 1px,transparent 1px)}
+.sx-brand,.sx-heading,.sx-post-title,.sx-create-panel h2,.sx-section-head h2,.sx-profile-name{color:#fffaf1}
+.sx-brand span{color:#f0c98a}
+.sx-live,.sx-eyebrow,.sx-subtitle,.sx-profile-stats,.sx-profile-bio{color:#e1e7fa}
+.sx-top-action,.sx-action,.sx-tab,.sx-create-panel,.sx-empty,.sx-loading,
+.sx-profile-hero,.sx-fact,.sx-archive-card,.sx-person{
+ color:#fffaf1;
+ background:rgba(20,39,91,.28);
+ border:1px solid rgba(255,246,224,.34);
+ box-shadow:0 14px 36px rgba(13,26,69,.22),inset 0 1px 0 rgba(255,255,255,.22);
+ backdrop-filter:blur(20px) saturate(135%);
+ -webkit-backdrop-filter:blur(20px) saturate(135%);
+}
+.sx-post{
+ background:linear-gradient(145deg,rgba(42,68,145,.76),rgba(24,43,99,.82));
+ border-color:rgba(255,246,224,.42);
+ box-shadow:0 20px 52px rgba(12,25,68,.30),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.sx-post:after{background:linear-gradient(180deg,rgba(18,31,78,.02) 0%,rgba(20,34,82,.12) 38%,rgba(15,27,68,.91) 100%),linear-gradient(90deg,rgba(18,31,78,.20),transparent 72%)}
+.sx-post-no-media{background:radial-gradient(ellipse at 75% 18%,rgba(116,143,222,.58),transparent 40%),linear-gradient(145deg,#4568b7,#203b80 76%)}
+.sx-post-no-media:after{border-color:rgba(255,242,214,.28);box-shadow:0 0 0 32px rgba(255,255,255,.08),0 0 0 80px rgba(255,255,255,.035)}
+.sx-post-meta,.sx-post-time{color:#e2e8fa}
+.sx-post-name{color:#fffaf1!important}
+.sx-post-title,.sx-post-body{text-shadow:0 2px 14px rgba(10,20,55,.28)}
+.sx-post-body{color:#f0f1fb}
+.sx-action{background:rgba(19,37,88,.52);border-color:rgba(255,246,224,.38);color:#fffaf1}
+.sx-action.primary{background:linear-gradient(135deg,#f2d29a,#dfb36e);color:#273d78;border-color:#f8dfb5;box-shadow:0 7px 22px rgba(18,29,72,.24),inset 0 1px rgba(255,255,255,.65)}
+.sx-tab{color:#e0e7fa}
+.sx-tab.active{background:rgba(255,246,224,.18);border-color:rgba(255,246,224,.55);color:#fffaf1;box-shadow:inset 0 1px rgba(255,255,255,.25),0 6px 20px rgba(12,24,66,.18)}
+.sx-create-panel textarea,.sx-media-link{background:rgba(18,35,82,.48);border-color:rgba(255,246,224,.34);color:#fffaf1}
+.sx-create-panel textarea::placeholder,.sx-media-link::placeholder{color:#c7d2ef}
+.sx-profile-hero{background:linear-gradient(135deg,rgba(93,119,195,.58),rgba(23,42,94,.62))}
+.sx-fact small,.sx-archive-card small,.sx-person small{color:#d4def7}
+.sx-toast{background:rgba(28,49,108,.92);border-color:rgba(255,246,224,.42);color:#fffaf1;box-shadow:0 12px 30px rgba(12,24,66,.25);backdrop-filter:blur(20px)}
+.sx-zoom{background:rgba(28,48,105,.96);color:#fffaf1}
+.sx-float-comment{background:rgba(22,39,91,.76);border-color:rgba(255,246,224,.42)}
+.sx-float-comment strong,.sx-portrait-signature>span,.sx-reveal-feature>span{color:#f0c98a}
+@media(prefers-reduced-transparency:reduce){
+ .sx-top-action,.sx-action,.sx-tab,.sx-create-panel,.sx-empty,.sx-loading,.sx-profile-hero,.sx-fact,.sx-archive-card,.sx-person,.sx-post{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(29,49,108,.94)}
+}

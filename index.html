@@ -344,14 +344,27 @@ async function feed(force=false){
    db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
    db.from('post_signatures').select('post_id,user_id').in('post_id',postIds)
   ]);
+  // El muro personal no es un feed público: solo publicaciones propias,
+  // de contactos aceptados o de comunidades a las que el usuario pertenece.
+  const acceptedContactIds=new Set((contactResult.error?[]:(contactResult.data||[]))
+   .filter(x=>x.status==='accepted')
+   .map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
+  const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
+  const memberGroupIds=new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id));
+  const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedContactIds.has(p.user_id)||(p.group_id&&memberGroupIds.has(p.group_id)));
+  if(!visiblePosts.length){
+   $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" type="button" onclick="go(\'people\')">Buscar personas</button></div>'+renderWallCommunityTools();
+   bindWallCommunityTools();feedLoadedAt=Date.now();return;
+  }
+  const visiblePostIds=visiblePosts.map(p=>p.id);
   const groupNames={};(groupsResult.data||[]).forEach(g=>groupNames[g.id]=g.name);
   const contactRelations={};(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
   const profiles={};(profilesResult.data||[]).forEach(p=>profiles[p.id]=p);
   const comments=commentsResult.data||[];
-  const missingCommenterIds=[...new Set(comments.map(x=>x.user_id))].filter(id=>!profiles[id]);
+  const missingCommenterIds=[...new Set(comments.filter(x=>visiblePostIds.includes(x.post_id)).map(x=>x.user_id))].filter(id=>!profiles[id]);
   if(missingCommenterIds.length){const extraProfiles=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extraProfiles.error)(extraProfiles.data||[]).forEach(p=>profiles[p.id]=p)}
   const signatures=sigResult.error?[]:(sigResult.data||[]);
-  $('feed').innerHTML=posts.map(p=>{
+  $('feed').innerHTML=visiblePosts.map(p=>{
    const profile=profiles[p.user_id]||{},postSigs=signatures.filter(x=>x.post_id===p.id),postComments=comments.filter(x=>x.post_id===p.id),signed=postSigs.some(x=>x.user_id===user.id);
    const isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
    const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="none"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';

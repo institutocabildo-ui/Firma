@@ -312,3 +312,89 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA! — papelera urbana: capas de papel, flyers y textura de skate-zine.
+   Solo se aplica dentro de la app autenticada; la pantalla de acceso y el logo quedan intactos. */
+(()=>{'use strict';
+ if(document.getElementById('firma-paper-zine-skin'))return;
+ const style=document.createElement('style');style.id='firma-paper-zine-skin';
+ style.textContent=`
+ body:has(#homeView:not(.hidden)){
+   background-color:#d9d2c7!important;
+   background-image:
+     radial-gradient(ellipse at 12% 16%,rgba(255,255,255,.72) 0 2%,transparent 24%),
+     radial-gradient(ellipse at 88% 38%,rgba(255,255,255,.55) 0 1%,transparent 22%),
+     repeating-linear-gradient(0deg,rgba(65,48,34,.025) 0 1px,transparent 1px 4px),
+     repeating-linear-gradient(90deg,rgba(65,48,34,.018) 0 1px,transparent 1px 5px),
+     linear-gradient(135deg,#e9e2d7 0%,#d4cabe 48%,#e7dfd4 100%)!important;
+   background-attachment:fixed!important;
+ }
+ body:has(#homeView:not(.hidden)) .wrap{position:relative;isolation:isolate}
+ body:has(#homeView:not(.hidden)) .wrap:before,
+ body:has(#homeView:not(.hidden)) .wrap:after{
+   content:"";position:fixed;z-index:-1;pointer-events:none;opacity:.9;
+   box-shadow:3px 5px 0 rgba(35,29,24,.14),0 12px 28px rgba(35,29,24,.08);
+ }
+ body:has(#homeView:not(.hidden)) .wrap:before{
+   width:190px;height:255px;left:max(12px,calc((100vw - 1320px)/2));
+   top:155px;transform:rotate(-7deg);
+   background:
+     linear-gradient(145deg,transparent 0 72%,rgba(0,0,0,.08) 72.3%,transparent 73%),
+     repeating-linear-gradient(0deg,transparent 0 21px,rgba(30,30,30,.07) 21px 22px),
+     linear-gradient(135deg,#f7f1e7,#e9dfd0);
+   clip-path:polygon(0 0,100% 2%,98% 97%,93% 100%,0 96%);
+ }
+ body:has(#homeView:not(.hidden)) .wrap:after{
+   width:155px;height:205px;right:max(15px,calc((100vw - 1320px)/2));
+   top:310px;transform:rotate(6deg);
+   background:
+     radial-gradient(circle at 25% 25%,#25211e 0 2px,transparent 2.5px),
+     repeating-linear-gradient(135deg,transparent 0 9px,rgba(37,33,30,.08) 9px 10px),
+     linear-gradient(145deg,#ffdf35,#f4c82c);
+   clip-path:polygon(4% 0,100% 4%,96% 100%,0 96%);
+ }
+ body:has(#homeView:not(.hidden)) .layout{position:relative;background:transparent!important}
+ body:has(#homeView:not(.hidden)) .card,
+ body:has(#homeView:not(.hidden)) .field,
+ body:has(#homeView:not(.hidden)) .group-discovery-tools{
+   background-color:#faf7f0!important;
+   background-image:repeating-linear-gradient(0deg,rgba(75,58,42,.018) 0 1px,transparent 1px 5px)!important;
+   border-color:#292521!important;
+   box-shadow:3px 4px 0 rgba(36,31,27,.13)!important;
+   border-radius:5px!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView .composer-card{
+   background-color:#fffdf7!important;transform:rotate(-.25deg);
+   box-shadow:5px 6px 0 #ffdf35!important;
+ }
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n+1){transform:rotate(-.18deg)}
+ body:has(#homeView:not(.hidden)) #homeView #feed>.post-card:nth-child(4n+3){transform:rotate(.16deg)}
+ body:has(#homeView:not(.hidden)) .nav button,
+ body:has(#homeView:not(.hidden)) .mobile-dock{
+   border:1px solid #292521!important;
+   box-shadow:2px 3px 0 rgba(36,31,27,.2)!important;
+ }
+ body:has(#homeView:not(.hidden)) .nav button.active{
+   background:#ffdf35!important;color:#211e1b!important;border-color:#211e1b!important;
+ }
+ body:has(#homeView:not(.hidden)) .mobile-dock{
+   background:#f7f1e7!important;
+   background-image:repeating-linear-gradient(0deg,rgba(75,58,42,.025) 0 1px,transparent 1px 5px)!important;
+ }
+ body:has(#homeView:not(.hidden)) .firma-action-starters button{
+   border:1px solid #292521!important;border-radius:3px!important;
+   box-shadow:2px 2px 0 rgba(36,31,27,.15);transform:rotate(-1deg);
+ }
+ body:has(#homeView:not(.hidden)) .firma-action-starters button:nth-child(even){transform:rotate(1deg)}
+ @media(max-width:900px){
+   body:has(#homeView:not(.hidden)) .wrap:before{width:90px;height:130px;left:-35px;top:180px;opacity:.52}
+   body:has(#homeView:not(.hidden)) .wrap:after{width:82px;height:118px;right:-30px;top:390px;opacity:.48}
+ }
+ @media(prefers-reduced-motion:no-preference){
+   body:has(#homeView:not(.hidden)) #homeView .composer-card{transition:transform .18s ease}
+   body:has(#homeView:not(.hidden)) #homeView .composer-card:focus-within{transform:rotate(0deg) translateY(-1px)}
+ }
+ `;
+ document.head.appendChild(style);
+})();

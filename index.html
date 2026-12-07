@@ -530,7 +530,31 @@ async function feed(force=false){
  feedPromise=task;
  try{return await task}finally{feedPromise=null}
 }
-$('postMedia').addEventListener('change',()=>{const host=$('postMediaPreview');host.replaceChildren();const file=$('postMedia').files?.[0];if(!file){host.classList.add('hidden');return}if($('postType').value!=='blog'&&$('postType').value!=='link')$('postType').value=file.type.startsWith('video/')?'video':'photo';const url=URL.createObjectURL(file);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';host.append(media);host.classList.remove('hidden')});
+function choosePostMedia(kind){
+ const input=$('postMedia');
+ input.accept=kind==='video'?'video/mp4,video/webm,video/quicktime':'image/jpeg,image/png,image/webp,image/gif';
+ input.dataset.expectedMedia=kind;
+ input.click();
+}
+$('choosePhoto').onclick=()=>choosePostMedia('photo');
+$('chooseVideo').onclick=()=>choosePostMedia('video');
+$('postMedia').addEventListener('change',()=>{
+ const host=$('postMediaPreview'),status=$('postUploadStatus');
+ host.replaceChildren();
+ const file=$('postMedia').files?.[0];
+ if(!file){host.classList.add('hidden');return}
+ const isVideo=file.type.startsWith('video/');
+ if((inputKind=$('postMedia').dataset.expectedMedia)&&((inputKind==='video')!==isVideo)){
+  status.textContent=inputKind==='video'?'Elegí un archivo de video MP4, WEBM o MOV.':'Elegí una imagen JPG, PNG, WEBP o GIF.';
+  $('postMedia').value='';host.classList.add('hidden');return;
+ }
+ $('postType').value=isVideo?'video':'photo';
+ const url=URL.createObjectURL(file),media=document.createElement(isVideo?'video':'img');
+ media.src=url;
+ if(isVideo){media.controls=true;media.muted=true;media.playsInline=true}else media.alt='Vista previa de la publicación';
+ host.append(media);host.classList.remove('hidden');
+ status.textContent=file.name+' · '+(file.size/1024/1024).toFixed(1)+' MB · Listo para publicar';
+});
 $('refreshFeed').onclick=()=>feed(true);
 $('composerOptions').onclick=()=>{const card=$('composerOptions').closest('.composer-card'),open=!card.classList.contains('is-expanded');card.classList.toggle('is-expanded',open);$('composerOptions').setAttribute('aria-expanded',String(open));$('composerOptions').textContent=open?'Menos opciones':'Más opciones';};
 $('publish').onclick=async()=>{
@@ -538,8 +562,8 @@ $('publish').onclick=async()=>{
  if(button.disabled)return;
  const body=$('postText').value.trim(),title=$('postTitle').value.trim(),link=$('postLink').value.trim(),postType=$('postType').value,file=$('postMedia').files?.[0];
  if(!body&&!file&&!link){$('postUploadStatus').textContent='Escribí algo, adjuntá un archivo o agregá un enlace.';return}if((postType==='photo'||postType==='video')&&!file){$('postUploadStatus').textContent='Adjuntá una foto o un video para este tipo de publicación.';return}if(postType==='link'&&!link){$('postUploadStatus').textContent='Agregá el enlace que querés compartir.';return}if(postType==='blog'&&!title){$('postUploadStatus').textContent='Las entradas de blog necesitan un título.';return}if(link&&!/^https?:\/\//i.test(link)){$('postUploadStatus').textContent='El enlace debe comenzar con https:// o http://';return}
- if(file&&file.size>100*1024*1024){alert('El archivo supera los 100 MB. Probá exportarlo en una calidad más liviana.');return}
- if(file&&!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(file.type)){alert('Formato no compatible. Por ahora podés subir JPG, PNG, WEBP, MP4, WEBM o MOV.');return}
+ if(file&&file.size>100*1024*1024){$('postUploadStatus').textContent='El archivo supera los 100 MB. Probá exportarlo en una calidad más liviana.';return}
+ if(file&&!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(file.type)){$('postUploadStatus').textContent='Formato no compatible. Podés subir JPG, PNG, WEBP, GIF, MP4, WEBM o MOV.';return}
  button.disabled=true;const original=button.textContent;button.textContent='Publicando…';
  const uploadStatus=$('postUploadStatus');if(uploadStatus)uploadStatus.textContent='';
  try{
@@ -587,7 +611,7 @@ $('publish').onclick=async()=>{
   $('postText').value='';$('postTitle').value='';$('postLink').value='';$('postType').value='note';$('postMedia').value='';if(uploadStatus)uploadStatus.textContent='¡Publicado!';
   const preview=document.getElementById('postMediaPreview');if(preview){preview.replaceChildren();preview.classList.add('hidden')}
   await feed(true);await renderWelcomeJourney(true);
- }catch(error){alert(msg(error));console.error('FIRMA publish:',error)}
+ }catch(error){if(uploadStatus)uploadStatus.textContent='No se pudo publicar: '+msg(error);console.error('FIRMA publish:',error)}
  finally{button.disabled=false;button.textContent=original}
 };
 async function comment(id){

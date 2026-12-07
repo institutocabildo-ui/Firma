@@ -142,7 +142,8 @@
  function openProfileReveal(index){
   const item=profileRevealItems[index];if(!item)return;
   const host=$('sxZoomContent'),z=$('sxZoom');if(!host||!z)return;
-  const media=item.post?.image_url?(item.video?'<video src="'+esc(item.post.image_url)+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(item.post.image_url)+'" alt="">'):'';\n  const link=item.post?.link_url?'<a class="sx-action" href="'+esc(item.post.link_url)+'" target="_blank" rel="noopener noreferrer">'+(item.post.media_type==='music'?'Escuchar selección ↗':'Ver recomendación ↗')+'</a>':'';
+  const media=item.post?.image_url?(item.video?'<video src="'+esc(item.post.image_url)+'" controls playsinline preload="metadata"></video>':'<img src="'+esc(item.post.image_url)+'" alt="">'):'';
+  const link=item.post?.link_url?'<a class="sx-action" href="'+esc(item.post.link_url)+'" target="_blank" rel="noopener noreferrer">'+(item.post.media_type==='music'?'Escuchar selección ↗':'Ver recomendación ↗')+'</a>':'';
   host.innerHTML=(media?'<div class="sx-zoom-media">'+media+'</div>':'')+'<div class="sx-zoom-caption"><span>'+esc(item.kicker||'FIRMA / IDENTIDAD')+'</span><h2>'+esc(item.title||'Una parte de esta identidad')+'</h2><p>'+esc(item.body||'')+'</p>'+link+'</div>';
   z.classList.add('is-open');z.setAttribute('aria-hidden','false');document.body.classList.add('sx-zoom-open');resetZoom();
  }

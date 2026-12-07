@@ -560,3 +560,13 @@ body.firma-spatial-active{background:#3155a5!important;color:#fffaf1!important}
  #firmaSpatialExperience .sx-more-publish{padding:6px 10px;font-size:10px}
  #firmaSpatialExperience .sx-create-view{padding:10px;border-radius:14px}
 }
+
+
+/* FIRMA — swipe horizontal fiable en iPhone, sin bloquear el scroll vertical */
+#firmaSpatialExperience .sx-main,
+#firmaSpatialExperience .sx-view,
+#firmaSpatialExperience .sx-feed,
+#firmaSpatialExperience .sx-people-grid,
+#firmaSpatialExperience #sxProfile{
+ touch-action:pan-y;
+}

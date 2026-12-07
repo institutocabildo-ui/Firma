@@ -193,6 +193,57 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px)!important;color:
 #homeView .composer-advanced{display:none!important}
 @media(max-width:420px){#homeView .composer-card{padding:9px!important}#homeView #postText.composer-input{height:42px!important;min-height:42px!important}#homeView .composer-toolbar{gap:6px!important}}
  .world-editor{margin:18px 0 4px;padding:15px;border:1px solid #f0e6dc;border-radius:14px;background:#fffaf6}.world-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.world-editor-grid label{display:block}.world-editor-grid .field{margin:5px 0 10px}.world-hero{margin:15px 0;padding:17px;border:1px solid #f0e3d8;border-radius:17px;background:linear-gradient(135deg,#fff8f2,#fff)}.world-status{font-size:17px;font-weight:700;line-height:1.4;margin:7px 0 13px}.world-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.world-fact{padding:10px;border-radius:11px;background:#fff;border:1px solid #f0e8e0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.world-fact strong{display:block;color:#a65b35;font-size:10px;letter-spacing:.5px;margin-bottom:3px}.world-progress{margin:14px 0;padding:15px;border:1px solid #eee5dc;border-radius:15px;background:#fff}.world-progress-track{height:9px;border-radius:99px;background:#f0ebe5;overflow:hidden;margin:9px 0}.world-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#e87942,#f2b36f)}.world-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.world-badge{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:99px;background:#fff3e9;border:1px solid #f2ddcb;color:#96502d;font-size:11px;font-weight:700}.world-badge.locked{background:#f7f5f1;border-color:#eee9e2;color:#aaa39a}@media(max-width:520px){.world-editor-grid,.world-facts{grid-template-columns:1fr}}
+
+/* FIRMA refinement pass: same visual identity, clearer wall and controls */
+.post-media-frame{position:relative;width:100%;margin:12px 0 0;overflow:hidden;border-radius:12px;background:#f7f5f1;isolation:isolate}
+.post-card .post-media-frame .post-media{display:block;width:100%;max-width:100%;max-height:680px;margin:0;object-fit:contain;border-radius:0}
+.photo-comment-overlay{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.photo-comment-bubble{display:flex;align-items:center;gap:6px;max-width:min(92%,420px);padding:5px 9px 5px 5px;border:1px solid rgba(255,255,255,.32);border-radius:999px;background:rgba(28,27,25,.58);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.16);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);font-size:11px;line-height:1.25}
+.photo-comment-bubble img{width:19px;height:19px;flex:none;border-radius:50%;object-fit:cover}
+.photo-comment-bubble span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.photo-comment-bubble strong{font-weight:700;color:#fff}
+.post-comments{display:flex;flex-direction:column;gap:5px;margin-top:8px;max-height:150px;overflow:auto;overscroll-behavior:contain}
+.post-comments:empty{display:none}
+.post-comments .comment{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 2px;border:0;font-size:11px;line-height:1.3}
+.post-comments .comment-avatar{width:19px;height:19px;flex:none;border-radius:50%;object-fit:cover}
+.post-comments .comment-content{display:flex;align-items:baseline;gap:5px;min-width:0}
+.post-comments .comment-author{font-size:10px;white-space:nowrap}
+.post-comments .comment-body{margin:0;min-width:0;overflow-wrap:anywhere;color:#5f5a54;font-size:11px}
+.post-comments-label{margin-top:10px;font:9px 'DM Mono',monospace;letter-spacing:1px;color:#9a9188}
+.post-comment-form{display:flex;align-items:center;gap:7px;margin-top:8px}
+.post-comment-form .field{min-width:0;margin:0;padding:9px 11px;font-size:12px}
+.post-comment-form .btn{flex:none;padding:8px 12px;font-size:11px}
+.people-search-bar{align-items:stretch;gap:7px}
+.people-search-bar .field{min-width:0}
+.people-search-bar #searchPeople{flex:none;min-width:82px}
+.people-search-state{display:flex;flex-direction:column;gap:5px;padding:13px 2px;color:#827d74}
+.people-search-state strong{color:#292722}
+.personCard{gap:10px;flex-wrap:wrap}
+.personInfo{overflow-wrap:anywhere}
+.group-discovery-search{align-items:center}
+.group-discovery-search .field{min-width:0}
+.groupitem[hidden]{display:none!important}
+.mobile-dock button{min-width:0;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mobile-dock button:focus-visible{outline:2px solid #e87942;outline-offset:2px}
+.mobile-dock button .dock-icon{display:block;transition:transform .16s ease}
+.mobile-dock button:active .dock-icon{transform:scale(.9)}
+.mobile-dock button[aria-current="page"]{background:#fff0e7!important;color:#b95e31!important}
+.mobile-dock button[aria-current="page"] .dock-icon{color:#d85f4a!important}
+@media(max-width:800px){
+ .post-card .post-media-frame{width:calc(100% + 26px);margin:12px -13px 0;border-radius:0}
+ .post-card .post-media-frame .post-media{max-height:72vh}
+ .photo-comment-overlay{left:9px;right:9px;bottom:9px;gap:5px}
+ .photo-comment-bubble{font-size:10px;padding:4px 8px 4px 4px}
+ .photo-comment-bubble img{width:17px;height:17px}
+ .post-comments{max-height:112px}
+ .post-comment-form{position:relative}
+ .post-comment-form .field{font-size:12px}
+ .people-search-bar #searchPeople{min-width:72px;padding-left:12px;padding-right:12px}
+ .personCard .personInfo{flex:1 1 calc(100% - 64px)}
+ .personCard [data-add-contact],.personCard [data-private]{flex:1}
+ .mobile-dock{padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.mobile-dock button .dock-icon{transition:none}}
 </style><link rel="stylesheet" href="./firma-world.css">
 <link rel="stylesheet" href="./firma-media-lab.css"><link rel="stylesheet" href="./firma-spatial-experience.css"><link rel="stylesheet" href="./firma-retention.css"><link rel="stylesheet" href="./firma-wall-refresh.css"><style id="firma-blue-theme-lock">
 /* FIRMA 5.0 — bloqueo de identidad azul; evita que las capas cálidas antiguas reemplacen el tema */
@@ -284,7 +335,7 @@ async function renderWelcomeJourney(force=false){
  }catch(error){console.warn('FIRMA onboarding:',error)}
  finally{firmaJourneyBusy=false}
 }
-function go(v){['home','groups','people','space','publicProfile','notifications','world'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='home'){feed();renderWelcomeJourney();}if(v==='groups')groups();if(v==='people'){searchPeople();loadContacts();privateInbox()}if(v==='notifications'){loadNotifications()}if(v==='space'){profileLoad().catch(error=>{console.error('FIRMA studio:',error);$('profileStatus').textContent='No pudimos cargar el editor: '+msg(error)})}}
+function go(v){['home','groups','people','space','publicProfile','notifications','world'].forEach(x=>$(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===v;b.classList.toggle('active',active);if(b.matches('.mobile-dock button')){if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});if(v==='home'){feed();renderWelcomeJourney();}if(v==='groups')groups();if(v==='people'){loadContacts();privateInbox();if($('peopleQuery').value.trim().length>=2)searchPeople();}if(v==='notifications')loadNotifications();if(v==='space')profileLoad().catch(error=>{console.error('FIRMA studio:',error);$('profileStatus').textContent='No pudimos cargar el editor: '+msg(error)})}
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-view]');
  if(!button)return;
@@ -492,8 +543,10 @@ async function feed(force=false){
    feedNode.innerHTML=visiblePosts.map(p=>{
     const profile=profiles[p.user_id]||{},postSigs=signaturesByPost[p.id]||{count:0,signed:false},postComments=commentsByPost[p.id]||[];
     const signed=postSigs.signed,isVideo=p.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url||'');
-    const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'):'';
-    const commentHtml=postComments.map(x=>{const commenter=profiles[x.user_id]||{},commentName=commenter.display_name||'Alguien';return '<div class="comment"><img class="comment-avatar" src="'+esc(commenter.avatar_url||avatarFallback(commentName))+'" alt="" loading="lazy" decoding="async"><div class="comment-content"><strong class="comment-author">'+esc(commentName)+'</strong><p class="comment-body">'+esc(x.body)+'</p></div></div>'}).join('');
+    const commentRows=postComments.map(x=>{const commenter=profiles[x.user_id]||{},commentName=commenter.display_name||'Alguien';return '<div class="comment"><img class="comment-avatar" src="'+esc(commenter.avatar_url||avatarFallback(commentName))+'" alt="" loading="lazy" decoding="async"><div class="comment-content"><strong class="comment-author">'+esc(commentName)+'</strong><p class="comment-body">'+esc(x.body)+'</p></div></div>'});
+    const commentHtml=commentRows.join('');
+    const photoBubbles=postComments.slice(-2).map(x=>{const commenter=profiles[x.user_id]||{},commentName=commenter.display_name||'Alguien';return '<div class="photo-comment-bubble"><img src="'+esc(commenter.avatar_url||avatarFallback(commentName))+'" alt="" loading="lazy"><span><strong>'+esc(commentName)+'</strong> '+esc(x.body)+'</span></div>'}).join('');
+    const media=p.image_url?(isVideo?'<video class="post-video" src="'+esc(p.image_url)+'" controls playsinline preload="metadata"></video>':'<div class="post-media-frame"><img class="post-media" src="'+esc(p.image_url)+'" alt="Foto compartida" loading="lazy" decoding="async">'+(photoBubbles?'<div class="photo-comment-overlay" aria-label="Comentarios recientes">'+photoBubbles+'</div>':'')+'</div>'):'';
     const time= p.created_at?new Date(p.created_at).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     return '<article class="card post-card" data-post-card="'+esc(p.id)+'"><div class="posthead"><div class="row post-author-row"><button class="post-author" data-profile="'+esc(p.user_id)+'" aria-label="Abrir perfil de '+esc(profile.display_name||'Alguien')+'"><img class="avatar" src="'+esc(profile.avatar_url||avatarFallback(profile.display_name))+'" alt="" loading="lazy" decoding="async"><span><strong>'+esc(profile.display_name||'Alguien')+'</strong>'+(p.group_id?'<small>'+esc(groupNames[p.group_id]||'Comunidad')+'</small>':'<small>En FIRMA</small>')+'</span></button></div><time class="meta" datetime="'+esc(p.created_at||'')+'">'+esc(time)+'</time></div>'+(p.post_type==='blog'?'<div class="eyebrow post-kind">CUADERNO · ENTRADA</div>':'')+(p.title?'<h2 class="post-title">'+esc(p.title)+'</h2>':'')+(p.body&&!((p.post_type==='photo'||p.media_type==='image')&&looksLikeSourceCode(p.body))?'<div class="post">'+esc(p.body)+'</div>':'')+(p.link_url?'<p><a class="post-external-link" href="'+esc(p.link_url)+'" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a></p>':'')+media+'<div class="post-actions" role="group" aria-label="Acciones de la publicación"><button class="btn post-action-sign" data-sign="'+esc(p.id)+'" data-signed="'+(signed?'1':'0')+'" data-count="'+postSigs.count+'">'+(signed?'✍ Firmaste':'✍ Firmar')+' <span>'+postSigs.count+'</span></button>'+(p.user_id!==user.id?'<button class="btn post-action-contact" data-post-add-contact="'+esc(p.user_id)+'">＋ Contacto</button><button class="btn post-action-private" data-private-post="'+esc(p.user_id)+'" data-private-name="'+esc(profile.display_name||'esta persona')+'">✉ Mensaje</button>':'')+'</div>'+(commentHtml?'<div class="post-comments-label">CONVERSACIÓN · '+postComments.length+'</div>':'')+'<div class="post-comments" data-comments="'+esc(p.id)+'">'+commentHtml+'</div><form class="post-comment-form" data-comment-form="'+esc(p.id)+'"><input class="field" data-c="'+esc(p.id)+'" aria-label="Comentario" placeholder="Dejá una respuesta…"><button class="btn" type="button" data-s="'+esc(p.id)+'">Responder</button></form></article>';
    }).join('');
@@ -814,12 +867,13 @@ async function loadGroupInviteOptions(){
 }
 let activeGroupDiscoveryFilter='todo';
 function applyGroupDiscoveryFilter(){
- const query=($('groupDiscoveryQuery')?.value||'').trim().toLowerCase();
- const category=activeGroupDiscoveryFilter;
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim();
+ const query=normalize($('groupDiscoveryQuery')?.value||'');
+ const category=activeGroupDiscoveryFilter.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
  const words={surf:['surf','ola','mar','tabla'],skate:['skate','skateboard','patin'],música:['música','musica','banda','concierto','dj'],arte:['arte','foto','fotografía','dibujo','diseño'],tech:['tech','tecnología','tecnologia','programación','codigo','software'],encuentros:['encuentro','juntada','salida','plan','amigos']};
  let visible=0;
  document.querySelectorAll('#groupsList .groupitem').forEach(item=>{
-  const hay=item.dataset.groupSearch||'';
+  const hay=normalize(item.dataset.groupSearch||'');
   const matchesQuery=!query||hay.includes(query);
   const matchesCategory=category==='todo'||(words[category]||[]).some(word=>hay.includes(word));
   const show=matchesQuery&&matchesCategory;
@@ -942,34 +996,40 @@ async function respondContact(id,status){
 let peopleSearchRequest=0;
 async function searchPeople(){
  const request=++peopleSearchRequest;
- const query=$('peopleQuery').value.trim();
+ const raw=$('peopleQuery').value.trim();
+ const query=raw.replace(/^@+/,'').trim();
  const host=$('peopleResults'),button=$('searchPeople');
- if(query.length<2){
-  host.textContent='Escribí al menos 2 letras para buscar.';
-  button.disabled=false;
-  return;
- }
- const safe=query.replace(/[^a-z0-9áéíóúüñ _-]/gi,' ').trim();
- if(safe.length<2){host.textContent='Buscá con al menos 2 letras o números.';return}
+ if(query.length<2){host.textContent='Escribí al menos 2 letras para buscar.';button.disabled=false;return}
+ const safe=query.replace(/[%_,().]/g,' ').replace(/[^a-z0-9áéíóúüñü _-]/gi,' ').replace(/\s+/g,' ').trim();
+ if(safe.length<2){host.textContent='Buscá con al menos 2 letras o números.';button.disabled=false;return}
  if(!db||!user){host.textContent='Iniciá sesión para buscar personas.';return}
  host.innerHTML='<div class="people-search-state" role="status">Buscando personas…</div>';
  button.disabled=true;
  try{
-  const result=await db.from('profiles').select('id,username,display_name,bio,avatar_url').or('display_name.ilike.%'+safe+'%,username.ilike.%'+safe+'%').neq('id',user.id).eq('is_bot',false).order('display_name').limit(20);
+  const pattern='%'+safe+'%';
+  let result=await db.from('profiles').select('id,username,display_name,bio,avatar_url,is_bot')
+   .or('display_name.ilike.'+pattern+',username.ilike.'+pattern)
+   .neq('id',user.id).eq('is_bot',false).order('display_name').limit(30);
+  if(result.error&&/username|is_bot|column|schema cache/i.test(msg(result.error))){
+   console.warn('FIRMA people search: usando consulta compatible.',msg(result.error));
+   result=await db.from('profiles').select('id,display_name,bio,avatar_url,is_bot')
+    .ilike('display_name',pattern).neq('id',user.id).order('display_name').limit(30);
+  }
   if(request!==peopleSearchRequest)return;
   if(result.error)throw result.error;
-  if(!result.data?.length){host.innerHTML='<div class="people-search-state"><strong>No encontramos a nadie todavía.</strong><span>Probá con el nombre o el usuario, revisando cómo se escribe.</span></div>';return}
+  const found=(result.data||[]).filter(profile=>profile.id!==user.id&&profile.is_bot!==true);
+  if(!found.length){host.innerHTML='<div class="people-search-state"><strong>No encontramos a nadie con esa búsqueda.</strong><span>Probá con el nombre visible o el usuario, sin el @.</span></div>';return}
   const rel=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
   if(request!==peopleSearchRequest)return;
   if(rel.error)throw rel.error;
   const relation={};(rel.data||[]).forEach(item=>relation[item.requester_id===user.id?item.recipient_id:item.requester_id]=item);
-  host.innerHTML=result.data.map(profile=>{
+  host.innerHTML=found.map(profile=>{
    const contact=relation[profile.id];
    const label=contact?(contact.status==='accepted'?'✓ En tus contactos':contact.requester_id===user.id?'Solicitud enviada':'Aceptar solicitud'):'＋ Agregar contacto';
    const disabled=!!contact&&(contact.status==='accepted'||contact.requester_id===user.id);
    const name=profile.display_name||profile.username||'Persona de FIRMA';
    const handle=profile.username?'@'+String(profile.username).replace(/^@/,''):'';
-   return '<article class="personCard"><img class="avatar" src="'+esc(profile.avatar_url||avatarFallback(name))+'" alt=""><div class="personInfo"><strong><button class="profile-link" data-profile="'+esc(profile.id)+'" type="button">'+esc(name)+'</button></strong>'+(handle?'<div class="person-username">'+esc(handle)+'</div>':'')+'<div class="personBio">'+esc(profile.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+esc(profile.id)+'" type="button" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(contact?'':'primary')+'" data-add-contact="'+esc(profile.id)+'" type="button" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+esc(profile.id)+'" data-name="'+esc(name)+'" type="button">Firma privada</button></article>';
+   return '<article class="personCard"><img class="avatar" src="'+esc(profile.avatar_url||avatarFallback(name))+'" alt="" loading="lazy"><div class="personInfo"><strong><button class="profile-link" data-profile="'+esc(profile.id)+'" type="button">'+esc(name)+'</button></strong>'+(handle?'<div class="person-username">'+esc(handle)+'</div>':'')+'<div class="personBio">'+esc(profile.bio||'Todavía no agregó una descripción.')+'</div><button class="btn" data-open-profile="'+esc(profile.id)+'" type="button" style="margin-top:8px">Ver perfil ↗</button></div><button class="btn '+(contact?'':'primary')+'" data-add-contact="'+esc(profile.id)+'" type="button" '+(disabled?'disabled':'')+'>'+label+'</button><button class="btn" data-private="'+esc(profile.id)+'" data-name="'+esc(name)+'" type="button">Firma privada</button></article>';
   }).join('');
   host.querySelectorAll('[data-open-profile]').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.openProfile,'people'));
   host.querySelectorAll('.profile-link').forEach(b=>b.onclick=()=>showPublicProfile(b.dataset.profile,'people'));
@@ -977,9 +1037,7 @@ async function searchPeople(){
   host.querySelectorAll('[data-add-contact]').forEach(b=>b.onclick=()=>addContact(b.dataset.addContact,b));
  }catch(error){
   if(request===peopleSearchRequest)host.innerHTML='<div class="people-search-state" role="alert">No se pudo completar la búsqueda: '+esc(msg(error))+'</div>';
- }finally{
-  if(request===peopleSearchRequest)button.disabled=false;
- }
+ }finally{if(request===peopleSearchRequest)button.disabled=false}
 }
 $('searchPeople').onclick=searchPeople;
 let peopleSearchTimer=null;

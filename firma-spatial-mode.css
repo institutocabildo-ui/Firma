@@ -29,3 +29,25 @@ body.firma-spatial-mode .firma-avatar-deck{opacity:1;animation:firma-deck-roll 2
 @keyframes firma-deck-roll{0%,18%,100%{transform:translateX(0) rotate(-5deg)}32%{transform:translateX(3px) rotate(4deg)}44%{transform:translateX(-2px) rotate(-8deg)}58%{transform:translateX(0) rotate(-5deg)}}
 @media(max-width:800px){.firma-mode-toggle{padding:8px 10px!important;font-size:10px!important}.firma-avatar-deck{height:4px}}
 @media(prefers-reduced-motion:reduce){body.firma-spatial-mode .firma-avatar-skate>.avatar,body.firma-spatial-mode .firma-avatar-deck{animation:none!important}}
+
+/* Segunda capa visual: profundidad sutil + papel impreso */
+body.firma-spatial-mode #app{perspective:1100px}
+body.firma-spatial-mode #homeView{position:relative}
+body.firma-spatial-mode .composer-card{position:relative;overflow:hidden;background-color:#fbf8f0!important;background-image:repeating-linear-gradient(0deg,transparent 0 27px,#d8d0c51c 28px 29px)!important;box-shadow:8px 9px 0 #d9cbbb,0 18px 36px #34291e12!important;transform:rotate(.25deg)}
+body.firma-spatial-mode .composer-card::before{content:"FIRMA / TU CUADERNO";position:absolute;top:0;right:0;padding:6px 11px;background:#e87942;color:#fff;font-size:9px;font-weight:900;letter-spacing:1.2px;transform:rotate(2deg) translate(3px,-1px)}
+body.firma-spatial-mode .composer-input{background:transparent!important;border-color:#d9cfc1!important}
+body.firma-spatial-mode #feed{display:grid;gap:17px;perspective:900px;padding:5px 2px 18px}
+body.firma-spatial-mode .post-card{transform-style:preserve-3d;transition:transform .28s ease,box-shadow .28s ease}
+body.firma-spatial-mode .post-card:nth-child(3n+1){transform:rotate(-.35deg) translateZ(8px)}
+body.firma-spatial-mode .post-card:nth-child(3n+2){transform:rotate(.28deg) translateZ(15px)}
+body.firma-spatial-mode .post-card:nth-child(3n)::before{content:"✳";position:absolute;z-index:3;top:-9px;left:16px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#e87942;color:white;font-size:12px;box-shadow:0 2px 5px #0002}
+body.firma-spatial-mode .post-card .post-media{border-radius:3px;box-shadow:0 8px 18px #33271d22}
+body.firma-spatial-mode .posthead{padding-bottom:10px;border-bottom:1px dashed #ded3c4}
+body.firma-spatial-mode .post-actions{border-top:1px dashed #e1d5c6;padding-top:10px}
+body.firma-spatial-mode .left .card,body.firma-spatial-mode #groupsView>.card,body.firma-spatial-mode #peopleView>.card{background-image:linear-gradient(135deg,#fffdf8 0 72%,#f0e8dc 72% 73%,#fffdf8 73%)!important;box-shadow:5px 6px 0 #ddd1c1!important}
+body.firma-spatial-mode .eyebrow{letter-spacing:1.5px}
+body.firma-spatial-mode .firma-mode-toggle{box-shadow:0 3px 0 #d8c9b7!important}
+body.firma-spatial-mode .firma-mode-toggle[aria-pressed="true"]{box-shadow:0 3px 0 #e87942!important}
+@media(hover:hover){body.firma-spatial-mode .post-card:hover{transform:translateY(-3px) rotate(0) translateZ(20px);box-shadow:0 22px 40px #31271b22!important}}
+@media(max-width:600px){body.firma-spatial-mode #feed{gap:13px}body.firma-spatial-mode .post-card:nth-child(n){transform:none}body.firma-spatial-mode .composer-card{transform:none}}
+@media(prefers-reduced-motion:reduce){body.firma-spatial-mode .post-card{transition:none!important}}

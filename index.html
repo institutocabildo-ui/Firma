@@ -615,8 +615,16 @@ $('publish').onclick=async()=>{
    if(!image_url)throw new Error('public url unavailable');
    say('Terminando publicación…');
   }
-  const result=await timed(db.from('posts').insert({user_id:user.id,body,title:title||null,post_type:postType,link_url:link||null,image_url,media_type}),45000,'timeout');
-  if(result.error)throw result.error;
+  let result=await timed(db.from('posts').insert({user_id:user.id,body,title:title||null,post_type:postType,link_url:link||null,image_url,media_type}),45000,'timeout');
+  if(result.error){
+   const schemaError=/schema cache|column .* does not exist|could not find the .* column/i.test(String(result.error.message||''));
+   if(!schemaError)throw result.error;
+   console.warn('FIRMA publish: usando columnas base compatibles.',result.error);
+   // Algunas bases todavía no tienen aplicada la migración completa del muro.
+   // Reintentamos con las columnas presentes desde el esquema original.
+   result=await timed(db.from('posts').insert({user_id:user.id,body:body||title||link||' ',image_url}),45000,'timeout');
+   if(result.error)throw result.error;
+  }
   $('postText').value='';$('postTitle').value='';$('postLink').value='';$('postType').value='note';$('postMedia').value='';
   const preview=document.getElementById('postMediaPreview');
   if(preview){preview.replaceChildren();preview.classList.add('hidden');if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl}}

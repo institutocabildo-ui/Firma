@@ -24,7 +24,7 @@
  ];
  const identityArtwork=(name)=>{const label=esc(String(name||'FIRMA').slice(0,22));const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123f58"/><stop offset=".52" stop-color="#5c3c83"/><stop offset="1" stop-color="#d17a55"/></linearGradient><radialGradient id="r"><stop stop-color="#a9fff0" stop-opacity=".75"/><stop offset="1" stop-color="#a9fff0" stop-opacity="0"/></radialGradient><filter id="b"><feGaussianBlur stdDeviation="32"/></filter></defs><rect width="1200" height="900" fill="#071321"/><rect width="1200" height="900" fill="url(#g)" opacity=".82"/><circle cx="850" cy="260" r="310" fill="url(#r)" filter="url(#b)"/><path d="M-80 690Q250 340 540 690T1260 510V980H-80Z" fill="#081321" opacity=".52"/><path d="M80 120L1080 790M-60 370L980 40M240 920L1150 240" stroke="#d8fff6" stroke-opacity=".17" stroke-width="2"/><circle cx="870" cy="490" r="180" fill="none" stroke="#c6fff3" stroke-opacity=".4" stroke-width="2"/><circle cx="870" cy="490" r="225" fill="none" stroke="#c6fff3" stroke-opacity=".18" stroke-width="1"/><text x="76" y="765" fill="#fff" font-family="Arial,sans-serif" font-size="56" letter-spacing="9" opacity=".9">'+label+'</text><text x="80" y="820" fill="#c9e7ec" font-family="Arial,sans-serif" font-size="18" letter-spacing="7">FIRMA / IDENTIDAD EN MOVIMIENTO</text></svg>';return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg)};
  const timeAgo=(value)=>{const d=Date.now()-new Date(value).getTime(),m=Math.max(1,Math.floor(d/60000));return m<60?m+' MIN':m<1440?Math.floor(m/60)+' H':Math.floor(m/1440)+' D'};
- let root,active=false,loading=false,currentView='feed',currentProfileId=null,profileRevealItems=[],feedData=[],profileCache={},myProfile=null,feedOffset=0,feedGroupIds=null,feedHasMore=true,feedLoadingMore=false,feedLegacyNoGroup=false;
+ let root,active=false,loading=false,currentView='feed',currentProfileId=null,profileRevealItems=[],feedData=[],profileCache={},myProfile=null,feedOffset=0,feedGroupIds=null,feedFriendIds=null,feedHasMore=true,feedLoadingMore=false,feedLegacyNoGroup=false;
  function runtime(){return window.FIRMA_RUNTIME||null}
  function db(){return runtime()?.db||null}
  function user(){return runtime()?.user||null}
@@ -76,7 +76,7 @@
  async function loadFeed(force=false){
   const host=$('sxFeed'),client=db(),sessionUser=user();if(!host||!client||!sessionUser)return;
   if(!force&&feedData.length){renderFeed();return}
-  if(force){feedData=[];feedOffset=0;feedGroupIds=null;feedHasMore=true;feedLegacyNoGroup=false}
+  if(force){feedData=[];feedOffset=0;feedGroupIds=null;feedFriendIds=null;feedHasMore=true;feedLegacyNoGroup=false}
   host.innerHTML='<div class="sx-loading"><div><div class="sx-empty-mark">◈</div><h2>Cargando tu universo</h2><p>Buscando publicaciones y perfiles reales…</p></div></div>';
   try{await fetchFeedPage();renderFeed()}
   catch(error){console.error('FIRMA spatial feed:',error);host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">!</div><h2>No pudimos cargar el muro</h2><p>'+esc(error.message||'Error de conexión')+'</p><button class="sx-action" data-sx-refresh>Reintentar</button></div></div>'}
@@ -84,9 +84,11 @@
  async function fetchFeedPage(){
   const client=db(),sessionUser=user(),host=$('sxFeed');if(!client||!sessionUser||!host||!feedHasMore)return;
   if(feedGroupIds===null){const membership=await client.from('group_members').select('group_id').eq('user_id',sessionUser.id);feedGroupIds=membership.error?[]:[...new Set((membership.data||[]).map(x=>x.group_id).filter(Boolean))];if(membership.error)console.warn('FIRMA spatial memberships:',membership.error)}
+  if(feedFriendIds===null){const contacts=await client.from('contacts').select('requester_id,recipient_id').eq('status','accepted').or('requester_id.eq.'+sessionUser.id+',recipient_id.eq.'+sessionUser.id);feedFriendIds=contacts.error?[]:[...new Set((contacts.data||[]).map(x=>x.requester_id===sessionUser.id?x.recipient_id:x.requester_id).filter(Boolean))];if(contacts.error)console.warn('FIRMA spatial contacts:',contacts.error)}
+  const personalUserIds=[sessionUser.id,...feedFriendIds];
   const from=feedOffset,to=from+49,fields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-  let personal=feedLegacyNoGroup?await client.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).range(from,to):await client.from('posts').select(fields).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
-  if(personal.error&&!feedLegacyNoGroup){personal=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
+  let personal=feedLegacyNoGroup?await client.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).range(from,to):await client.from('posts').select(fields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
+  if(personal.error&&!feedLegacyNoGroup){personal=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
   if(personal.error&&!feedLegacyNoGroup){feedLegacyNoGroup=true;personal=await client.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).range(from,to)}
   if(personal.error)throw personal.error;
   let groups=[];

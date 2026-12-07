@@ -702,10 +702,24 @@ async function comment(id){
  if(button)button.disabled=true;
  if(input)input.value='';
  const row=document.createElement('div');row.className='comment';row.dataset.pendingComment='1';
- const strong=document.createElement('strong');strong.textContent='Vos:';
- row.append(strong,document.createTextNode(' '+body));host?.append(row);
+ const avatar=document.createElement('img');avatar.className='comment-avatar';avatar.src=$('myAvatar')?.src||avatarFallback('Vos');avatar.alt='';avatar.loading='lazy';
+ const content=document.createElement('div');content.className='comment-content';
+ const author=document.createElement('strong');author.className='comment-author';author.textContent='Vos';
+ const textNode=document.createElement('p');textNode.className='comment-body';textNode.textContent=body;
+ content.append(author,textNode);row.append(avatar,content);host?.append(row);
+ let bubble=null;
+ const frame=document.querySelector('[data-post-card="'+id+'"] .post-media-frame');
+ if(frame){
+  let overlay=frame.querySelector('.photo-comment-overlay');
+  if(!overlay){overlay=document.createElement('div');overlay.className='photo-comment-overlay';overlay.setAttribute('aria-label','Comentarios recientes');frame.append(overlay)}
+  bubble=document.createElement('div');bubble.className='photo-comment-bubble';
+  const bubbleAvatar=document.createElement('img');bubbleAvatar.src=avatar.src;bubbleAvatar.alt='';
+  const bubbleText=document.createElement('span'),bubbleAuthor=document.createElement('strong');bubbleAuthor.textContent='Vos';
+  bubbleText.append(bubbleAuthor,document.createTextNode(' '+body));bubble.append(bubbleAvatar,bubbleText);overlay.append(bubble);
+  while(overlay.children.length>2)overlay.firstElementChild.remove();
+ }
  try{const r=await db.from('comments').insert({post_id:id,user_id:user.id,body});if(r.error)throw r.error;delete row.dataset.pendingComment}
- catch(error){row.remove();if(input)input.value=body;alert('No se pudo comentar: '+msg(error))}
+ catch(error){row.remove();bubble?.remove();if(input)input.value=body;alert('No se pudo comentar: '+msg(error))}
  finally{if(button)button.disabled=false}
 }
 async function showPublicProfile(profileId,back='people'){

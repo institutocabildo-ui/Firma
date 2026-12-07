@@ -580,3 +580,161 @@
  `;
  document.head.appendChild(css);
 })();
+
+
+/* FIRMA OS 2007/2026 — desktop social inside a modern phone. */
+(()=>{'use strict';
+ if(document.getElementById('firma-os-hybrid-22'))return;
+ const style=document.createElement('style');style.id='firma-os-hybrid-22';
+ style.textContent=`
+ :root{
+  --os-ink:#17243a;--os-paper:#fffdf6;--os-blue:#2868c7;--os-blue-dark:#17478f;
+  --os-pink:#ff4f9a;--os-yellow:#ffdf43;--os-teal:#20b9ad;--os-border:#6b83a8;
+ }
+ /* Marco de aplicación: cromado de ventana clásico, con una paleta más viva. */
+ body:has(#app:not(.hidden)){background:
+  radial-gradient(ellipse at 8% 8%,#ffb9d7 0,transparent 25%),
+  radial-gradient(ellipse at 92% 12%,#ffe66d 0,transparent 24%),
+  radial-gradient(ellipse at 10% 92%,#9de8dc 0,transparent 25%),
+  linear-gradient(135deg,#dbe7f8,#eee5d8)!important;color:var(--os-ink)!important}
+ body:has(#app:not(.hidden)) .top{
+  background:linear-gradient(180deg,#f9fcff 0%,#dce9fb 100%)!important;
+  border-bottom:2px solid #7896c1!important;box-shadow:0 3px 0 #ff4f9a!important;
+ }
+ body:has(#app:not(.hidden)) .topin{min-height:58px!important}
+ body:has(#app:not(.hidden)) .logo{font-family:'Space Grotesk',sans-serif!important;color:#17335f!important;text-shadow:1px 1px #fff}
+ body:has(#app:not(.hidden)) .logo b{color:var(--os-pink)!important}
+ body:has(#app:not(.hidden)) .nav{gap:5px!important}
+ body:has(#app:not(.hidden)) .nav button,
+ body:has(#app:not(.hidden)) .btn{
+  border:1px solid #6f89ae!important;border-radius:4px!important;
+  background:linear-gradient(#fff,#e8f0fb)!important;color:#203b62!important;
+  box-shadow:inset 0 1px #fff,1px 2px 0 #7890b2!important;
+  font-weight:700!important;
+ }
+ body:has(#app:not(.hidden)) .nav button.active,
+ body:has(#app:not(.hidden)) .primary{
+  background:linear-gradient(#ffef88,#ffce36)!important;color:#202b42!important;
+  border-color:#9c7420!important;box-shadow:inset 0 1px #fff8cf,2px 2px 0 var(--os-pink)!important;
+ }
+ body:has(#app:not(.hidden)) .card{
+  background:var(--os-paper)!important;border:1px solid #8196b4!important;
+  border-radius:6px!important;box-shadow:3px 4px 0 rgba(34,65,112,.16)!important;
+  color:var(--os-ink)!important;
+ }
+ body:has(#app:not(.hidden)) .field{
+  background:#fff!important;color:#1e2e47!important;border:1px solid #8ba0bf!important;
+  border-radius:4px!important;box-shadow:inset 1px 1px 2px #203b6214!important;
+ }
+ body:has(#app:not(.hidden)) .field:focus{outline:2px solid #3478db55!important;border-color:#2868c7!important}
+ body:has(#app:not(.hidden)) .eyebrow{color:#466a9e!important}
+ /* Ventanas con barra de título, como un escritorio social. */
+ #homeView:before,#groupsView:before,#peopleView:before,#notificationsView:before,
+ #spaceView:before,#publicProfileView:before{
+  display:flex;align-items:center;min-height:30px;padding:5px 10px;margin:0 0 12px;
+  border:1px solid #526f9c;border-radius:4px;
+  background:linear-gradient(90deg,#2359a6,#4c8bd7 72%,#78b8ec);
+  color:#fff;font:700 11px 'DM Mono',monospace;letter-spacing:.6px;
+  box-shadow:inset 0 1px #ffffff66,2px 2px 0 #ff4f9a55;
+ }
+ #homeView:before{content:'FIRMA OS  /  MI MURO'}
+ #groupsView:before{content:'FIRMA OS  /  COMUNIDADES'}
+ #peopleView:before{content:'FIRMA OS  /  PERSONAS Y CONTACTOS'}
+ #notificationsView:before{content:'FIRMA OS  /  CENTRO DE ACTIVIDAD'}
+ #spaceView:before{content:'FIRMA OS  /  CONFIGURACIÓN DE PERFIL'}
+ #publicProfileView:before{content:'FIRMA OS  /  ESPACIO PERSONAL'}
+ /* Perfil: jerarquía clara, identidad visible y controles fáciles de tocar. */
+ #publicProfileView>.card,#spaceView>.card{
+  background:#fffdf6!important;border:1.5px solid #526f9c!important;
+  border-radius:6px!important;box-shadow:4px 5px 0 #2868c733!important;
+  padding:14px!important;
+ }
+ #publicProfileView .public-profile-hero{
+  overflow:hidden!important;border:1.5px solid #244b82!important;border-radius:6px!important;
+  background:#fffdf6!important;box-shadow:4px 5px 0 #ff4f9a55!important;
+ }
+ #publicProfileView .public-profile-cover{
+  min-height:142px!important;border-bottom:2px solid #244b82!important;
+  background:
+   radial-gradient(circle at 18% 45%,#ffdf43 0 9%,transparent 9.5%),
+   radial-gradient(circle at 78% 25%,#20b9ad 0 13%,transparent 13.5%),
+   linear-gradient(115deg,#2868c7 0 34%,#8c6be8 34% 60%,#ff4f9a 60% 78%,#ff9a48 78%)!important;
+ }
+ #publicProfileView .public-profile-main{
+  display:flex!important;align-items:flex-end!important;gap:14px!important;flex-wrap:wrap!important;
+  padding:0 15px 16px!important;
+ }
+ #publicProfileView .public-profile-avatar{
+  width:clamp(86px,22vw,124px)!important;height:clamp(86px,22vw,124px)!important;
+  object-fit:cover!important;border:4px solid #fffdf6!important;
+  box-shadow:0 0 0 2px #244b82,4px 4px 0 #ff4f9a!important;
+  margin-top:-34px!important;
+ }
+ #publicProfileView .public-profile-heading{flex:1;min-width:150px!important}
+ #publicProfileView .public-profile-heading h1{font-size:clamp(23px,5vw,32px)!important;line-height:1.08!important;margin:5px 0!important;color:#183b70!important}
+ #publicProfileView .public-profile-bio{font-size:14px!important;line-height:1.5!important;color:#43536c!important}
+ #publicProfileView .public-profile-meta{font:11px 'DM Mono',monospace!important;color:#607594!important}
+ #publicProfileView .public-posts-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}
+ #publicProfileView .public-posts-heading h2{color:#183b70!important}
+ #publicProfileView .public-post-list{display:grid;gap:12px}
+ #publicProfileView .public-post{
+  background:#fff!important;border:1px solid #8da1bf!important;border-radius:5px!important;
+  box-shadow:3px 3px 0 #ffdf4355!important;padding:13px!important;
+ }
+ #publicProfileView .public-post:nth-child(3n+2){box-shadow:3px 3px 0 #20b9ad55!important}
+ #publicProfileView .public-post:nth-child(3n){box-shadow:3px 3px 0 #ff4f9a55!important}
+ #publicProfileView .public-post-media{width:100%!important;max-height:65vh!important;object-fit:contain!important;background:#e9eef8!important;border:1px solid #d1dced!important}
+ #publicProfileView .profile-back{margin-bottom:12px!important}
+ #spaceView .avatar.large{width:100px!important;height:100px!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #2868c7,4px 4px 0 #ff4f9a!important}
+ #spaceView label{display:block;margin:12px 0 5px!important;color:#49658d!important;font-weight:700!important}
+ #spaceView #saveProfile{min-height:44px!important}
+ #spaceView #profileStatus{padding:8px 0!important;line-height:1.45!important}
+ #spaceView #myPosts{display:grid;gap:9px}
+ /* Centro de actividad en vez de campana: una chispa/indicador social. */
+ .notification-bell{border:1px solid #6f89ae!important;border-radius:5px!important;
+  background:linear-gradient(#fff,#e8f0fb)!important;color:#2359a6!important;
+  box-shadow:inset 0 1px #fff,2px 2px 0 #ff4f9a55!important}
+ .notification-badge{background:#ff4f9a!important;border-color:#fff!important}
+ .notification-item{border-bottom:1px solid #d9e3f1!important;color:#203b62!important}
+ .notification-item.unread{background:#fff2c6!important}
+ .notification-item .avatar{border:2px solid #6f89ae!important}
+ /* Barra inferior: taskbar de bolsillo, no una cápsula flotante. */
+ @media(max-width:800px){
+  body:has(#app:not(.hidden)){padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  body:has(#app:not(.hidden)) .topin{min-height:54px!important;gap:7px!important}
+  body:has(#app:not(.hidden)) .mobile-dock{
+   left:0!important;right:0!important;bottom:0!important;
+   padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+   border:1px solid #627fa9!important;border-bottom:0!important;border-radius:7px 7px 0 0!important;
+   background:linear-gradient(180deg,#eaf2ff,#cbdcf4)!important;
+   box-shadow:0 -3px 0 #ff4f9a,0 -8px 22px #18365b22!important;
+   grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
+   backdrop-filter:blur(14px)!important;
+  }
+  body:has(#app:not(.hidden)) .mobile-dock button{
+   min-height:48px!important;padding:5px 2px!important;border:1px solid transparent!important;
+   border-radius:4px!important;color:#294a78!important;font-size:10px!important;
+   font-weight:700!important;gap:2px!important;
+  }
+  body:has(#app:not(.hidden)) .mobile-dock button.active{
+   background:linear-gradient(#fff2a6,#ffdc54)!important;border:1px solid #9c7420!important;
+   box-shadow:inset 0 1px #fff,2px 2px 0 #ff4f9a!important;color:#1d3150!important;
+  }
+  body:has(#app:not(.hidden)) .mobile-dock button .dock-icon{font-size:20px!important;line-height:1.1!important}
+  body:has(#app:not(.hidden)) .card{padding:12px!important}
+  #publicProfileView .public-profile-cover{min-height:112px!important}
+  #publicProfileView .public-profile-main{padding:0 11px 13px!important;gap:10px!important}
+  #publicProfileView .public-profile-avatar{margin-top:-27px!important}
+  #publicProfileView .public-profile-main>.row{width:100%!important}
+  #publicProfileView .public-profile-main>button{min-height:40px!important}
+  #publicProfileView .public-post{padding:11px!important}
+  #spaceView .row{align-items:center!important}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  body:has(#app:not(.hidden)) .btn,body:has(#app:not(.hidden)) .nav button{transition:transform .12s ease,box-shadow .12s ease!important}
+  body:has(#app:not(.hidden)) .btn:active,body:has(#app:not(.hidden)) .nav button:active{transform:translateY(1px)!important}
+ }
+ @media(prefers-reduced-motion:reduce){body:has(#app:not(.hidden)) *{transition:none!important;animation:none!important}}
+ `;
+ document.head.appendChild(style);
+})(); 

@@ -346,7 +346,7 @@ async function feed(force=false){
   if(postsResult.error){console.warn('FIRMA: consultando el muro con esquema compatible',msg(postsResult.error));postsResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(50)}
   if(postsResult.error){$('feed').innerHTML='<div class="card"><h2>No pudimos cargar el muro</h2><p class="muted">'+esc(msg(postsResult.error))+'</p><button class="btn primary" id="feedRetry">Reintentar</button></div>';$('feedRetry')?.addEventListener('click',()=>feed(true));return}
   const posts=(postsResult.data||[]).map(p=>({...p,post_type:p.post_type||'note',title:p.title||null,link_url:p.link_url||null,media_type:p.media_type||(p.image_url&&/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(p.image_url)?'video':p.image_url?'image':null)}));
-  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';$('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return}
+  if(!posts.length){$('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones. Cuando alguien comparta algo en FIRMA, vas a poder descubrirlo acá.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';$('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return}
   const postIds=posts.map(p=>p.id),userIds=[...new Set(posts.map(p=>p.user_id))],groupIds=[...new Set(posts.map(p=>p.group_id).filter(Boolean))];
   const [groupsResult,profilesResult,contactResult,commentsResult,sigResult]=await Promise.all([
    groupIds.length?db.from('groups').select('id,name').in('id',groupIds):Promise.resolve({data:[],error:null}),
@@ -355,14 +355,9 @@ async function feed(force=false){
    db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
    db.from('post_signatures').select('post_id,user_id').in('post_id',postIds)
   ]);
-  // El muro personal no es un feed público: solo publicaciones propias,
-  // de contactos aceptados o de comunidades a las que el usuario pertenece.
-  const acceptedContactIds=new Set((contactResult.error?[]:(contactResult.data||[]))
-   .filter(x=>x.status==='accepted')
-   .map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
-  const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
-  const memberGroupIds=new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id));
-  const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedContactIds.has(p.user_id)||(p.group_id&&memberGroupIds.has(p.group_id)));
+  // El muro descubre publicaciones personales de toda la comunidad.
+  // Las publicaciones de grupos siguen dependiendo de la membresía, reforzada por RLS.
+  const visiblePosts=posts;
   if(!visiblePosts.length){
    $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';
    $('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return;

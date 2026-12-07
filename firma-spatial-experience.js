@@ -27,7 +27,6 @@
   document.body.appendChild(root);
   root.querySelectorAll('[data-sx-tab]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.sxTab)));
   root.querySelector('[data-sx-classic]').addEventListener('click',()=>setActive(false));
-  root.querySelector('[data-sx-refresh]').addEventListener('click',()=>loadFeed(true));
   root.querySelector('#sxPublish').addEventListener('click',publish);
   root.addEventListener('click',event=>{
    if(event.target.closest('[data-sx-refresh]')){loadFeed(true);return}

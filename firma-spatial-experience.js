@@ -71,7 +71,7 @@
   const from=feedOffset,to=from+49,fields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
   let personal=feedLegacyNoGroup?await client.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).range(from,to):await client.from('posts').select(fields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to);
   if(personal.error&&!feedLegacyNoGroup){personal=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).range(from,to)}
-  if(personal.error&&!feedLegacyNoGroup){feedLegacyNoGroup=true;personal=await client.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).range(from,to)}
+  if(personal.error&&!feedLegacyNoGroup){feedLegacyNoGroup=true;personal=await client.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).range(from,to)}
   if(personal.error)throw personal.error;
   let groups=[];
   if(feedGroupIds.length&&!feedLegacyNoGroup){let groupResult=await client.from('posts').select(fields).in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(groupResult.error)groupResult=await client.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('group_id',feedGroupIds).order('created_at',{ascending:false}).range(from,to);if(!groupResult.error)groups=groupResult.data||[];else console.warn('FIRMA spatial group posts:',groupResult.error)}

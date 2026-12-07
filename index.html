@@ -355,9 +355,11 @@ async function feed(force=false){
    db.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}),
    db.from('post_signatures').select('post_id,user_id').in('post_id',postIds)
   ]);
-  // El muro descubre publicaciones personales de toda la comunidad.
-  // Las publicaciones de grupos siguen dependiendo de la membresía, reforzada por RLS.
-  const visiblePosts=posts;
+  // El muro descubre todas las publicaciones personales.
+  // Las publicaciones de grupos solo se muestran a sus miembros.
+  const membershipResult=await db.from('group_members').select('group_id').eq('user_id',user.id);
+  const memberGroupIds=new Set(membershipResult.error?[]:(membershipResult.data||[]).map(x=>x.group_id));
+  const visiblePosts=posts.filter(p=>!p.group_id||memberGroupIds.has(p.group_id));
   if(!visiblePosts.length){
    $('feed').innerHTML='<div class="card"><h2>Tu lugar empieza acá.</h2><p class="muted">Todavía no hay publicaciones de tus contactos o comunidades. Buscá personas, aceptá contactos o sumate a un grupo para construir tu muro.</p><button class="btn primary" id="wallFindPeople" type="button">Buscar personas</button></div>';
    $('wallFindPeople').onclick=()=>go('people');feedLoadedAt=Date.now();return;

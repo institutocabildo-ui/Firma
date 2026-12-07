@@ -30,6 +30,7 @@
   root.querySelector('[data-sx-refresh]').addEventListener('click',()=>loadFeed(true));
   root.querySelector('#sxPublish').addEventListener('click',publish);
   root.addEventListener('click',event=>{
+   if(event.target.closest('[data-sx-refresh]')){loadFeed(true);return}
    const profileButton=event.target.closest('[data-sx-profile]');if(profileButton){openProfile(profileButton.dataset.sxProfile);return}
    const sign=event.target.closest('[data-sx-sign]');if(sign){toggleSignature(sign.dataset.sxSign,sign);return}
    const comment=event.target.closest('[data-sx-comment]');if(comment){const id=comment.dataset.sxComment,input=root.querySelector('[data-sx-comment-input="'+id+'"]');if(input)sendComment(id,input,comment)}

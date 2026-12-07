@@ -210,7 +210,7 @@
    const [sig,contacts]=await Promise.allSettled([client.from('post_signatures').select('id',{count:'exact',head:true}).eq('user_id',profileId),client.from('contacts').select('id',{count:'exact',head:true}).or('requester_id.eq.'+profileId+',recipient_id.eq.'+profileId).eq('status','accepted')]);
    const signatureCount=sig.status==='fulfilled'&&!sig.value.error?(sig.value.count||0):0,contactCount=contacts.status==='fulfilled'&&!contacts.value.error?(contacts.value.count||0):0;
    const photo=person.avatar_url||fallback(person.display_name),own=profileId===me.id;
-    const cover=posts.find(p=>p.image_url)?.image_url||photo,photos=posts.filter(p=>p.image_url&&p.media_type!=='video');
+    const cover=posts.find(p=>p.image_url&&p.media_type!=='video')?.image_url||photo,photos=posts.filter(p=>p.image_url&&p.media_type!=='video');
    const facts=[['AHORA',person.world_status],['ESCUCHANDO',person.world_listening],['MIRANDO',person.world_watching],['HACIENDO',person.world_doing],['ME GUSTA',person.world_liking]].filter(x=>x[1]);
    const shuffled=[...posts];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
    profileRevealItems=[...shuffled.map(post=>({post,video:post.media_type==='video'||/\\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),kicker:'ARCHIVO PERSONAL',title:post.title||post.body?.slice(0,70)||'Una publicación',body:post.body||'Una pieza de su identidad.'})),...facts.map(f=>({kicker:'IDENTIDAD / '+f[0],title:f[0],body:f[1]}))];

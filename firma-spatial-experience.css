@@ -570,3 +570,17 @@ body.firma-spatial-active{background:#3155a5!important;color:#fffaf1!important}
 #firmaSpatialExperience #sxProfile{
  touch-action:pan-y;
 }
+
+
+/* FIRMA — comentarios compactos y fondos de identidad */
+#firmaSpatialExperience .sx-float-comments{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(86%,420px)}
+#firmaSpatialExperience .sx-float-comment{display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;padding:5px 9px 5px 5px;border:1px solid rgba(255,248,231,.28);border-radius:999px;background:rgba(18,34,78,.58);box-shadow:0 4px 16px rgba(9,19,52,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#firmaSpatialExperience .sx-float-comment img{width:19px;height:19px;flex:0 0 19px;border-radius:50%;object-fit:cover}
+#firmaSpatialExperience .sx-float-comment span{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap}
+#firmaSpatialExperience .sx-float-comment strong{font-size:9px;line-height:1.2;flex:none}
+#firmaSpatialExperience .sx-float-comment small{font-size:10px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px;color:#fff}
+#firmaSpatialExperience .sx-profile-portrait{isolation:isolate}
+#firmaSpatialExperience .sx-profile-portrait:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--sx-wall-bg);background-size:cover;background-position:center;opacity:.5;filter:saturate(.82)}
+#firmaSpatialExperience .sx-profile-cover-image{object-fit:cover}
+#firmaSpatialExperience .sx-profile-identity-meta{flex-wrap:wrap}
+@media(max-width:700px){#firmaSpatialExperience .sx-float-comment small{max-width:155px}}

@@ -513,3 +513,70 @@
  `;
  document.head.appendChild(style);
 })();
+
+
+/* FIRMA 2.1 — vintage social UX with contemporary interaction affordances.
+   Additive presentation only: no schema, auth, chat or data mutation. */
+(()=>{'use strict';
+ if(document.getElementById('firma-vintage-modern-21'))return;
+ const css=document.createElement('style');css.id='firma-vintage-modern-21';
+ css.textContent=`
+ :root{
+  --fv-ink:#211d1b;--fv-paper:#fff9ed;--fv-pink:#ff3f91;--fv-yellow:#ffe12f;
+  --fv-blue:#315cff;--fv-teal:#21b9a7;--fv-orange:#ff7138;--fv-violet:#9a63ff;
+ }
+ /* Navegación con la familiaridad de los portales sociales clásicos. */
+ body:has(#homeView:not(.hidden)) .nav,
+ body:has(#homeView:not(.hidden)) .sidebar{
+  background:rgba(255,249,237,.94)!important;border:1.5px solid var(--fv-ink)!important;
+  box-shadow:4px 5px 0 rgba(255,63,145,.28)!important;border-radius:6px!important;
+ }
+ body:has(#homeView:not(.hidden)) .nav button{
+  min-height:40px!important;text-align:left!important;transition:transform .14s ease,box-shadow .14s ease!important;
+ }
+ body:has(#homeView:not(.hidden)) .nav button:hover{
+  transform:translate(2px,-1px) rotate(-.5deg)!important;box-shadow:3px 4px 0 var(--fv-pink)!important;
+ }
+ /* Tarjetas de perfiles y directorios: aspecto de fichas/álbum de comunidad. */
+ #publicProfileView .public-profile-hero,
+ #spaceView .profile-card,
+ #contactsView .contact-card,
+ #groupsView .group-card,
+ #groupsView .community-card{
+  background:#fff9ed!important;border:1.5px solid var(--fv-ink)!important;
+  border-radius:5px!important;box-shadow:4px 4px 0 rgba(49,92,255,.22)!important;
+ }
+ #publicProfileView button,#spaceView button,#contactsView button,#groupsView button{
+  transition:transform .14s ease,box-shadow .14s ease!important;
+ }
+ #publicProfileView button:hover,#spaceView button:hover,#contactsView button:hover,#groupsView button:hover{
+  transform:translateY(-1px)!important;box-shadow:2px 3px 0 rgba(255,63,145,.35)!important;
+ }
+ /* Barra de actividad: estados visuales de app moderna, sin convertirla en feed algorítmico. */
+ #homeView .firma-action-starters{scrollbar-width:thin;scrollbar-color:#ff3f91 #f5eadb}
+ #homeView .firma-action-starters button{white-space:nowrap!important}
+ #homeView #feed img{max-width:100%;object-fit:cover}
+ /* Chat actual: lo conservamos y lo hacemos sentir parte del mismo sistema. */
+ .firma-mini-chat,.mini-chat-panel,#miniChatPanel{
+  border:1.5px solid var(--fv-ink)!important;border-radius:7px!important;
+  box-shadow:5px 6px 0 rgba(255,63,145,.32)!important;
+  background:#fff9ed!important;
+ }
+ .firma-mini-chat button,.mini-chat-panel button,#miniChatPanel button{
+  border-radius:4px!important;
+ }
+ /* Feedback de interacción: foco visible, accesible, sin animación excesiva. */
+ body:has(#homeView:not(.hidden)) button:focus-visible,
+ body:has(#homeView:not(.hidden)) a:focus-visible,
+ body:has(#homeView:not(.hidden)) input:focus-visible,
+ body:has(#homeView:not(.hidden)) textarea:focus-visible{
+  outline:3px solid var(--fv-blue)!important;outline-offset:2px!important;
+ }
+ @media(prefers-reduced-motion:reduce){
+  body:has(#homeView:not(.hidden)) *,#publicProfileView *,#groupsView *,#contactsView *{
+   scroll-behavior:auto!important;transition:none!important;animation:none!important;
+  }
+ }
+ `;
+ document.head.appendChild(css);
+})();

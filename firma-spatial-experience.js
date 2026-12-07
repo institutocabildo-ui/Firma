@@ -95,7 +95,7 @@
   feedData=[...feedData,...fresh].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
   feedHasMore=(personal.data||[]).length===50||groups.length===50;feedOffset+=50;
   const ids=[...new Set(fresh.map(x=>x.user_id).filter(Boolean))];
-  if(ids.length){let profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking').in('id',ids);if(profiles.error)profiles=await client.from('profiles').select('id,display_name,avatar_url').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p)}
+  if(ids.length){let profiles=await client.from('profiles').select('id,display_name,bio,avatar_url,world_status,world_listening,world_watching,world_doing,world_liking,is_bot').in('id',ids);if(profiles.error)profiles=await client.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',ids);if(!profiles.error)(profiles.data||[]).forEach(p=>profileCache[p.id]=p)}
   const postIds=fresh.map(x=>x.id);
   if(postIds.length){
    const [sig,comments]=await Promise.all([client.from('post_signatures').select('post_id,user_id').in('post_id',postIds),client.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(300)]);
@@ -103,7 +103,7 @@
    fresh.forEach(p=>{p._signatures=signatures.filter(x=>x.post_id===p.id);p._comments=threads.filter(x=>x.post_id===p.id)});
    if(sig.error||comments.error)console.warn('FIRMA spatial secondary feed data:',sig.error||comments.error);
    const commenterIds=[...new Set(threads.map(x=>x.user_id).filter(Boolean))].filter(id=>!profileCache[id]);
-   if(commenterIds.length){const c=await client.from('profiles').select('id,display_name,avatar_url').in('id',commenterIds);if(!c.error)(c.data||[]).forEach(p=>profileCache[p.id]=p)}
+   if(commenterIds.length){const c=await client.from('profiles').select('id,display_name,avatar_url,is_bot').in('id',commenterIds);if(!c.error)(c.data||[]).forEach(p=>profileCache[p.id]=p)}
   }
  }
  async function loadMoreFeed(){
@@ -113,9 +113,7 @@
  }
  function renderFeed(){
   const host=$('sxFeed');if(!host)return;
-  const botPosts=botProfiles.flatMap(bot=>(bot.posts||[]).map(post=>({...post,id:'botpost:'+post.id,user_id:bot.id,bot_post:true,created_at:'2026-01-01T00:00:00.000Z',post_type:post.media_type==='video'?'video':post.media_type==='music'?'music':'photo',_comments:[],_signatures:[]})));
-  botProfiles.forEach(bot=>{profileCache[bot.id]=bot});
-  const visiblePosts=[...botPosts,...feedData];
+  const visiblePosts=feedData.filter(post=>profileCache[post.user_id]&&profileCache[post.user_id].is_bot!==true);
   if(!visiblePosts.length){host.innerHTML='<div class="sx-empty"><div><div class="sx-empty-mark">◈</div><h2>Tu universo empieza acá.</h2><p>Cuando vos y tu comunidad publiquen, las ideas van a aparecer en este espacio.</p><button class="sx-action primary" data-sx-tab="create">Crear primera publicación</button></div></div>';host.querySelector('[data-sx-tab="create"]')?.addEventListener('click',()=>navigate('create'));return}
   host.innerHTML=visiblePosts.map((post,i)=>{
    const p=profileCache[post.user_id]||{},name=p.display_name||'Usuario FIRMA',avatar=p.avatar_url||fallback(name),video=post.media_type==='video'||/\.(mp4|webm|mov|m4v|3gp|3g2|ogv)(?:[?#]|$)/i.test(post.image_url||''),media=post.media_type==='video'&&!post.image_url?'<a class="sx-video-link-card" href="'+esc(post.link_url||'#')+'" target="_blank" rel="noopener noreferrer"><strong>VIDEO / CURADURÍA FIRMA</strong><small>Ver recomendación ↗</small></a>':post.image_url?(video?'<video class="sx-post-media" src="'+esc(post.image_url)+'" playsinline controls preload="metadata"></video>':'<img class="sx-post-media" src="'+esc(post.image_url)+'" alt="" loading="lazy" decoding="async">'):'<div class="sx-post-no-media"></div>';

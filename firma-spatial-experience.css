@@ -332,3 +332,17 @@ body.sx-zoom-open{overflow:hidden!important}
 .sx-profile-photo-empty{padding:18px;border:1px dashed #91e8ef55;border-radius:16px;background:linear-gradient(135deg,#102b40,#151e36);color:#c7e2ee;font-size:12px;line-height:1.6}
 .sx-profile-portrait:has(.sx-profile-cover-image[src^="data:image/svg+xml"]){background:radial-gradient(circle at 70% 25%,#315c7a,#11192c 58%,#080d18)}
 @media(max-width:700px){.sx-music-post,.sx-video-link-card{min-height:128px;padding:17px}.sx-media-link{font-size:12px}}
+
+
+/* FIRMA 5.0 — inline identity editor; never leave the spatial experience */
+.sx-edit-panel{margin:18px 0;padding:clamp(16px,3vw,24px);border:1px solid #79dfff44;border-radius:22px;background:linear-gradient(145deg,#102943f2,#10192ff5);box-shadow:0 18px 55px #0005;backdrop-filter:blur(18px)}
+.sx-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.sx-edit-head h2{margin:5px 0;font-size:clamp(20px,4vw,28px);color:#f3fbff}
+.sx-edit-head p{margin:0;color:#a9c4d8;font-size:12px}
+.sx-edit-field{display:block;margin:12px 0;color:#bce6f5;font:10px 'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase}
+.sx-edit-field input,.sx-edit-field textarea{display:block;width:100%;margin-top:7px;padding:12px 13px;border:1px solid #7bc8e644;border-radius:12px;background:#061526;color:#f5fbff;font:14px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;outline:none}
+.sx-edit-field input:focus,.sx-edit-field textarea:focus{border-color:#73dfff;box-shadow:0 0 0 3px #73dfff22}
+.sx-edit-field textarea{resize:vertical;min-height:86px}
+.sx-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.sx-edit-status{color:#bce6f5;font-size:12px}
+@media(max-width:520px){.sx-edit-panel{padding:14px;border-radius:17px}.sx-edit-head{gap:8px}.sx-edit-actions{align-items:stretch;flex-direction:column}.sx-edit-actions button{width:100%}}

@@ -321,3 +321,21 @@ body{background:radial-gradient(ellipse at 50% -15%,#123b63 0,#071b31 48%,#06142
 .profile-live-mosaic i:nth-child(2){background:linear-gradient(145deg,#17608c,#0b2038)}.profile-live-mosaic i:nth-child(3){background:linear-gradient(145deg,#12375d,#0b2038)}
 .profile-posts-editor{margin-top:14px}
 @media(max-width:800px){.profile-studio-head{grid-template-columns:1fr;gap:10px}.profile-studio-head h1{font-size:26px}.profile-studio-grid{grid-template-columns:1fr}.profile-studio-preview-wrap{position:static;grid-row:1}.profile-studio-section{padding:15px}.profile-save-dock{bottom:calc(82px + env(safe-area-inset-bottom));align-items:stretch;flex-direction:column}.profile-save-dock .btn{width:100%}}
+
+
+/* FIRMA — people search: readable results on narrow screens */
+.people-search-state{display:flex;flex-direction:column;gap:6px;padding:18px 4px;color:var(--muted);line-height:1.5}
+.people-search-state strong{color:var(--paper)}
+#peopleResults[aria-busy="true"]{opacity:.8}
+.personCard{min-width:0;flex-wrap:wrap}
+.personCard .personInfo{overflow-wrap:anywhere}
+.personCard .profile-link{max-width:100%;overflow-wrap:anywhere}
+.personCard>button{flex:0 0 auto}
+@media(max-width:560px){
+ #peopleResults .personCard{display:grid;grid-template-columns:52px minmax(0,1fr);gap:9px 11px;padding:14px 0}
+ #peopleResults .personCard>.avatar{width:52px;height:52px;grid-column:1;grid-row:1}
+ #peopleResults .personCard>.personInfo{grid-column:2;grid-row:1}
+ #peopleResults .personCard>button{font-size:12px;padding:8px 11px;white-space:normal}
+ #peopleResults .personCard>button[data-add-contact]{grid-column:1/2}
+ #peopleResults .personCard>button[data-private]{grid-column:2/3;justify-self:start}
+}

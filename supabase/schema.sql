@@ -5,6 +5,11 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Nuevo usuario',
   bio text not null default '',
+  world_status text not null default '',
+  world_listening text not null default '',
+  world_watching text not null default '',
+  world_doing text not null default '',
+  world_liking text not null default '',
   created_at timestamptz not null default now()
 );
 create table if not exists public.posts (

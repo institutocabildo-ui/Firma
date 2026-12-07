@@ -542,3 +542,21 @@ body.firma-spatial-active{background:#3155a5!important;color:#fffaf1!important}
  .sx-post-text-only .sx-post-title{font-size:16px}
  .sx-post-text-only .sx-post-body{font-size:12px}
 }
+
+
+/* FIRMA: navegación espacial simple, sin botonera fija */
+#firmaSpatialExperience .sx-bottom{display:none!important}
+#firmaSpatialExperience .sx-shell{padding-bottom:env(safe-area-inset-bottom)}
+#firmaSpatialExperience .sx-main{position:relative;touch-action:pan-y}
+#firmaSpatialExperience .sx-feed-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 5px 9px;flex:none}
+#firmaSpatialExperience .sx-current-space{font:700 9px/1.2 'DM Mono',monospace;letter-spacing:2.2px;color:rgba(239,246,255,.72)}
+#firmaSpatialExperience .sx-more-publish{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,246,224,.36);border-radius:999px;padding:7px 12px;background:rgba(30,54,113,.28);color:#fff8e9;font:600 11px system-ui,sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#firmaSpatialExperience .sx-more-publish:first-letter{font-size:16px}
+#firmaSpatialExperience .sx-create-view{position:absolute;inset:0;z-index:4;background:rgba(28,49,103,.93);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:clamp(14px,3vh,30px);border-radius:18px}
+#firmaSpatialExperience .sx-create-view .sx-intro{margin-top:4px}
+#firmaSpatialExperience .sx-create-view .sx-create-panel{width:100%;max-height:100%;overflow:auto}
+@media(max-width:700px){
+ #firmaSpatialExperience .sx-feed-tools{padding:0 3px 7px}
+ #firmaSpatialExperience .sx-more-publish{padding:6px 10px;font-size:10px}
+ #firmaSpatialExperience .sx-create-view{padding:10px;border-radius:14px}
+}

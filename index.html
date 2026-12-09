@@ -135,21 +135,14 @@ body{background:linear-gradient(180deg,#fffaf5 0,#f7f5f1 360px)!important;color:
 @media(max-width:800px){.layout{padding-top:12px;padding-bottom:18px}}
  .post-title{margin:10px 0 5px;font-size:22px;line-height:1.2;letter-spacing:-.4px}.post-external-link{display:inline-flex;margin-top:5px;color:#72baff;font-weight:600;text-decoration:none}.post-external-link:hover{text-decoration:underline}#groupPostBody{min-height:76px}
 
-/* Comunidad destacada y asistentes automáticos, visibles exclusivamente en el muro */
+/* Comunidad destacada del muro */
 .firma-wall-tools{display:grid;gap:12px;margin:0 0 14px}
 .surf-community-card{background:linear-gradient(125deg,#fff8f1,#fff)!important;border-color:#f0dfd2!important}
-.wall-bot-card{background:#fff!important;border-color:#e9e3da!important}
-.wall-bot-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.wall-bot-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff0e7;font-size:22px;flex:none}
-.wall-bot-label{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#b95e31}
-.wall-bot-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.wall-bot-choices button{border:1px solid #eee0d4;background:#fff8f3;color:#98502e;border-radius:999px;padding:7px 11px;font-size:12px}
-.wall-bot-choices button.primary{background:#e87942!important;color:#fff!important;border-color:#e87942!important}
-.wall-bot-answer{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f8f6f2;color:#4d4a43;font-size:13px;line-height:1.55;min-height:38px}
 .surf-community-card .btn{white-space:nowrap}
 @media(min-width:700px){.firma-wall-tools{grid-template-columns:1fr 1.15fr;align-items:stretch}}
 
-.wall-bot-comment{background:#fff8f3;border:1px solid #f0e3d8;border-radius:10px;padding:9px 11px;margin-top:8px;color:#5d4b40}.wall-bot-comment strong{color:#b95e31!important}.wall-bot-comment .wall-bot-label{display:block;margin-top:4px;font-size:9px}
+
+.profile-bot-disclosure{display:inline-flex;align-items:center;margin:5px 0 2px;padding:5px 8px;border:1px solid #d7c5a7;border-radius:999px;background:#f7f1e5;color:#68502c;font:10px 'DM Mono',monospace;letter-spacing:.6px}
 
 /* Header account control: visible on desktop and mobile */
 .logout-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px!important;border-color:#efded2!important;background:#fff8f3!important;color:#a64e2d!important;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
@@ -437,7 +430,10 @@ async function feed(force=false){
    const contactResult=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
    if(contactResult.error)console.warn('FIRMA feed contacts:',msg(contactResult.error));
    const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
-   const personalUserIds=[user.id,...acceptedFriendIds];
+   const botProfilesResult=await db.from('profiles').select('id').eq('is_bot',true).limit(100);
+    const botUserIds=botProfilesResult.error?[]:(botProfilesResult.data||[]).map(p=>p.id).filter(Boolean);
+    if(botProfilesResult.error)console.warn('FIRMA bot profiles:',msg(botProfilesResult.error));
+    const personalUserIds=[...new Set([user.id,...acceptedFriendIds,...botUserIds])];
    const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
    let personalResult=await db.from('posts').select(fullFields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
    if(personalResult.error){
@@ -475,7 +471,7 @@ async function feed(force=false){
    const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
-   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id));
+   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedFriendIds.has(p.user_id)||botUserIds.includes(p.user_id)||Boolean(p.group_id));
    const friendIds=[...acceptedFriendIds];
    let circleProfiles=[];
    if(friendIds.length){
@@ -713,7 +709,7 @@ async function showPublicProfile(profileId,back='people'){
   });
   const publishTile=own?'<button class="profile-publish-tile" id="profileFirstPost" type="button"><span class="profile-publish-plus">＋</span><strong>Publicar</strong><small>Compartí una foto, una idea o un momento</small></button>':'';
   const emptyTile='<div class="profile-empty"><div class="profile-empty-icon">▧</div><h2>Este espacio todavía está vacío</h2><p class="muted">'+(own?'Cuando publiques tu primera foto o idea, va a aparecer acá.':'Todavía no compartió publicaciones. Volvé más adelante.')+'</p></div>';
-  host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover"></div><div class="public-profile-main"><img class="avatar public-profile-avatar" src="'+esc(avatar)+'" alt="Foto de '+esc(person.display_name)+'"><div class="public-profile-heading"><div class="eyebrow">ESPACIO PERSONAL</div><h1>'+esc(person.display_name||'Usuario FIRMA')+'</h1>'+(person.bio?'<p class="public-profile-bio">'+esc(person.bio)+'</p>':'')+'<div class="public-profile-meta">'+items.length+' '+(items.length===1?'publicación':'publicaciones')+(created?' · En FIRMA desde '+esc(created):'')+'</div></div>'+(own?'<button class="btn primary" id="editMyProfile">Editar perfil</button>':'<div class="row"><button class="btn primary profile-private-sign" id="profileAddContact">＋ Agregar contacto</button><button class="btn" id="profilePrivateSign">✍ Firma privada</button></div>')+'</div></section><section class="world-hero"><div class="eyebrow">MI MUNDO / AHORA</div><div class="world-status">'+esc(person.world_status||'Todavía no compartió su estado.')+'</div><div class="world-facts">'+(person.world_listening?'<div class="world-fact"><strong>🎧 ESCUCHANDO</strong>'+esc(person.world_listening)+'</div>':'')+(person.world_watching?'<div class="world-fact"><strong>🎬 MIRANDO</strong>'+esc(person.world_watching)+'</div>':'')+(person.world_doing?'<div class="world-fact"><strong>⚡ HACIENDO</strong>'+esc(person.world_doing)+'</div>':'')+(person.world_liking?'<div class="world-fact"><strong>♥ ME GUSTA</strong>'+esc(person.world_liking)+'</div>':'')+'</div></section><section class="world-progress"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">PROGRESIÓN FIRMA</div><strong>Nivel '+level+'</strong></div><strong>'+xp+' XP</strong></div><div class="world-progress-track"><div class="world-progress-fill" style="width:'+levelPercent+'%"></div></div><div class="small muted">'+levelProgress+' / 50 XP para el próximo nivel · '+items.length+' publicaciones · '+friendCount+' amigos · '+signatureCount+' firmas</div><div class="world-badges">'+badges.map(b=>'<span class="world-badge '+(b.earned?'':'locked')+'">'+(b.earned?b.icon:'◇')+' '+b.name+(b.earned?'':' · bloqueada')+'</span>').join('')+'</div></section><div class="public-posts-heading"><div><div class="eyebrow">EL ARCHIVO</div><h2>Publicaciones</h2></div><span class="small muted">Fotos, ideas y momentos</span></div><div class="profile-post-grid">'+(own?postTiles.slice(0,3).join('')+publishTile+postTiles.slice(3).join(''):postTiles.join('')||emptyTile)+'</div>';
+  host.innerHTML='<button class="btn profile-back" id="profileBack">← '+backLabel+'</button><section class="public-profile-hero"><div class="public-profile-cover"></div><div class="public-profile-main"><img class="avatar public-profile-avatar" src="'+esc(avatar)+'" alt="Foto de '+esc(person.display_name)+'"><div class="public-profile-heading"><div class="eyebrow">ESPACIO PERSONAL</div><h1>'+esc(person.display_name||'Usuario FIRMA')+'</h1>'+(person.is_bot===true?'<span class="profile-bot-disclosure">CUENTA AUTOMATIZADA</span>':'')+(person.bio?'<p class="public-profile-bio">'+esc(person.bio)+'</p>':'')+'<div class="public-profile-meta">'+items.length+' '+(items.length===1?'publicación':'publicaciones')+(created?' · En FIRMA desde '+esc(created):'')+'</div></div>'+(own?'<button class="btn primary" id="editMyProfile">Editar perfil</button>':'<div class="row"><button class="btn primary profile-private-sign" id="profileAddContact">＋ Agregar contacto</button><button class="btn" id="profilePrivateSign">✍ Firma privada</button></div>')+'</div></section><section class="world-hero"><div class="eyebrow">MI MUNDO / AHORA</div><div class="world-status">'+esc(person.world_status||'Todavía no compartió su estado.')+'</div><div class="world-facts">'+(person.world_listening?'<div class="world-fact"><strong>🎧 ESCUCHANDO</strong>'+esc(person.world_listening)+'</div>':'')+(person.world_watching?'<div class="world-fact"><strong>🎬 MIRANDO</strong>'+esc(person.world_watching)+'</div>':'')+(person.world_doing?'<div class="world-fact"><strong>⚡ HACIENDO</strong>'+esc(person.world_doing)+'</div>':'')+(person.world_liking?'<div class="world-fact"><strong>♥ ME GUSTA</strong>'+esc(person.world_liking)+'</div>':'')+'</div></section><section class="world-progress"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">PROGRESIÓN FIRMA</div><strong>Nivel '+level+'</strong></div><strong>'+xp+' XP</strong></div><div class="world-progress-track"><div class="world-progress-fill" style="width:'+levelPercent+'%"></div></div><div class="small muted">'+levelProgress+' / 50 XP para el próximo nivel · '+items.length+' publicaciones · '+friendCount+' amigos · '+signatureCount+' firmas</div><div class="world-badges">'+badges.map(b=>'<span class="world-badge '+(b.earned?'':'locked')+'">'+(b.earned?b.icon:'◇')+' '+b.name+(b.earned?'':' · bloqueada')+'</span>').join('')+'</div></section><div class="public-posts-heading"><div><div class="eyebrow">EL ARCHIVO</div><h2>Publicaciones</h2></div><span class="small muted">Fotos, ideas y momentos</span></div><div class="profile-post-grid">'+(own?postTiles.slice(0,3).join('')+publishTile+postTiles.slice(3).join(''):postTiles.join('')||emptyTile)+'</div>';
   $('profileBack').onclick=()=>go(back);
   if(own&&$('profileFirstPost'))$('profileFirstPost').onclick=()=>{go('home');setTimeout(()=>$('postText')?.focus(),80)};
   if(own&&$('editMyProfile'))$('editMyProfile').onclick=()=>go('space');

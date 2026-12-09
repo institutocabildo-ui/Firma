@@ -35,13 +35,14 @@ El bucket `post-media` está configurado como público para permitir la reproduc
    - `20261206_direct_messages.sql` — mensajes directos.
    - `20261206_group_friend_invites.sql` — invitaciones de contactos aceptados a grupos.
    - `20261206_my_world_profile.sql` — campos de estado e identidad del perfil.
-   - `20261207_friend_wall_privacy.sql` — política de lectura del muro limitada a publicaciones propias, contactos aceptados y grupos donde participa la persona.
+   - `20261207_friend_wall_privacy.sql` — política inicial del muro limitado a publicaciones propias, contactos aceptados y grupos donde participa la persona.
+   - `20261208_public_discovery_wall.sql` — política aprobada para FIRMA: todas las publicaciones personales son visibles para cualquier usuario autenticado; las publicaciones de grupos siguen limitadas a sus miembros.
 
 4. En proyectos existentes donde falte el bucket o sus políticas, revisá y ejecutá `supabase/media-upload-upgrade.sql`; crea el bucket `post-media` y sus permisos de carga/lectura/borrado.
-5. Revisá cada SQL antes de ejecutarlo y hacelo primero en un proyecto de prueba. Tomá un respaldo antes de modificar una base con usuarios.
-6. No ejecutes `20261208_public_discovery_wall.sql` sin decidir expresamente el modelo de privacidad: esa migración cambia la política para que todas las publicaciones personales sean visibles para cualquier usuario autenticado, no solo para contactos aceptados. Es una decisión de producto y privacidad, no una simple optimización.
+5. Ejecutá `20261208_public_discovery_wall.sql` después de las migraciones anteriores para activar el muro de descubrimiento. Los comentarios y firmas públicas siguen sujetos a que la publicación padre sea visible. Los mensajes privados no se vuelven públicos.
+6. Revisá cada SQL y ejecutalo primero en un proyecto de prueba. Tomá un respaldo antes de modificar una base con usuarios.
 
-Las migraciones no se ejecutan automáticamente desde el navegador.
+Las migraciones no se ejecutan automáticamente desde el navegador. El código de la app ya está preparado para mostrar el muro público, pero la visibilidad entre cuentas depende de que esta migración quede aplicada en el proyecto Supabase conectado.
 
 ## Configuración
 

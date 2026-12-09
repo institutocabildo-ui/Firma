@@ -602,8 +602,8 @@ $('publish').onclick=async()=>{
     const token=session.data.session?.access_token;
     if(!token)throw new Error('session expired');
     if(!window.tus?.Upload){
-     say('Subiendo foto…');
-     const fallback=await timed(db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false}),90000,'timeout');
+     say('Subiendo '+(file.type.startsWith('video/')?'video':'foto')+'…');
+     const fallback=await timed(db.storage.from('post-media').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false}),180000,'timeout');
      if(fallback.error)throw fallback.error;
     }else{
      say('Preparando la foto…');

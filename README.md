@@ -1,6 +1,6 @@
 # FIRMA!
 
-FIRMA es una red social mobile-first centrada en perfiles, publicaciones y círculos de amigos. La interfaz actual usa una estética tecnológica azul, con muro social, búsqueda de personas, comunidades y una experiencia espacial opcional.
+FIRMA es una red social mobile-first para creadores: viajes, videos, fotos, ideas, blogs y comunidades. Su identidad visual combina azul tinta, papel cálido y naranja quemado. El muro, los perfiles y las publicaciones son el centro de la experiencia.
 
 ## Funciones actuales del frontend
 
@@ -13,13 +13,16 @@ FIRMA es una red social mobile-first centrada en perfiles, publicaciones y círc
 - Solicitudes y aceptación de contactos.
 - Comunidades y publicaciones asociadas a grupos.
 - Comentarios, firmas públicas y correspondencia privada.
-- Experiencia espacial con navegación y perfiles propios.
 
 ## Estado del proyecto
 
 El código de frontend está en evolución y **todavía no debe considerarse listo para producción**. La integración visual no demuestra por sí sola que los flujos funcionen contra una base real. Antes de abrirlo al público hay que aplicar y verificar las migraciones necesarias en Supabase, probar dos o más cuentas reales, validar las políticas RLS y comprobar cargas de imágenes y videos.
 
-No se deben presentar personajes automatizados ni interacciones de demostración como actividad de personas reales.
+No se deben presentar personajes automatizados ni interacciones de demostración como actividad de personas reales. Los módulos experimentales 3D y FIRMA LAB no se cargan en la experiencia principal.
+
+La carga de videos actual publica el archivo en FIRMA mediante Supabase Storage. **Todavía no existe publicación automática en YouTube**: para eso hace falta integrar OAuth/API de YouTube y que el creador autorice su canal. Hasta entonces, el video se publica por separado en YouTube y se puede compartir su enlace en FIRMA.
+
+El bucket `post-media` está configurado como público para permitir la reproducción directa de fotos y videos. Por eso, los archivos multimedia deben tratarse como contenido público: no subir material que deba permanecer privado.
 
 ## Supabase: instalación y migraciones
 
@@ -34,8 +37,9 @@ No se deben presentar personajes automatizados ni interacciones de demostración
    - `20261206_my_world_profile.sql` — campos de estado e identidad del perfil.
    - `20261207_friend_wall_privacy.sql` — política de lectura del muro limitada a publicaciones propias, contactos aceptados y grupos donde participa la persona.
 
-4. Revisá cada SQL antes de ejecutarlo y hacelo primero en un proyecto de prueba. Tomá un respaldo antes de modificar una base con usuarios.
-5. No ejecutes `20261208_public_discovery_wall.sql` sin decidir expresamente el modelo de privacidad: esa migración cambia la política para que todas las publicaciones personales sean visibles para cualquier usuario autenticado, no solo para contactos aceptados. Es una decisión de producto y privacidad, no una simple optimización.
+4. En proyectos existentes donde falte el bucket o sus políticas, revisá y ejecutá `supabase/media-upload-upgrade.sql`; crea el bucket `post-media` y sus permisos de carga/lectura/borrado.
+5. Revisá cada SQL antes de ejecutarlo y hacelo primero en un proyecto de prueba. Tomá un respaldo antes de modificar una base con usuarios.
+6. No ejecutes `20261208_public_discovery_wall.sql` sin decidir expresamente el modelo de privacidad: esa migración cambia la política para que todas las publicaciones personales sean visibles para cualquier usuario autenticado, no solo para contactos aceptados. Es una decisión de producto y privacidad, no una simple optimización.
 
 Las migraciones no se ejecutan automáticamente desde el navegador.
 
@@ -75,8 +79,6 @@ Conectá el repositorio `institutocabildo-ui/Firma` en Vercel y elegí la rama q
 
 - `index.html`: interfaz principal y flujos sociales.
 - `firma-tech.css`: tema visual y ajustes responsive.
-- `firma-spatial-experience.js` / `firma-spatial-experience.css`: experiencia espacial.
-- `firma-world.js` / `firma-world.css`: escena 3D.
 - `config.js`: configuración pública de Supabase.
 - `supabase/schema.sql` y `supabase/migrations/`: esquema, políticas y migraciones.
 - `sw.js`: caché de la aplicación instalable.

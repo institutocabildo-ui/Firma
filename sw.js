@@ -1,4 +1,4 @@
-const CACHE_NAME = 'firma-shell-pages-v27';
+const CACHE_NAME = 'firma-shell-pages-v28';
 const BASE = new URL(self.registration.scope).pathname;
 const APP_SHELL = [BASE, BASE + 'index.html', BASE + 'manifest.webmanifest', BASE + 'icon.svg'];
 self.addEventListener('install', event => {

@@ -46,12 +46,9 @@ Las migraciones no se ejecutan automáticamente desde el navegador. El código d
 
 ## Configuración
 
-Editá `config.js` y completá:
+El archivo `config.js` ya apunta al proyecto Supabase configurado para esta app y usa una clave pública `publishable`. Si cambiás de proyecto, reemplazá esos dos valores por el Project URL y la clave pública del nuevo proyecto.
 
-- `PEGAR_SUPABASE_PROJECT_URL` con el Project URL.
-- `PEGAR_SUPABASE_ANON_PUBLIC_KEY` con la clave anon/public.
-
-La clave anon/public puede estar en el frontend; la protección de datos depende de políticas RLS correctas. **Nunca** publiques una clave `service_role`.
+La clave pública puede estar en el frontend; la protección de datos depende de políticas RLS correctas. **Nunca** publiques una clave `service_role`.
 
 En Supabase Auth, revisá la configuración de confirmación de correo según el flujo de registro que quieras ofrecer.
 

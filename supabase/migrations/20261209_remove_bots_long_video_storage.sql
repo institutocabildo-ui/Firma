@@ -1,6 +1,15 @@
 -- FIRMA: retirar definitivamente las cuentas automatizadas y habilitar videos largos.
 -- Ejecutar una vez en Supabase SQL Editor después de desplegar la versión correspondiente.
 
+-- Completar las columnas que usa el publicador y las vistas de publicaciones.
+-- IF NOT EXISTS permite aplicar esta migración aunque algunas ya existan.
+alter table public.posts
+  add column if not exists title text,
+  add column if not exists post_type text not null default 'note',
+  add column if not exists link_url text,
+  add column if not exists media_type text;
+
+
 alter table public.profiles add column if not exists is_bot boolean not null default false;
 
 -- El borrado de auth.users elimina en cascada el perfil y sus publicaciones asociadas.

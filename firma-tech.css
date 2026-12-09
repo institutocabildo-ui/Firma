@@ -278,7 +278,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#123b63 0,#071b31 48%,#06142
 .mobile-dock button.active{background:#123c63!important;color:#cceaff!important}
 .mobile-dock button.active .dock-icon{color:#69bfff!important}
 .notification-bell,.logout-button,.install-app-button{background:#102b49!important;border-color:#285078!important;color:#dceeff!important}
-.wall-bot-label{display:none!important}
+
 @media(max-width:800px){
  #friendCircle{padding:10px;margin:10px 0 14px}
  .friend-circle-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}

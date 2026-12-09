@@ -437,16 +437,16 @@ async function feed(force=false){
    const contactResult=await db.from('contacts').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).neq('status','declined');
    if(contactResult.error)console.warn('FIRMA feed contacts:',msg(contactResult.error));
    const acceptedFriendIds=new Set((contactResult.data||[]).filter(x=>x.status==='accepted').map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id));
-   const personalUserIds=[user.id,...acceptedFriendIds];
    const fullFields='id,user_id,body,title,post_type,link_url,image_url,media_type,group_id,created_at';
-   let personalResult=await db.from('posts').select(fullFields).in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
+   // La política RLS de Supabase decide qué publicaciones personales puede ver esta cuenta.
+   let personalResult=await db.from('posts').select(fullFields).is('group_id',null).order('created_at',{ascending:false}).limit(100);
    if(personalResult.error){
     console.warn('FIRMA feed: esquema extendido no disponible; probando campos base.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').in('user_id',personalUserIds).is('group_id',null).order('created_at',{ascending:false}).limit(100);
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,group_id,created_at').is('group_id',null).order('created_at',{ascending:false}).limit(100);
    }
    if(personalResult.error){
     console.warn('FIRMA feed: esquema sin group_id; usando compatibilidad anterior.',msg(personalResult.error));
-    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').in('user_id',personalUserIds).order('created_at',{ascending:false}).limit(100);
+    personalResult=await db.from('posts').select('id,user_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(100);
    }
    if(personalResult.error)throw personalResult.error;
    let groupPosts=[];
@@ -475,7 +475,8 @@ async function feed(force=false){
    const missingCommenterIds=[...new Set(comments.map(x=>x.user_id).filter(Boolean))].filter(id=>!profiles[id]);
    if(missingCommenterIds.length){const extra=await db.from('profiles').select('id,display_name,avatar_url').in('id',missingCommenterIds);if(!extra.error)(extra.data||[]).forEach(p=>profiles[p.id]=p)}
    const contactRelations={};if(!contactResult.error)(contactResult.data||[]).forEach(x=>contactRelations[x.requester_id===user.id?x.recipient_id:x.requester_id]=x);
-   const visiblePosts=posts.filter(p=>p.user_id===user.id||acceptedFriendIds.has(p.user_id)||Boolean(p.group_id));
+   // La visibilidad final la controla RLS; el frontend no aplica un segundo filtro de privacidad.
+   const visiblePosts=posts;
    const friendIds=[...acceptedFriendIds];
    let circleProfiles=[];
    if(friendIds.length){
